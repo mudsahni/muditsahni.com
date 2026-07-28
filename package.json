@@ -1,19 +1,12 @@
 {
   "name": "muditsahni-com",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "private": true,
   "scripts": {
-    "test": "node --test lib/",
+    "test": "node --test",
     "build": "eleventy",
     "serve": "eleventy --serve"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "module",
   "devDependencies": {
     "@11ty/eleventy": "^3.1.6"
