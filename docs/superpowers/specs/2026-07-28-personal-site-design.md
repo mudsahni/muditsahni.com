@@ -32,9 +32,12 @@ Node 22 is already installed.
 the theme toggle and the vignette selection — each with a working no-JS fallback
 (system colour scheme; a default vignette). Nothing else ships JS.
 
-**Fonts are self-hosted** from `css/fonts/`. No CDN, no external requests: it keeps
-the page working offline, avoids leaking reader IPs to a third party, and means the
-site has exactly one origin.
+**No web fonts.** v1 uses the system monospace stack (`ui-monospace,
+SFMono-Regular, Menlo, Consolas, monospace`). This achieves the actual goal — no
+CDN, no external requests, no reader IPs leaked to a third party — at zero bytes
+and zero latency, and it needs no licence check. If the system face proves wrong
+for long-form prose, self-hosting a prose-oriented mono from `css/fonts/` is a
+later refinement, not a v1 requirement.
 
 Rejected: **Astro** brings a component and island system this site will never use.
 **Hugo** is a fast single binary but Go templates are a tax at this size, and it
@@ -60,7 +63,7 @@ draft living in two places. `draft: true` excludes a file from the build.
 The homepage **is** the writing. There is no separate landing page and no about
 page. In order: masthead, one-line bio, the ASCII vignette, the chronological list
 of posts, then a short **projects** section — a handful of lines each with a link,
-held in a single `content/projects.md`, not a page of its own. Two page types
+held in a single `_includes/projects.njk`, not a page of its own. Two page types
 total: home and post.
 
 ## Visual design
@@ -172,9 +175,10 @@ complicate TLS.
 muditsahni.com/
 ├── content/posts/*.md          ← the only thing touched when writing
 ├── _includes/
-│   ├── base.njk                ← shell, theme toggle, fonts
+│   ├── base.njk                ← shell, theme toggle
 │   ├── home.njk                ← masthead, vignette, contents list
-│   └── post.njk                ← title, meta + reading time, body, mascot
+│   ├── post.njk                ← title, meta + reading time, body, mascot
+│   └── projects.njk            ← the short projects list
 ├── css/site.css                ← one stylesheet, both themes
 ├── art/
 │   ├── convert.py
