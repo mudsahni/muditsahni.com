@@ -42,7 +42,7 @@ Art `.twinkle.html` files are **committed**, not generated at build time — the
 ### Task 1: Project scaffolding
 
 **Files:**
-- Create: `package.json`, `eleventy.config.js`, `.gitignore` (modify), `content/posts/.gitkeep`
+- Create: `package.json`, `eleventy.config.js`, `.gitignore` (modify)
 
 - [ ] **Step 1: Initialise the package**
 
@@ -53,9 +53,24 @@ npm pkg set type=module
 npm pkg set name=muditsahni-com
 npm pkg set scripts.build="eleventy"
 npm pkg set scripts.serve="eleventy --serve"
-npm pkg set scripts.test="node --test lib/"
+npm pkg set scripts.test="node --test"
+npm pkg set private=true --json
 npm install --save-dev @11ty/eleventy@^3
 ```
+
+Then open `package.json` and delete the `npm init -y` leftovers: `main`,
+`directories`, `description`, `keywords`, `author`, and `license`.
+
+**Do not write `node --test lib/`.** Passing a directory to `node --test` fails to
+resolve it as a module, so the tests inside are never loaded — verified on Node
+22.18: with a real test file present, `node --test lib/` reports 1 test / 0 pass /
+1 fail, while bare `node --test` passes. Node's default discovery already recurses
+for `**/*.test.js`. Task 10's CI runs `npm test` before building, so getting this
+wrong blocks every deploy. Avoid a shell glob too — `**` is not portably recursive.
+
+`license` is deliberately absent rather than set: `npm init -y` guessed ISC, and
+the licensing of this site's writing is the author's call, not a default. `private:
+true` makes the field optional.
 
 - [ ] **Step 2: Create the Eleventy config**
 
