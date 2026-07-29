@@ -2,7 +2,6 @@ import { readingTime } from "./lib/reading-time.js";
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("css");
-  eleventyConfig.addPassthroughCopy("CNAME");
   eleventyConfig.addFilter("readingTime", readingTime);
   eleventyConfig.addFilter("readableDate", (value) =>
     new Intl.DateTimeFormat("en-GB", {
