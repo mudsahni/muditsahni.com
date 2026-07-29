@@ -137,7 +137,10 @@ like one hand made it.
 - **Only the star field animates.** The vignette itself never moves — nothing
   should be in motion above body text.
 - **The build must emit delay classes, not inline styles.** The prototype's inline
-  approach cost 21 KB for 253 stars; a dozen shared classes brings that to ~5 KB.
+  approach cost 21.9 KB for 253 stars; a dozen shared delay classes and four
+  duration classes bring that to 9.5 KB — measured, not estimated. The floor is set
+  by the `<span class="tw dN sN">` wrapper itself at ~33 bytes per star, so further
+  savings would need fewer stars rather than shorter class names.
 - **Accessibility:** art is `aria-hidden="true"` with an adjacent visually-hidden
   text alternative ("ASCII illustration of a black hole"), so a screen reader gets
   a description rather than several hundred punctuation marks.
