@@ -9,6 +9,9 @@ export default function (eleventyConfig) {
       day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
     }).format(value)
   );
+  eleventyConfig.addCollection("posts", (api) =>
+    api.getFilteredByTag("posts").filter((p) => !p.data.draft)
+  );
 
   return {
     dir: {
