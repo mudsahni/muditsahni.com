@@ -13,6 +13,10 @@ export default function (eleventyConfig) {
   );
 
   return {
+    // Served from github.io/muditsahni.com/ until DNS points muditsahni.com
+    // here. Every internal link goes through the `url` filter, which applies
+    // this prefix. Set back to "/" when the custom domain goes live.
+    pathPrefix: "/muditsahni.com/",
     dir: {
       input: "content",
       includes: "../_includes",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if title %}{{ title }} — {% endif %}Mudit Sahni</title>
 <meta name="description" content="{{ description or 'Essays on science, consciousness, history, space, books, and politics.' }}">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="{{ '/css/site.css' | url }}">
 <script>
   // Applied before first paint so the correct theme never flashes.
   (function () {
