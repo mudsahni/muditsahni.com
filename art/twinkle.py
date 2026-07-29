@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Wrap star glyphs in spans with staggered animation delays.
+"""Wrap star glyphs in spans carrying shared animation classes.
 
 Emits static HTML — the animation is pure CSS, so it needs no client-side
-JavaScript and degrades to a still star field when scripting or motion is off.
-Only background stars are wrapped; the vignette itself never animates.
+JavaScript and degrades to a still star field when motion is reduced.
+Delay and duration are shared classes rather than inline styles, which keeps
+a few hundred stars to a few KB instead of tens.
 """
 import html
 import random
 import sys
 
 STARS = set(".˙*·'`")
+DELAY_STEPS = 12
+DURATION_STEPS = 4
 
 
-def twinkle(text, seed=3, dur=(2.6, 7.0)):
+def twinkle(text, seed=3):
     rng = random.Random(seed)
     out = []
     for ch in text:
         if ch in STARS:
-            d = rng.uniform(0, 6)
-            s = rng.uniform(*dur)
-            out.append(
-                f'<span class="tw" style="animation-delay:{d:.2f}s;'
-                f'animation-duration:{s:.2f}s">{html.escape(ch)}</span>'
-            )
+            d = rng.randrange(DELAY_STEPS)
+            s = rng.randrange(DURATION_STEPS)
+            out.append(f'<span class="tw d{d} s{s}">{html.escape(ch)}</span>')
         else:
             out.append(html.escape(ch))
     return "".join(out)
