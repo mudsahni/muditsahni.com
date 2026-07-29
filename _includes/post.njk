@@ -1,0 +1,22 @@
+---
+layout: base.njk
+---
+<article>
+  <div class="chrome"><a href="/">← Contents</a></div>
+  <div class="rule-single"></div>
+
+  <h1>{{ title }}</h1>
+  <div class="chrome meta">
+    <span>{{ page.date | readableDate }}</span>
+    <span>·</span>
+    <span class="reading-time">{{ content | readingTime }} min read</span>
+  </div>
+
+  <div class="rule-double"></div>
+  <div class="post-body">{{ content | safe }}</div>
+  <div class="rule-double"></div>
+
+  <pre class="mascot" aria-hidden="true"> /\_/\
+( o.o )   still here?
+ &gt; ^ &lt;    go read another one.</pre>
+</article>
