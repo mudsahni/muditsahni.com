@@ -9,6 +9,6 @@ export const SITE = {
   // Shown under the masthead and at the top of the About page.
   epigraph: {
     line: 'Graves are full of people that died with a song in their heart which never reached their lips.',
-    punch: 'I’m going to sing mine. Badly.',
+    punch: 'I’m going to try and sing mine. Badly.',
   },
 } as const;
