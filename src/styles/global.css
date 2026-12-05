@@ -93,7 +93,8 @@ img { max-width: 100%; height: auto; }
 .entry h2 a { text-decoration: none; }
 .entry h2 a:hover { color: var(--accent); }
 .dek { font-size: var(--fs-sm); color: var(--ink-muted); margin-top: var(--s-2); line-height: var(--lh-snug); }
-.note-body { display: flex; flex-direction: column; gap: var(--s-3); overflow-wrap: anywhere; }
+/* Notes sit on a tinted slip so they read apart from essays at a glance */
+.note-body { display: flex; flex-direction: column; gap: var(--s-3); overflow-wrap: anywhere; background: var(--slip); padding: var(--s-3) var(--s-4); }
 .entry:target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .older { margin-top: var(--s-5); font-size: var(--fs-sm); }
 

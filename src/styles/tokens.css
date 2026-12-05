@@ -4,6 +4,7 @@
   --ink: #141414;
   --ink-muted: #5c5a55;
   --rule: #c9c6be;
+  --slip: #e3e0d8;
   --accent: #c8341a;
   --on-accent: #efede8;
   --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -44,6 +45,7 @@
     --ink: #ecebe6;
     --ink-muted: #9b9890;
     --rule: #33322f;
+    --slip: #201f1d;
     --accent: #ff5b3a;
     --on-accent: #141414;
     color-scheme: dark;
@@ -56,6 +58,7 @@
   --ink: #ecebe6;
   --ink-muted: #9b9890;
   --rule: #33322f;
+  --slip: #201f1d;
   --accent: #ff5b3a;
   --on-accent: #141414;
   color-scheme: dark;
