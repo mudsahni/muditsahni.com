@@ -2,6 +2,7 @@
 layout: ../layouts/Page.astro
 title: About
 current: about
+epigraph: true
 ---
 
 I'm Mudit. I write software for a living, and this is where I write about everything else: history, the news, philosophy, science, films, books, and things that are plainly stupid but still worth a paragraph.

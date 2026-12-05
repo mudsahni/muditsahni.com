@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SITE } from '../../src/config';
 import { url } from '../../src/lib/url';
 import { htmlFiles, page } from './dist';
 
@@ -20,6 +21,13 @@ describe('home', () => {
   it('lists every published entry and no drafts', () => {
     expect(home.querySelectorAll('main article')).toHaveLength(13);
     expect(home.textContent).not.toContain('An unfinished draft');
+  });
+
+  it('sets the epigraph under the masthead, linking to About', () => {
+    const epigraph = home.querySelector('.masthead + .epigraph')!;
+    expect(text(epigraph)).toContain(SITE.epigraph.line);
+    expect(text(epigraph.querySelector('.epigraph-punch'))).toBe(SITE.epigraph.punch);
+    expect(epigraph.querySelector('a')!.getAttribute('href')).toBe(url('about/'));
   });
 
   it('keeps same-day notes in a stable order with their own anchors', () => {
@@ -84,6 +92,7 @@ describe('topics', () => {
 describe('every page', () => {
   it('builds about and 404', () => {
     expect(text(page('about').querySelector('h1'))).toBe('About');
+    expect(text(page('about').querySelector('main .epigraph-punch'))).toBe(SITE.epigraph.punch);
     expect(text(page('404.html').querySelector('h1'))).toBe('Page not found');
   });
 

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import EntryList from '../components/EntryList.astro';
+import Epigraph from '../components/Epigraph.astro';
 import { getEntries } from '../lib/content';
 import { dateline } from '../lib/entries';
 import { url } from '../lib/url';
@@ -12,6 +13,10 @@ const entries = await getEntries();
 
 <Base current="home">
   <Masthead dateline={dateline(entries)} />
+  <section class="epigraph grid" aria-label="Why this site exists">
+    <a class="label epigraph-link" href={url('about/')}>About →</a>
+    <Epigraph />
+  </section>
   <main id="main">
     <EntryList entries={entries.slice(0, HOME_LIMIT)} />
     {entries.length > HOME_LIMIT && (
