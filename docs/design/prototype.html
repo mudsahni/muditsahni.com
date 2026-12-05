@@ -1,0 +1,397 @@
+<title>Eat My Puke</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
+<style>
+/* Layout: Swiss asymmetric grid. Narrow left column carries labels, metadata and sidenotes; wide right column carries titles and text. Stacks below 760px. */
+:root {
+  --paper: #efede8;
+  --ink: #141414;
+  --ink-muted: #5c5a55;
+  --rule: #c9c6be;
+  --accent: #c8341a;
+  --on-accent: #efede8;
+  --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Type scale (1rem = 17px) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.3rem;
+  --fs-lg: 2rem;
+  --fs-xl: clamp(2.25rem, 7vw, 3rem);
+  --lh-tight: 1.05;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+  --track-label: 0.06em;
+  --track-head: -0.015em;
+  --track-display: -0.035em;
+
+  /* Spacing scale */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+  --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4rem;
+
+  --rule-thick: 3px;
+  --side: 9rem;
+  --gap: 2rem;
+  --sheet: 44rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-edition="day"]) {
+    --paper: #141414; --ink: #ecebe6; --ink-muted: #9b9890; --rule: #33322f; --accent: #ff5b3a; --on-accent: #141414;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]:not([data-edition="day"]),
+:root[data-edition="night"] {
+  --paper: #141414; --ink: #ecebe6; --ink-muted: #9b9890; --rule: #33322f; --accent: #ff5b3a; --on-accent: #141414;
+  color-scheme: dark;
+}
+:root[data-edition="day"] { color-scheme: light; }
+
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  transition: background-color .2s ease, color .2s ease;
+}
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+
+a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+p { margin: 0; }
+
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 16px; top: 16px; background: var(--paper); padding: var(--s-1) var(--s-2); z-index: 5; }
+
+/* Page frame: footer sits at the bottom on short pages */
+.sheet { max-width: var(--sheet); margin: 0 auto; padding-block: var(--s-4) var(--s-5); min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+.sheet > main { margin-bottom: var(--s-7); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+@media (min-width: 760px) { .grid { grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); } }
+
+.label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; line-height: var(--lh-snug); }
+.muted { color: var(--ink-muted); }
+
+/* Top bar: wordmark in the left column, links where the right column starts, edition toggle at the end */
+.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand toggle" "links links"; gap: var(--s-2) var(--gap); align-items: baseline; }
+@media (min-width: 760px) { .topbar { grid-template-columns: var(--side) minmax(0, 1fr) auto; grid-template-areas: "brand links toggle"; } }
+.topbar a { text-decoration: none; }
+.topbar a:hover, .topbar a[aria-current="page"] { color: var(--accent); }
+.wordmark { grid-area: brand; font-weight: 800; }
+.links { grid-area: links; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.edition { grid-area: toggle; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.edition::before { content: ""; width: 0.7rem; height: 0.7rem; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.edition:hover { color: var(--accent); }
+
+/* Home masthead */
+.masthead { container-type: inline-size; background: var(--accent); color: var(--on-accent); margin-top: var(--s-4); margin-bottom: var(--s-6);
+  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.25rem) clamp(1.1rem, 3.5vw, 2rem); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6);
+  min-height: clamp(17rem, 48vw, 22rem); box-sizing: border-box; }
+/* Name fills the block: 26.9cqi fits "EAT MY" on its own line, 14.9cqi fits the whole name on one line */
+.masthead h1 { font-size: clamp(2.4rem, 17vw, 6rem); font-size: 26.9cqi; font-weight: 800; text-transform: uppercase; line-height: 0.88; letter-spacing: var(--track-display); white-space: nowrap;
+  margin-left: -0.04em; /* optical alignment: pulls the M's side bearing back to the block's edge */ }
+.masthead h1 span { display: block; }
+@container (min-width: 34rem) {
+  .masthead h1 { font-size: 14.9cqi; }
+  .masthead h1 span { display: inline; }
+}
+.mast-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-5); }
+.tagline { flex: 1 1 10rem; max-width: 16em; font-size: clamp(1rem, 3.4vw, var(--fs-md)); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: balance; }
+.dateline { flex: none; text-align: right; }
+
+/* Inner page headings */
+.page-head { margin-block: var(--s-7) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
+.page-head h1 { font-size: var(--fs-xl); font-weight: 800; text-transform: uppercase; letter-spacing: var(--track-display); line-height: 0.95; }
+.page-head .sub { font-size: var(--fs-sm); color: var(--ink-muted); }
+.kicker { color: var(--accent); }
+
+/* Lists: a thick rule always opens a list, thin rules separate items */
+.entries, .rows { display: flex; flex-direction: column; border-top: var(--rule-thick) solid var(--ink); }
+.entry { padding-block: var(--s-5); }
+.entry + .entry { border-top: 1px solid var(--rule); }
+.side { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); color: var(--ink-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); font-variant-numeric: tabular-nums; }
+@media (min-width: 760px) { .side { flex-direction: column; gap: var(--s-1); } }
+.side .topic, .side .kind { font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; text-decoration: none; }
+.side .topic { color: var(--accent); }
+.side .kind { color: var(--ink); }
+.side a:hover { text-decoration: underline; }
+.entry h2 { font-size: var(--fs-md); font-weight: 700; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
+.entry h2 a { text-decoration: none; }
+.entry h2 a:hover { color: var(--accent); }
+.dek { font-size: var(--fs-sm); color: var(--ink-muted); margin-top: var(--s-2); line-height: var(--lh-snug); }
+.note-body { display: flex; flex-direction: column; gap: var(--s-3); overflow-wrap: anywhere; }
+.entry.target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); align-items: baseline; padding-block: var(--s-3); }
+.row + .row { border-top: 1px solid var(--rule); }
+.row .name { font-weight: 700; overflow-wrap: anywhere; }
+.row .name a { text-decoration: none; }
+.row .name a:hover { color: var(--accent); }
+.row .name small { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink-muted); }
+.row .value { font-size: var(--fs-sm); color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row.empty .name { color: var(--ink-muted); }
+.sections { display: flex; flex-direction: column; gap: var(--s-6); }
+.year { font-size: var(--fs-lg); font-weight: 800; letter-spacing: var(--track-display); line-height: 1; color: var(--accent); }
+.side-label { color: var(--ink-muted); }
+
+/* Essay page */
+.essay { margin-top: var(--s-7); }
+.essay-head { border-top: var(--rule-thick) solid var(--ink); padding-top: var(--s-4); }
+.essay h1 { font-size: var(--fs-xl); font-weight: 800; line-height: 1; letter-spacing: var(--track-display); }
+.essay .standfirst { font-size: var(--fs-md); color: var(--ink-muted); line-height: var(--lh-snug); letter-spacing: var(--track-head); margin-top: var(--s-3); }
+.prose { margin-top: var(--s-6); display: flow-root; overflow-wrap: anywhere; }
+.prose > p, .prose > ul { margin: 0 0 var(--s-4); }
+.prose ul { padding-left: var(--s-4); list-style: square; }
+.prose li + li { margin-top: var(--s-1); }
+.prose li::marker { color: var(--accent); }
+.prose.dropcap > p:first-of-type::first-letter { float: left; font-size: 3.9em; line-height: 0.78; font-weight: 800; padding: 0.06em 0.08em 0 0; color: var(--accent); }
+sup.ref { font-size: var(--fs-xs); line-height: 0; font-weight: 700; }
+sup.ref a { color: var(--accent); text-decoration: none; padding: 0 1px; }
+aside.sidenote { display: none; }
+.footnotes { border-top: 1px solid var(--rule); margin-top: var(--s-5); padding-top: var(--s-3); font-size: var(--fs-sm); color: var(--ink-muted); }
+.footnotes ol { margin: 0; padding-left: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+.footnotes li::marker { color: var(--accent); font-weight: 700; }
+@media (min-width: 760px) {
+  aside.sidenote { display: block; float: left; clear: left; width: var(--side); margin: var(--s-1) 0 var(--s-4) calc(-1 * (var(--side) + var(--gap)));
+    font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--ink-muted); border-top: 1px solid var(--rule); padding-top: var(--s-2); }
+  aside.sidenote .n { color: var(--accent); font-weight: 700; margin-right: var(--s-1); }
+  .footnotes { display: none; }
+}
+.endmark { display: inline-block; width: 0.55em; height: 0.55em; background: var(--accent); margin-left: 0.35em; vertical-align: 0.05em; }
+.filed { font-size: var(--fs-sm); color: var(--ink-muted); margin-top: var(--s-5); }
+.filed a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.filed a:hover { text-decoration: underline; }
+
+.lost .code { font-size: clamp(5rem, 24vw, 9rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.85; color: var(--accent); margin-top: var(--s-7); }
+.lost .page-head { margin-top: var(--s-4); }
+
+/* Footer sits on the grid: name in the left column, links in the right */
+.colophon { margin-top: auto; border-top: var(--rule-thick) solid var(--ink); padding-top: var(--s-3); }
+.colophon .foot-links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.colophon a { text-decoration: none; }
+.colophon a:hover { color: var(--accent); }
+.colophon .year-mark { margin-left: auto; color: var(--ink-muted); }
+
+/* Prototype index (not part of the site design) */
+.proto { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; color: var(--ink-muted); border-top: 1px dashed var(--rule);
+  max-width: var(--sheet); margin: 0 auto; padding-block: var(--s-3) var(--s-5); display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: baseline; }
+.proto strong { font-weight: 600; color: var(--ink); }
+.proto a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.proto a:hover { color: var(--ink); }
+</style>
+
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<div id="app" class="sheet"></div>
+<div class="proto" aria-label="Prototype pages">
+  <strong>Prototype pages</strong>
+  <a href="#home">Home</a><a href="#essay-empires">Essay with sidenotes</a><a href="#essays">Essay archive</a>
+  <a href="#notes">Notes</a><a href="#topics">Topics</a><a href="#topic-nonsense">One topic</a>
+  <a href="#about">About</a><a href="#missing">404</a>
+  <span>· Below 760px wide, the left column folds away and sidenotes become footnotes.</span>
+</div>
+
+<script>
+const SITE = { name: "Eat My Puke", tagline: "Thoughts that needed to go somewhere. This is a place as good as any." };
+const TOPICS = { history: "History", world: "World", ideas: "Ideas", science: "Science", technology: "Technology", cinema: "Cinema", books: "Books", nonsense: "Nonsense" };
+const TOPIC_BLURBS = { history: "Empires, maps and the long view", world: "News and global events, slightly after the fact", ideas: "Philosophy, mostly amateur", science: "Things that are true whether or not we like it", technology: "Machines and what they do to us", cinema: "Films, defended and attacked", books: "Literature and other long reads", nonsense: "Stupid things, taken seriously" };
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const ESSAYS = [
+  { id: "empires", topic: "history", date: "2026-12-02", title: "Why every empire thinks it is the exception", dek: "On Rome, Britain, and whoever is next.",
+    body: `
+<p>Every empire writes the same diary entry. <i>We are different,</i> it says. <i>We have learned from the ones before us.</i> Rome wrote it while looking at the ruins of Carthage. Britain wrote it while looking at Rome.<sup class="ref"><a href="#essay-empires" data-fn="1" aria-label="Note 1">1</a></sup> The confidence is not a sign of health. It is usually the first symptom.</p>
+<aside class="sidenote"><span class="n">1</span>Victorian schoolboys learned Latin partly so they could read about Rome and feel like its heirs. Fewer of them read the endings closely.</aside>
+<p>What makes the feeling so durable is that it is partly true. Every empire is different in the details: the roads, the ships, the paperwork, the gods. The mistake is believing the details are the part that matters. The things that tend to end empires are older and duller than any of that:</p>
+<ul>
+<li>Money that runs out faster than ambition.<sup class="ref"><a href="#essay-empires" data-fn="2" aria-label="Note 2">2</a></sup></li>
+<li>Frontiers that cost more to hold than they return.</li>
+<li>A ruling class that stops believing its own story, then keeps telling it anyway.</li>
+</ul>
+<aside class="sidenote"><span class="n">2</span>Roman emperors kept cutting the silver in the coinage until, by the 270s, the standard coin was mostly bronze with a thin silver wash.</aside>
+<p>None of these feel like an emergency from the inside. They feel like a bad budget year, a difficult province, a cynical decade. Decline is mostly experienced as admin.</p>
+<p>So when a country tells you it is the exception, the useful question isn't whether it's right. It's which of the boring problems it has stopped noticing.</p>
+<p>I don't think this is pessimism. Knowing the pattern is the one advantage the present has over the past. Rome had no Gibbon to read. We do, and most of us haven't.<span class="endmark" aria-hidden="true"></span></p>`,
+    notes: [
+      "Victorian schoolboys learned Latin partly so they could read about Rome and feel like its heirs. Fewer of them read the endings closely.",
+      "Roman emperors kept cutting the silver in the coinage until, by the 270s, the standard coin was mostly bronze with a thin silver wash."
+    ] },
+  { id: "films", topic: "cinema", date: "2026-11-28", title: "A defence of the three-hour film", dek: "Some stories need the room. Most don't. Here is how to tell.",
+    body: `<p>The complaint is always the same: it could have lost forty minutes. Sometimes that's right. But a long film isn't a short film with padding. It changes what you notice. After two hours you stop watching the plot and start living in the place.</p>
+<p>The test I use is simple. If a scene could be cut without changing how the ending feels, it should go. If cutting it would make the ending arrive too early, before you're ready to accept it, then the length is doing its job.<span class="endmark" aria-hidden="true"></span></p>` },
+  { id: "press", topic: "technology", date: "2026-11-26", title: "What the printing press tells us about AI", dek: "Gutenberg also had a hype cycle.",
+    body: `<p>In the fifty years after Gutenberg, Europe printed millions of books, and a remarkable share of them were astrology, sermons and pamphlets accusing someone of something. The press made knowledge cheaper. It also made nonsense cheaper, and nonsense was faster to write.</p>
+<p>It took about a century for the useful habits to catch up: indexes, editions, errata pages, the idea that a printed claim should be checked against another. We are early in that century again.<span class="endmark" aria-hidden="true"></span></p>` },
+  { id: "stoics", topic: "ideas", date: "2026-10-14", title: "The Stoics would have hated push notifications", dek: "Epictetus on the things within our control, and the phone that isn't.",
+    body: `<p>Epictetus divided the world into two piles: what is up to us, and what isn't. Our judgements are up to us. Other people's opinions, the weather and the news are not. Most unhappiness, he thought, came from mixing up the piles.</p>
+<p>A notification is a small device for mixing up the piles. It takes something that isn't up to you and makes it feel urgent, personal and answerable. The Stoic response isn't to throw the phone in a river. It's to notice which pile the buzz belongs to.<span class="endmark" aria-hidden="true"></span></p>` },
+  { id: "dark-sky", topic: "science", date: "2025-11-02", title: "Why the sky is dark at night", dek: "Olbers' paradox and the age of the universe.",
+    body: `<p>If the universe were infinite, unchanging and full of stars, every line of sight would end on a star, and the night sky would be as bright as the surface of the sun. It isn't. That simple observation is a clue about the whole universe.</p>
+<p>The answer is that the universe has an age. Light from very distant stars hasn't had time to reach us, and the expansion of space stretches what does arrive into wavelengths we can't see. A dark sky is evidence of a beginning.<span class="endmark" aria-hidden="true"></span></p>` },
+  { id: "maps", topic: "history", date: "2025-08-03", title: "Every map is an argument", dek: "Mercator, borders, and the politics of a flat page.",
+    body: `<p>You cannot flatten a sphere without lying about something. Mercator chose to preserve angles, which made his map wonderful for sailors and terrible for judging size. Greenland looks as large as Africa. Africa is about fourteen times bigger.</p>
+<p>That choice was practical, not sinister. But every map makes one, and the borders drawn on top make many more. A map isn't a photograph. It's someone's case for how the world should be read.<span class="endmark" aria-hidden="true"></span></p>` },
+  { id: "middlemarch", topic: "books", date: "2025-03-19", title: "Reading Middlemarch at thirty", dek: "It's a book about being wrong about your own life.",
+    body: `<p>At twenty I read Middlemarch as a book about marriage. At thirty it reads as a book about plans, and how confidently clever people make the wrong ones. Almost everyone in it is sure of their path, and almost everyone is mistaken.</p>
+<p>The comfort Eliot offers is not that things work out. It's that a life of small, unrecorded decency still counts, even if nobody writes it down.<span class="endmark" aria-hidden="true"></span></p>` }
+];
+
+const NOTES = [
+  { id: "2026-11-30", topic: "cinema", date: "2026-11-30", body: ["Oppenheimer is a three-hour film about meetings, and I mean that as the highest praise. Nobody films a committee like Nolan."] },
+  { id: "2026-11-21", topic: "nonsense", date: "2026-11-21", body: ["Every pigeon has the face of someone who owes you money."] },
+  { id: "2026-11-21-2", topic: "nonsense", date: "2026-11-21", body: ["A follow-up on pigeons. I have been told they mate for life, share parenting duties equally and can find their way home from hundreds of miles away.", "I stand by what I said. Being a good partner does not stop you looking like you owe me money."] },
+  { id: "2026-11-10", topic: "world", date: "2026-11-10", body: ["Every election this year has been called the most important election of our lifetimes. Statistically, at most one of them can be."] },
+  { id: "2026-10-30", topic: "science", date: "2026-10-30", body: ["An octopus has three hearts and still manages to look less stressed than me."] },
+  { id: "2026-09-05", topic: "books", date: "2026-09-05", body: ["Finished The Remains of the Day. A whole novel about a man who cannot say one sentence out loud. Devastating."] }
+];
+
+const parse = s => new Date(s + "T00:00:00Z");
+const fmtShort = s => { const d = parse(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0,3)} ${d.getUTCFullYear()}`; };
+const fmtLong = s => { const d = parse(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtDayMonth = s => { const d = parse(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0,3)}`; };
+const minutes = e => Math.max(1, Math.ceil((e.body.replace(/<[^>]+>/g, " ").match(/\S+/g) || []).length / 230));
+
+const entries = [
+  ...ESSAYS.map(e => ({ kind: "essay", ...e })),
+  ...NOTES.map(n => ({ kind: "note", ...n }))
+].sort((a, b) => b.date.localeCompare(a.date) || (a.kind === b.kind ? b.id.localeCompare(a.id) : a.kind === "essay" ? -1 : 1));
+
+function edition() {
+  const set = document.documentElement.dataset.edition;
+  if (set === "night" || set === "day") return set;
+  const theme = document.documentElement.dataset.theme;
+  if (theme === "dark") return "night";
+  if (theme === "light") return "day";
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+}
+const editionLabel = () => edition() === "night" ? "Day edition" : "Night edition";
+try { const saved = localStorage.getItem("edition"); if (saved === "night" || saved === "day") document.documentElement.dataset.edition = saved; } catch (e) {}
+
+function topbar(current) {
+  const links = [["essays","Essays"],["notes","Notes"],["topics","Topics"],["about","About"]];
+  return `<header class="topbar label"><a class="wordmark" href="#home"${current === "home" ? ' aria-current="page"' : ""}>${SITE.name}</a>
+<nav class="links" aria-label="Site">${links.map(([k, l]) => `<a href="#${k}"${current === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+<button class="edition" id="edition-toggle" type="button" aria-label="Switch to ${edition() === "night" ? "day" : "night"} edition">${editionLabel()}</button></header>`;
+}
+const footer = () => `<footer class="colophon grid label"><span>${SITE.name}</span><div class="foot-links"><a href="#home">RSS feed</a><a href="#about">About</a><span class="year-mark">© 2026</span></div></footer>`;
+
+function essayItem(e) {
+  return `<article class="entry grid">
+<div class="side"><a class="topic" href="#topic-${e.topic}">${TOPICS[e.topic]}</a><time datetime="${e.date}">${fmtShort(e.date)}</time><span>${minutes(e)} min read</span></div>
+<div><h2><a href="#essay-${e.id}">${e.title}</a></h2><p class="dek">${e.dek}</p></div></article>`;
+}
+function noteItem(n) {
+  return `<article class="entry grid" id="${n.id}">
+<div class="side"><a class="kind" href="#note-${n.id}" aria-label="Note: permalink">Note</a><a class="topic" href="#topic-${n.topic}">${TOPICS[n.topic]}</a><time datetime="${n.date}">${fmtShort(n.date)}</time></div>
+<div class="note-body">${n.body.map(p => `<p>${p}</p>`).join("")}</div></article>`;
+}
+const list = items => `<div class="entries">${items.map(e => e.kind === "essay" ? essayItem(e) : noteItem(e)).join("")}</div>`;
+const row = (name, value, href) => `<div class="row${href ? "" : " empty"}"><span class="name">${href ? `<a href="${href}">${name}</a>` : name}</span><span class="value">${value}</span></div>`;
+const pageHead = (title, sub, kicker) => `<header class="page-head">${kicker ? `<p class="label kicker">${kicker}</p>` : ""}<h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</header>`;
+
+const views = {
+  home: () => `${topbar("home")}
+<header class="masthead"><div class="mast-top"><p class="tagline">${SITE.tagline}</p><p class="label dateline">No. ${entries.length}<br><time datetime="${entries[0].date}">${fmtShort(entries[0].date)}</time></p></div><h1><span>Eat My</span> <span>Puke</span></h1></header>
+<main id="main">${list(entries.slice(0, 20))}</main>${footer()}`,
+
+  essays: () => {
+    const years = [...new Set(ESSAYS.map(e => e.date.slice(0, 4)))];
+    return `${topbar("essays")}${pageHead("Essays", `${ESSAYS.length} longer pieces, newest first`)}
+<main id="main" class="sections">${years.map(y => `<section class="grid"><h2 class="year">${y}</h2><div class="rows">${ESSAYS.filter(e => e.date.startsWith(y)).map(e => row(`${e.title}<small>${TOPICS[e.topic]}</small>`, fmtDayMonth(e.date), `#essay-${e.id}`)).join("")}</div></section>`).join("")}</main>${footer()}`;
+  },
+
+  notes: () => `${topbar("notes")}${pageHead("Notes", "Short thoughts, printed in full")}
+<main id="main">${list(entries.filter(e => e.kind === "note"))}</main>${footer()}`,
+
+  topics: () => {
+    const counts = Object.fromEntries(Object.keys(TOPICS).map(k => [k, entries.filter(e => e.topic === k).length]));
+    return `${topbar("topics")}${pageHead("Topics", "Everything, sorted roughly")}
+<main id="main" class="grid"><p class="label side-label">${Object.keys(TOPICS).length} topics<br>${entries.length} entries</p><div class="rows">${Object.keys(TOPICS).map(k => row(`${TOPICS[k]}<small>${TOPIC_BLURBS[k]}</small>`, `${counts[k]} ${counts[k] === 1 ? "entry" : "entries"}`, counts[k] ? `#topic-${k}` : null)).join("")}</div></main>${footer()}`;
+  },
+
+  about: () => `${topbar("about")}${pageHead("About")}
+<main id="main" class="grid"><p class="label side-label">Est. 2026</p><div class="prose" style="margin-top:0">
+<p>I'm Mudit. I write software for a living, and this is where I write about everything else: history, the news, philosophy, science, films, books, and things that are plainly stupid but still worth a paragraph.</p>
+<p>The longer pieces are <a href="#essays">essays</a>. The short ones are <a href="#notes">notes</a>, printed in full because most thoughts don't need a headline. Opinions here are provisional. When I change my mind, I'll say so.</p>
+<p>There are no comments, no tracking and no newsletter.<span class="endmark" aria-hidden="true"></span></p>
+</div></main>${footer()}`,
+
+  missing: () => `${topbar()}<main id="main" class="lost"><p class="code" aria-hidden="true">404</p>
+${pageHead("Page not found", 'This page was never printed, or has gone to the recycling. <a href="#home">Back to the front page</a>')}</main>${footer()}`
+};
+
+function essayView(id) {
+  const e = ESSAYS.find(x => x.id === id);
+  if (!e) return views.missing();
+  const notes = e.notes ? `<section class="footnotes" aria-label="Notes"><ol>${e.notes.map(n => `<li>${n}</li>`).join("")}</ol></section>` : "";
+  return `${topbar()}<main id="main"><article class="essay">
+<div class="grid essay-head"><div class="side"><a class="topic" href="#topic-${e.topic}">${TOPICS[e.topic]}</a><time datetime="${e.date}">${fmtLong(e.date)}</time><span>${minutes(e)} min read</span></div>
+<div><h1>${e.title}</h1><p class="standfirst">${e.dek}</p>
+<div class="prose dropcap">${e.body}${notes}</div>
+<p class="filed">Filed under <a href="#topic-${e.topic}">${TOPICS[e.topic]}</a></p></div></div></article></main>${footer()}`;
+}
+function topicView(key) {
+  if (!TOPICS[key]) return views.missing();
+  const items = entries.filter(e => e.topic === key);
+  return `${topbar("topics")}${pageHead(TOPICS[key], TOPIC_BLURBS[key], "Topic")}
+<main id="main">${items.length ? list(items) : `<p class="dek">Nothing filed here yet.</p>`}</main>${footer()}`;
+}
+
+const app = document.getElementById("app");
+const hashToken = () => (location.hash || "#home").slice(1) || "home";
+function go(token) {
+  try { if (location.protocol !== "data:") history.pushState(null, "", "#" + token); } catch (e) {}
+  render(token);
+}
+function render(token = hashToken()) {
+  let html, target = null;
+  if (views[token]) html = views[token]();
+  else if (token.startsWith("essay-")) html = essayView(token.slice(6));
+  else if (token.startsWith("topic-")) html = topicView(token.slice(6));
+  else if (token.startsWith("note-")) { html = views.notes(); target = token.slice(5); }
+  else html = views.missing();
+  app.innerHTML = html;
+  bindToggle();
+  if (target) {
+    const el = document.getElementById(target);
+    if (el) { el.classList.add("target"); el.scrollIntoView({ block: "center" }); }
+  } else window.scrollTo(0, 0);
+}
+function bindToggle() {
+  const b = document.getElementById("edition-toggle");
+  if (!b) return;
+  b.addEventListener("click", () => {
+    const next = edition() === "night" ? "day" : "night";
+    document.documentElement.dataset.edition = next;
+    try { localStorage.setItem("edition", next); } catch (e) {}
+    b.textContent = editionLabel();
+    b.setAttribute("aria-label", `Switch to ${next === "night" ? "day" : "night"} edition`);
+  });
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest('a[href^="#"]');
+  if (!a || a.dataset.fn || a.id === "skip") return;
+  ev.preventDefault();
+  go(a.getAttribute("href").slice(1));
+});
+app.addEventListener("click", ev => {
+  const a = ev.target.closest('a[data-fn]');
+  if (!a) return;
+  ev.preventDefault();
+  const fn = document.querySelector(`.footnotes li:nth-child(${a.dataset.fn})`);
+  if (fn && getComputedStyle(fn.closest(".footnotes")).display !== "none") fn.scrollIntoView({ block: "center" });
+});
+document.getElementById("skip").addEventListener("click", ev => { ev.preventDefault(); const m = document.getElementById("main"); if (m) { m.setAttribute("tabindex", "-1"); m.focus(); } });
+window.addEventListener("popstate", () => render());
+render();
+</script>
