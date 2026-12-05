@@ -141,8 +141,17 @@ img { max-width: 100%; height: auto; }
 .filed a { color: var(--accent); font-weight: 700; text-decoration: none; }
 .filed a:hover { text-decoration: underline; }
 
-.lost .code { font-size: clamp(5rem, 24vw, 9rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.85; color: var(--accent); margin-top: var(--s-7); }
-.lost .page-head { margin-top: var(--s-4); }
+/* 404: a sick pictogram face pours into the red heading block, centred on the page */
+.sheet > main.lost { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-block: var(--s-7); }
+.sick { width: clamp(8rem, 32vw, 11rem); height: auto; display: block; }
+.sick-face { fill: none; stroke: var(--ink); stroke-width: 10; }
+.sick-eyes { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.sick-mouth { fill: var(--ink); }
+.sick-puke { fill: var(--accent); }
+.splash { background: var(--accent); color: var(--on-accent); padding: var(--s-2) var(--s-4) var(--s-3); margin-top: -1px; }
+.splash h1 { font-size: var(--fs-xl); font-weight: 800; text-transform: uppercase; letter-spacing: var(--track-display); line-height: 0.95; }
+.lost-text { margin-top: var(--s-4); font-size: var(--fs-sm); color: var(--ink-muted); max-width: 24em; text-wrap: balance; }
+.lost-text a { color: var(--ink); }
 
 /* Footer: name in the left column, links in the right */
 .colophon { margin-top: auto; border-top: var(--rule-thick) solid var(--ink); padding-top: var(--s-3); }

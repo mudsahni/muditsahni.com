@@ -87,6 +87,14 @@ describe('every page', () => {
     expect(text(page('404.html').querySelector('h1'))).toBe('Page not found');
   });
 
+  it('pours the 404 illustration into the red heading block', () => {
+    const lost = page('404.html').querySelector('main.lost')!;
+    const art = lost.querySelector('svg.sick')!;
+    expect(art.getAttribute('aria-hidden')).toBe('true');
+    expect(text(lost.querySelector('.splash h1'))).toBe('Page not found');
+    expect(lost.querySelector('.splash')!.previousElementSibling).toBe(art);
+  });
+
   it.each(htmlFiles())('%s keeps internal links under the base path', file => {
     const doc = page(file);
     const refs = [...doc.querySelectorAll('a[href]').map(a => a.getAttribute('href')!), ...doc.querySelectorAll('[src]').map(e => e.getAttribute('src')!), ...doc.querySelectorAll('link[href]').map(l => l.getAttribute('href')!)];

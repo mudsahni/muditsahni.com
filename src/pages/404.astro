@@ -1,12 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 import { url } from '../lib/url';
 ---
 
 <Base title="Page not found">
   <main id="main" class="lost">
-    <p class="code" aria-hidden="true">404</p>
-    <PageHead title="Page not found" sub={`This page was never printed, or has gone to the recycling. <a href="${url('/')}">Back to the front page</a>`} />
+    <svg class="sick" viewBox="0 0 160 140" aria-hidden="true">
+      <circle class="sick-face" cx="80" cy="52" r="44" />
+      <g class="sick-eyes">
+        <line x1="56" y1="34" x2="70" y2="48" /><line x1="70" y1="34" x2="56" y2="48" />
+        <line x1="90" y1="34" x2="104" y2="48" /><line x1="104" y1="34" x2="90" y2="48" />
+      </g>
+      <ellipse class="sick-mouth" cx="80" cy="72" rx="12" ry="9" />
+      <path class="sick-puke" d="M70 74 Q80 70 90 74 L96 141 L64 141 Z" />
+    </svg>
+    <div class="splash">
+      <h1>Page not found</h1>
+    </div>
+    <p class="lost-text">
+      This page was never printed, or has gone to the recycling. <a href={url('/')}>Back to the front page</a>
+    </p>
   </main>
 </Base>
