@@ -8,7 +8,7 @@ export const SITE = {
   founded: 2026,
   // Shown under the masthead and at the top of the About page.
   epigraph: {
-    line: 'Graves are full of those that died with a song in their heart which never reached their lips.',
+    line: 'Graves are full of people that died with a song in their heart which never reached their lips.',
     punch: 'I’m going to sing mine. Badly.',
   },
 } as const;
