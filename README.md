@@ -50,7 +50,7 @@ Needs Node 24 (`nvm use`).
 npm install
 npm run dev          # http://localhost:4321/
 npm test             # unit tests
-npm run test:build   # builds the site and checks every page
+npm run test:build   # builds the sample posts in tests/fixtures/content and checks every page
 npm run check        # type check
 ```
 

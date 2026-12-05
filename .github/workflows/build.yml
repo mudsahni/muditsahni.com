@@ -27,8 +27,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      # Builds the site into dist/ and checks the built pages.
+      # Builds the test fixtures into dist-test/ and checks every page.
       - run: npm run test:build
+      # Builds the real site into dist/. A post with a bad topic or missing field fails here.
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

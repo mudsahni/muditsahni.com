@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse, type HTMLElement } from 'node-html-parser';
 
-export const DIST = join(import.meta.dirname, '../../dist');
+export const DIST = join(import.meta.dirname, '../../dist-test');
 
 /** Parses a built page: "notes" → dist/notes/index.html, "404.html" or "rss.xml" → that file. */
 export function page(path: string): HTMLElement {
