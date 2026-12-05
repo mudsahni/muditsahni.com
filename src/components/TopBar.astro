@@ -14,10 +14,15 @@ const links = [
   ['topics', 'Topics'],
   ['about', 'About'],
 ] as const;
+// The name sits in two lines beside the mascot: "Eat My" over "Puke"
+const split = SITE.name.lastIndexOf(' ');
 ---
 
 <header class="topbar label">
-  <a class="wordmark" href={url('/')} aria-current={current === 'home' ? 'page' : undefined}>{SITE.name}</a>
+  <a class="wordmark" href={url('/')} aria-current={current === 'home' ? 'page' : undefined}>
+    <svg class="mascot" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--accent)"/><circle cx="16" cy="13" r="10.5" fill="none" stroke="#141414" stroke-width="3.4"/><g stroke="#141414" stroke-width="2.8" stroke-linecap="round"><path d="M10.4 8.6l3.4 3.4M13.8 8.6l-3.4 3.4M18.2 8.6l3.4 3.4M21.6 8.6L18.2 12"/></g><ellipse cx="16" cy="18.4" rx="3" ry="2.3" fill="#141414"/><path d="M13.4 19.2Q16 18 18.6 19.2L20 32h-8z" fill="#efede8"/></svg>
+    <span class="wordmark-name"><span>{SITE.name.slice(0, split)}</span> <span>{SITE.name.slice(split + 1)}</span></span>
+  </a>
   <nav class="links" aria-label="Site">
     {links.map(([key, label]) => <a href={url(`${key}/`)} aria-current={current === key ? 'page' : undefined}>{label}</a>)}
   </nav>

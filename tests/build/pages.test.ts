@@ -111,6 +111,13 @@ describe('every page', () => {
     for (const r of internal) expect(r.startsWith(url('')), r).toBe(true);
   });
 
+  it('pairs the mascot with the name in the top bar, linking home', () => {
+    const wordmark = page('notes').querySelector('.topbar .wordmark')!;
+    expect(wordmark.getAttribute('href')).toBe(url(''));
+    expect(wordmark.querySelector('svg.mascot')!.getAttribute('aria-hidden')).toBe('true');
+    expect(text(wordmark)).toBe(SITE.name);
+  });
+
   it('hides the edition toggle until its script runs, and guards storage access', () => {
     const home = page('/');
     expect(home.querySelector('#edition-toggle')!.hasAttribute('hidden')).toBe(true);

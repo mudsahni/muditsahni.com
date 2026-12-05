@@ -36,12 +36,15 @@ img { max-width: 100%; height: auto; }
 .label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; line-height: var(--lh-snug); }
 
 /* Top bar */
-.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand toggle" "links links"; gap: var(--s-2) var(--gap); align-items: baseline; }
+.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand toggle" "links links"; gap: var(--s-3) var(--gap); align-items: center; letter-spacing: 0.1em; }
 @media (min-width: 760px) { .topbar { grid-template-columns: var(--side) minmax(0, 1fr) auto; grid-template-areas: "brand links toggle"; } }
 .topbar a { text-decoration: none; }
 .topbar a:hover, .topbar a[aria-current="page"] { color: var(--accent); }
-.wordmark { grid-area: brand; font-weight: 800; }
-.links { grid-area: links; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+/* Mascot and name locked up; the mascot is the favicon drawn in the edition's red */
+.wordmark { grid-area: brand; justify-self: start; display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+.mascot { width: 1.85rem; height: 1.85rem; flex: none; }
+.wordmark-name span { display: block; }
+.links { grid-area: links; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
 .edition { grid-area: toggle; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
 .edition::before { content: ""; width: 0.7rem; height: 0.7rem; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .edition:hover { color: var(--accent); }
