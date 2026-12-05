@@ -11,6 +11,7 @@
     "test:build": "astro build && TZ=America/Los_Angeles vitest run tests/build"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/rss": "^4.0.20",
     "@fontsource/archivo": "^5.3.0",
     "astro": "7.4.12"
