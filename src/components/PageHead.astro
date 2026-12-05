@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  sub?: string;
+  kicker?: string;
+}
+
+const { title, sub, kicker } = Astro.props;
+---
+
+<header class="page-head">
+  {kicker && <p class="label kicker">{kicker}</p>}
+  <h1>{title}</h1>
+  {sub && <p class="sub"><Fragment set:html={sub} /></p>}
+</header>

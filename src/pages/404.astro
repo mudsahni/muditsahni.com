@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Page not found">
+  <main id="main" class="lost">
+    <p class="code" aria-hidden="true">404</p>
+    <PageHead title="Page not found" sub={`This page was never printed, or has gone to the recycling. <a href="${url('/')}">Back to the front page</a>`} />
+  </main>
+</Base>

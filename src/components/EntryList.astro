@@ -1,0 +1,15 @@
+---
+import EssayItem from './EssayItem.astro';
+import NoteItem from './NoteItem.astro';
+import type { Entry } from '../lib/entries';
+
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="entries">
+  {entries.map(entry => (entry.kind === 'essay' ? <EssayItem entry={entry} /> : <NoteItem entry={entry} />))}
+</div>

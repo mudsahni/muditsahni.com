@@ -1,0 +1,25 @@
+---
+import EditionToggle from './EditionToggle.astro';
+import { SITE } from '../config';
+import { url } from '../lib/url';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const links = [
+  ['essays', 'Essays'],
+  ['notes', 'Notes'],
+  ['topics', 'Topics'],
+  ['about', 'About'],
+] as const;
+---
+
+<header class="topbar label">
+  <a class="wordmark" href={url('/')} aria-current={current === 'home' ? 'page' : undefined}>{SITE.name}</a>
+  <nav class="links" aria-label="Site">
+    {links.map(([key, label]) => <a href={url(`${key}/`)} aria-current={current === key ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <EditionToggle />
+</header>

@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Row from '../../components/Row.astro';
+import { getEssays } from '../../lib/content';
+import { formatDayMonth } from '../../lib/dates';
+import { topicLabel } from '../../lib/topics';
+import { url } from '../../lib/url';
+
+const essays = await getEssays();
+const years = [...new Set(essays.map(e => e.data.date.getUTCFullYear()))];
+---
+
+<Base title="Essays" current="essays">
+  <PageHead title="Essays" sub={`${essays.length} longer ${essays.length === 1 ? 'piece' : 'pieces'}, newest first`} />
+  <main id="main" class="sections">
+    {years.map(year => (
+      <section class="grid">
+        <h2 class="year">{year}</h2>
+        <div class="rows">
+          {essays
+            .filter(e => e.data.date.getUTCFullYear() === year)
+            .map(e => (
+              <Row name={e.data.title} subtitle={topicLabel(e.data.topic)} value={formatDayMonth(e.data.date)} href={url(`essays/${e.id}/`)} />
+            ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</Base>

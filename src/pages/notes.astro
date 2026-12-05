@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import EntryList from '../components/EntryList.astro';
+import { getEntries } from '../lib/content';
+
+const notes = (await getEntries()).filter(e => e.kind === 'note');
+---
+
+<Base title="Notes" current="notes">
+  <PageHead title="Notes" sub="Short thoughts, printed in full" />
+  <main id="main">
+    <EntryList entries={notes} />
+  </main>
+</Base>

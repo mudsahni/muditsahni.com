@@ -1,0 +1,21 @@
+---
+import type { NoteEntry } from '../lib/entries';
+import { formatShort, isoDate } from '../lib/dates';
+import { topicLabel } from '../lib/topics';
+import { url } from '../lib/url';
+
+interface Props {
+  entry: NoteEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<article class="entry grid" id={entry.id}>
+  <div class="side">
+    <a class="kind" href={url(`notes/#${entry.id}`)} aria-label="Note: link to this note">Note</a>
+    <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>
+    <time datetime={isoDate(entry.date)}>{formatShort(entry.date)}</time>
+  </div>
+  <div class="note-body" set:html={entry.html} />
+</article>

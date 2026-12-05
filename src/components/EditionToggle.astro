@@ -1,0 +1,29 @@
+---
+// Hidden until the script runs: without JS the site simply follows the system colour scheme.
+---
+
+<button class="edition" id="edition-toggle" type="button" hidden>Night edition</button>
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('edition-toggle');
+    var current = function () {
+      var set = root.dataset.edition;
+      if (set === 'night' || set === 'day') return set;
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+    };
+    var label = function () {
+      var night = current() === 'night';
+      button.textContent = night ? 'Day edition' : 'Night edition';
+      button.setAttribute('aria-label', night ? 'Switch to day edition' : 'Switch to night edition');
+    };
+    button.addEventListener('click', function () {
+      var next = current() === 'night' ? 'day' : 'night';
+      root.dataset.edition = next;
+      try { localStorage.setItem('edition', next); } catch (e) {}
+      label();
+    });
+    label();
+    button.hidden = false;
+  })();
+</script>

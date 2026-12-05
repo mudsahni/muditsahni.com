@@ -18,6 +18,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/hast": "^3.0.5",
+    "@types/node": "^24.19.4",
     "node-html-parser": "^9.0.10",
     "rehype-stringify": "^10.0.1",
     "remark-gfm": "^4.0.1",

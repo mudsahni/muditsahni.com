@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getEntries } from '../../lib/content';
+import { TOPIC_BLURBS, TOPIC_KEYS, topicLabel, type TopicKey } from '../../lib/topics';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return TOPIC_KEYS.map(topic => ({ params: { topic }, props: { entries: entries.filter(e => e.topic === topic) } }))
+    .filter(path => path.props.entries.length > 0);
+}
+
+const topic = Astro.params.topic as TopicKey;
+const { entries } = Astro.props;
+---
+
+<Base title={topicLabel(topic)} current="topics">
+  <PageHead kicker="Topic" title={topicLabel(topic)} sub={TOPIC_BLURBS[topic]} />
+  <main id="main">
+    <EntryList entries={entries} />
+  </main>
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Row from '../../components/Row.astro';
+import { getEntries } from '../../lib/content';
+import { countByTopic } from '../../lib/entries';
+import { TOPIC_BLURBS, TOPIC_KEYS, topicLabel } from '../../lib/topics';
+import { url } from '../../lib/url';
+
+const entries = await getEntries();
+const counts = countByTopic(entries);
+const plural = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
+---
+
+<Base title="Topics" current="topics">
+  <PageHead title="Topics" sub="Everything, sorted roughly" />
+  <main id="main" class="grid">
+    <p class="label side-label">{TOPIC_KEYS.length} topics<br />{plural(entries.length)}</p>
+    <div class="rows">
+      {TOPIC_KEYS.map(key => (
+        <Row name={topicLabel(key)} subtitle={TOPIC_BLURBS[key]} value={plural(counts[key])} href={counts[key] ? url(`topics/${key}/`) : undefined} />
+      ))}
+    </div>
+  </main>
+</Base>

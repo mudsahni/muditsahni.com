@@ -1,0 +1,15 @@
+---
+import { SITE } from '../config';
+import { url } from '../lib/url';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="colophon grid label">
+  <span>{SITE.name}</span>
+  <div class="foot-links">
+    <a href={url('rss.xml')}>RSS feed</a>
+    <a href={url('about/')}>About</a>
+    <span class="year-mark">© {SITE.founded === year ? year : `${SITE.founded}–${year}`}</span>
+  </div>
+</footer>

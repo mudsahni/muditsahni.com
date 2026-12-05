@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: string;
+  subtitle?: string;
+  value: string;
+  href?: string;
+}
+
+const { name, subtitle, value, href } = Astro.props;
+---
+
+<div class:list={['row', { empty: !href }]}>
+  <span class="name">
+    {href ? <a href={href}>{name}</a> : name}
+    {subtitle && <small>{subtitle}</small>}
+  </span>
+  <span class="value">{value}</span>
+</div>

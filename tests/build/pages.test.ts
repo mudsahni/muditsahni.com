@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { url } from '../../src/lib/url';
+import { htmlFiles, page } from './dist';
+
+const text = (el: { textContent: string } | null) => el?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+
+describe('home', () => {
+  const home = page('/');
+
+  it('shows the site name in the masthead', () => {
+    expect(text(home.querySelector('.masthead h1'))).toBe('Eat My Puke');
+  });
+
+  it('dates the issue from the published entries', () => {
+    const d = text(home.querySelector('.dateline'));
+    expect(d).toContain('No. 13');
+    expect(d).toContain('2 Dec 2026');
+  });
+
+  it('lists every published entry and no drafts', () => {
+    expect(home.querySelectorAll('main article')).toHaveLength(13);
+    expect(home.textContent).not.toContain('An unfinished draft');
+  });
+
+  it('keeps same-day notes in a stable order with their own anchors', () => {
+    const ids = home.querySelectorAll('article[id]').map(a => a.id);
+    expect(ids.indexOf('2026-11-21-2')).toBeGreaterThanOrEqual(0);
+    expect(ids.indexOf('2026-11-21-2')).toBeLessThan(ids.indexOf('2026-11-21'));
+  });
+
+  it('prints every paragraph of a multi-paragraph note', () => {
+    expect(page('/').querySelector('#2026-11-21-2')!.querySelectorAll('.note-body p')).toHaveLength(2);
+  });
+});
+
+describe('notes', () => {
+  it('links each note label to its own anchor on the notes page', () => {
+    const notes = page('notes').querySelectorAll('main article');
+    expect(notes).toHaveLength(6);
+    for (const n of notes) {
+      expect(n.querySelector('a.kind')!.getAttribute('href')).toBe(url(`notes/#${n.id}`));
+    }
+  });
+});
+
+describe('essay', () => {
+  const essay = page('essays/why-empires');
+
+  it('shows the title, long date and reading time', () => {
+    expect(text(essay.querySelector('h1'))).toBe('Why every empire thinks it is the exception');
+    expect(text(essay.querySelector('.essay-head .side'))).toMatch(/2 December 2026.*min read/);
+  });
+
+  it('files the essay under its topic', () => {
+    expect(essay.querySelector('.filed a')!.getAttribute('href')).toBe(url('topics/history/'));
+  });
+});
+
+describe('archive', () => {
+  it('groups essays by year, newest first', () => {
+    const archive = page('essays');
+    expect(archive.querySelectorAll('.year').map(text)).toEqual(['2026', '2025']);
+    expect(text(archive.querySelector('.row .value'))).toBe('2 Dec');
+  });
+});
+
+describe('topics', () => {
+  const topics = page('topics');
+  const row = (label: string) => topics.querySelectorAll('.row').find(r => text(r.querySelector('.name')).startsWith(label))!;
+
+  it('lists all eight topics with entry counts', () => {
+    expect(topics.querySelectorAll('.row')).toHaveLength(8);
+    expect(text(row('History').querySelector('.value'))).toBe('2 entries');
+    expect(text(row('World').querySelector('.value'))).toBe('1 entry');
+  });
+
+  it('builds a page per topic', () => {
+    const nonsense = page('topics/nonsense');
+    expect(text(nonsense.querySelector('h1'))).toBe('Nonsense');
+    expect(nonsense.querySelectorAll('main article')).toHaveLength(2);
+  });
+});
+
+describe('every page', () => {
+  it('builds about and 404', () => {
+    expect(text(page('about').querySelector('h1'))).toBe('About');
+    expect(text(page('404.html').querySelector('h1'))).toBe('Page not found');
+  });
+
+  it.each(htmlFiles())('%s keeps internal links under the base path', file => {
+    const doc = page(file);
+    const refs = [...doc.querySelectorAll('a[href]').map(a => a.getAttribute('href')!), ...doc.querySelectorAll('[src]').map(e => e.getAttribute('src')!), ...doc.querySelectorAll('link[href]').map(l => l.getAttribute('href')!)];
+    const internal = refs.filter(r => !/^(https?:|mailto:|#|data:)/.test(r));
+    for (const r of internal) expect(r.startsWith(url('')), r).toBe(true);
+  });
+
+  it('hides the edition toggle until its script runs, and guards storage access', () => {
+    const home = page('/');
+    expect(home.querySelector('#edition-toggle')!.hasAttribute('hidden')).toBe(true);
+    expect(home.querySelector('head script')!.textContent).toContain('try');
+  });
+});

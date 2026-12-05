@@ -1,0 +1,26 @@
+---
+import { SITE } from '../config';
+import { formatShort, isoDate } from '../lib/dates';
+
+interface Props {
+  dateline: { number: number; date: Date } | null;
+}
+
+const { dateline } = Astro.props;
+// Splits the name so it can stack onto two lines on narrow screens.
+const words = SITE.name.split(' ');
+const lines = words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : words;
+---
+
+<header class="masthead">
+  <div class="mast-top">
+    <p class="tagline">{SITE.tagline}</p>
+    {dateline && (
+      <p class="label dateline">
+        No. {dateline.number}<br />
+        <time datetime={isoDate(dateline.date)}>{formatShort(dateline.date)}</time>
+      </p>
+    )}
+  </div>
+  <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+</header>

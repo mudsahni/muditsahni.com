@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { SITE } from '../config';
+
+interface Props {
+  frontmatter: { title: string; current?: 'about'; side?: string };
+}
+
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} current={frontmatter.current}>
+  <PageHead title={frontmatter.title} />
+  <main id="main" class="grid">
+    <p class="label side-label">{frontmatter.side ?? `Est. ${SITE.founded}`}</p>
+    <div class="prose">
+      <slot />
+    </div>
+  </main>
+</Base>

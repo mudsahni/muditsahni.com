@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getEssays, toEssayEntry } from '../../lib/content';
+import { formatLong, isoDate } from '../../lib/dates';
+import { topicLabel } from '../../lib/topics';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  return (await getEssays()).map(essay => ({ params: { slug: essay.id }, props: { essay } }));
+}
+
+const { essay } = Astro.props;
+const entry = toEssayEntry(essay);
+const { Content } = await render(essay);
+---
+
+<Base title={entry.title} description={entry.dek}>
+  <main id="main">
+    <article class="essay">
+      <div class="grid essay-head">
+        <div class="side">
+          <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>
+          <time datetime={isoDate(entry.date)}>{formatLong(entry.date)}</time>
+          <span>{entry.minutes} min read</span>
+        </div>
+        <div>
+          <h1>{entry.title}</h1>
+          <p class="standfirst">{entry.dek}</p>
+          <div class="prose dropcap">
+            <Content />
+          </div>
+          <p class="filed">Filed under <a href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a></p>
+        </div>
+      </div>
+    </article>
+  </main>
+</Base>

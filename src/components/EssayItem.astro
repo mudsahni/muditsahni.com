@@ -1,0 +1,24 @@
+---
+import type { EssayEntry } from '../lib/entries';
+import { formatShort, isoDate } from '../lib/dates';
+import { topicLabel } from '../lib/topics';
+import { url } from '../lib/url';
+
+interface Props {
+  entry: EssayEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<article class="entry grid">
+  <div class="side">
+    <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>
+    <time datetime={isoDate(entry.date)}>{formatShort(entry.date)}</time>
+    <span>{entry.minutes} min read</span>
+  </div>
+  <div>
+    <h2><a href={url(`essays/${entry.id}/`)}>{entry.title}</a></h2>
+    <p class="dek">{entry.dek}</p>
+  </div>
+</article>

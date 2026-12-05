@@ -1,0 +1,66 @@
+/* Design tokens. Colours: day edition on :root, night edition for system dark mode and for the toggle. */
+:root {
+  --paper: #efede8;
+  --ink: #141414;
+  --ink-muted: #5c5a55;
+  --rule: #c9c6be;
+  --accent: #c8341a;
+  --on-accent: #efede8;
+  --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Type scale (1rem = 17px) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.3rem;
+  --fs-lg: 2rem;
+  --fs-xl: clamp(2.25rem, 7vw, 3rem);
+  --lh-tight: 1.05;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+  --track-label: 0.06em;
+  --track-head: -0.015em;
+  --track-display: -0.035em;
+
+  /* Spacing scale */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  --rule-thick: 3px;
+  --side: 9rem;
+  --gap: 2rem;
+  --sheet: 44rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-edition="day"]) {
+    --paper: #141414;
+    --ink: #ecebe6;
+    --ink-muted: #9b9890;
+    --rule: #33322f;
+    --accent: #ff5b3a;
+    --on-accent: #141414;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"]:not([data-edition="day"]),
+:root[data-edition="night"] {
+  --paper: #141414;
+  --ink: #ecebe6;
+  --ink-muted: #9b9890;
+  --rule: #33322f;
+  --accent: #ff5b3a;
+  --on-accent: #141414;
+  color-scheme: dark;
+}
+
+:root[data-edition="day"] {
+  color-scheme: light;
+}
