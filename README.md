@@ -2,7 +2,7 @@
 
 Thoughts that needed to go somewhere. A static site built with [Astro](https://astro.build), published to GitHub Pages on every push to `main`.
 
-Live at https://mudsahni.github.io/muditsahni.com/
+Live at https://eatmypuke.com
 
 ## Writing
 
@@ -48,7 +48,7 @@ Needs Node 24 (`nvm use`).
 
 ```sh
 npm install
-npm run dev          # http://localhost:4321/muditsahni.com/
+npm run dev          # http://localhost:4321/
 npm test             # unit tests
 npm run test:build   # builds the site and checks every page
 npm run check        # type check
@@ -58,11 +58,9 @@ npm run check        # type check
 
 The name, tagline and address live in `src/config.ts`.
 
-**Moving to a custom domain** (for example `eatmypuke.com`):
+**Domain:** the site is served at `eatmypuke.com` (registered at GoDaddy). DNS there has four `A` records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), a `CNAME` for `www` → `mudsahni.github.io`, and GitHub's domain-verification `TXT` record. The domain is set in the repo's Settings → Pages, with "Enforce HTTPS" on. The old address, `mudsahni.github.io/muditsahni.com`, redirects to it.
 
-1. In `src/config.ts`, set `url: 'https://eatmypuke.com'` and `base: '/'`.
-2. At the domain registrar, add DNS records pointing at GitHub Pages: four `A` records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), and a `CNAME` for `www` → `mudsahni.github.io`.
-3. In the repo's Settings → Pages, enter the domain and turn on "Enforce HTTPS" once the certificate is issued.
+To serve the site without a custom domain again, set `url: 'https://mudsahni.github.io'` and `base: '/muditsahni.com'` in `src/config.ts` and remove the domain in Settings → Pages.
 
 **Changing the name:** the masthead sizes the name to fill its red block. The two `cqi` values in `src/styles/global.css` (`.masthead h1`) are measured for "EAT MY PUKE" and need re-measuring for a different name.
 
