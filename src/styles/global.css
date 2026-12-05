@@ -132,6 +132,7 @@ img { max-width: 100%; height: auto; }
   .prose aside.sidenote { display: block; float: left; clear: left; width: var(--side); margin: var(--s-1) 0 var(--s-4) calc(-1 * (var(--side) + var(--gap)));
     font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--ink-muted); border-top: 1px solid var(--rule); padding-top: var(--s-2); }
   .prose aside.sidenote p { margin: 0; }
+  .sidenote-number + p { display: inline; }
   .prose aside.sidenote p::after { content: none; }
   .sidenote-number { color: var(--accent); font-weight: 700; margin-right: var(--s-1); }
   .prose section[data-footnotes] { display: none; }
