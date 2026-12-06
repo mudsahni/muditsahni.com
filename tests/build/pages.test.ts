@@ -23,11 +23,11 @@ describe('home', () => {
     expect(home.textContent).not.toContain('An unfinished draft');
   });
 
-  it('splits the masthead: tagline and dateline in a box above the name', () => {
+  it('splits the masthead: tagline in a box above the name, dateline with the name', () => {
     const boxes = home.querySelector('.masthead')!.children;
-    expect(boxes.map(b => b.classNames)).toEqual(['mast-top', 'mast-name']);
-    expect(text(boxes[0].querySelector('.tagline'))).toBe(SITE.tagline);
-    expect(boxes[0].querySelector('.dateline')).not.toBeNull();
+    expect(boxes.map(b => ['mast-top', 'mast-name'].find(c => b.classList.contains(c)))).toEqual(['mast-top', 'mast-name']);
+    expect(text(boxes[0])).toBe(SITE.tagline);
+    expect(boxes[1].querySelector('.dateline')).not.toBeNull();
     expect(boxes[1].querySelector('h1')).not.toBeNull();
   });
 

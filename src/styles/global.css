@@ -49,23 +49,15 @@ img { max-width: 100%; height: auto; }
 .edition::before { content: ""; width: 0.7rem; height: 0.7rem; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .edition:hover { color: var(--accent); }
 
-/* Home masthead: two red boxes split by a strip of paper. The top box holds the tagline and
-   dateline (stacked on phones, side by side when wide); the bottom box holds the name. */
+/* Home masthead: two red boxes split by a strip of paper, the tagline on top and the name below
+   with the issue number and date across its top. */
 .masthead { --mast-pad: clamp(1.25rem, 4vw, 2.25rem); --mast-pad-end: clamp(1.1rem, 3.5vw, 2rem);
-  container: mast / inline-size; margin-block: var(--s-4) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
+  margin-block: var(--s-4) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
 .mast-top, .mast-name { background: var(--accent); color: var(--on-accent); padding: var(--mast-pad) var(--mast-pad) var(--mast-pad-end); }
-.mast-top { display: flex; flex-direction: column; gap: var(--s-3); }
-.tagline { font-size: clamp(1rem, 3.4vw, var(--fs-md)); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: pretty; }
-.dateline { order: -1; display: flex; justify-content: space-between; gap: var(--s-3); }
-.dateline br { display: none; }
-@container mast (min-width: 38rem) {
-  .mast-top { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: var(--s-5); }
-  .tagline { max-width: 24em; text-wrap: balance; }
-  .dateline { order: 0; display: block; flex: none; text-align: right; }
-  .dateline br { display: revert; }
-}
+.tagline { font-size: clamp(1rem, 3.4vw, var(--fs-md)); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: balance; }
 /* The name box is its own container, so the name's cqi sizes are measured against its content width */
-.mast-name { container: name / inline-size; min-height: clamp(8rem, 28vw, 12rem); display: flex; align-items: flex-end; }
+.mast-name { container: name / inline-size; min-height: clamp(10rem, 32vw, 14rem); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); }
+.dateline { display: flex; justify-content: space-between; gap: var(--s-3); }
 /* The name fills the block exactly. Measured for "EAT MY PUKE" in Archivo 800:
    26.9cqi fits "EAT MY" on its own line, 14.9cqi fits the whole name on one line.
    Re-measure these if the name changes. */
