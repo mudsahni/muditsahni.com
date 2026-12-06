@@ -13,14 +13,17 @@ const lines = words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : 
 ---
 
 <header class="masthead">
-  <p class="mast-top tagline">{SITE.tagline}</p>
-  <div class="mast-name">
-    {dateline && (
-      <p class="label dateline">
-        <span>No. {dateline.number}</span>
-        <time datetime={isoDate(dateline.date)}>{formatShort(dateline.date)}</time>
-      </p>
-    )}
-    <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+  <div class="mast-boxes">
+    <p class="mast-top tagline">{SITE.tagline}</p>
+    <div class="mast-name">
+      <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+    </div>
   </div>
+  {dateline && (
+    <p class="label dateline">
+      <span>No. {dateline.number}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={isoDate(dateline.date)}>{formatShort(dateline.date)}</time>
+    </p>
+  )}
 </header>
