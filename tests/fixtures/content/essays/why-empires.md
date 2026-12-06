@@ -22,3 +22,5 @@ I don't think this is pessimism. Knowing the pattern is the one advantage the pr
 [^latin]: Victorian schoolboys learned Latin partly so they could read about Rome and feel like its heirs. Fewer of them read the endings closely.
 
 [^silver]: Roman emperors kept cutting the silver in the coinage until, by the 270s, the standard coin was mostly bronze with a thin silver wash.
+
+![A red square](attachments/Pasted%20image%2020261206.png)

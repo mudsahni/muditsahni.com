@@ -5,3 +5,10 @@ dist-test/
 .superpowers/
 venv/
 __pycache__/
+
+# Obsidian: share the vault's writing setup, keep the rest (layout, theme, plugins) per machine
+src/content/.obsidian/*
+!src/content/.obsidian/app.json
+!src/content/.obsidian/core-plugins.json
+!src/content/.obsidian/templates.json
+!src/content/.obsidian/zk-prefixer.json

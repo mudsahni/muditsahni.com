@@ -17,7 +17,7 @@ describe('rss feed', () => {
   const absolute = (path: string) => new URL(url(path), SITE.url).href;
 
   it('has every published entry and no drafts', () => {
-    expect(items).toHaveLength(13);
+    expect(items).toHaveLength(14);
     expect(feed.textContent).not.toContain('An unfinished draft');
   });
 

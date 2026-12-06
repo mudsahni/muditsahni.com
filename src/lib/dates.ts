@@ -19,3 +19,11 @@ export function formatDayMonth(d: Date): string {
 export function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
+
+/** The date a note's filename starts with ("2026-12-06-1432" → 6 Dec 2026), if it is a real date. */
+export function dateFromId(id: string): Date | undefined {
+  const ymd = /^(\d{4}-\d{2}-\d{2})/.exec(id)?.[1];
+  if (!ymd) return undefined;
+  const d = new Date(`${ymd}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && isoDate(d) === ymd ? d : undefined;
+}

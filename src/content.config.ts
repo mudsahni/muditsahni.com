@@ -17,9 +17,10 @@ const essays = defineCollection({
   schema: z.object({ title: z.string().min(1), dek: z.string().min(1), ...common }),
 });
 
+// A note without a date takes it from its filename (see getEntries).
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: `${root}/notes` }),
-  schema: z.object(common),
+  schema: z.object({ ...common, date: common.date.optional() }),
 });
 
 export const collections = { essays, notes };

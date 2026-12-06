@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isVisible, sortEntries, type Entry, type EssayEntry, type NoteEntry } from './entries';
+import { dateFromId } from './dates';
 import { readingMinutes } from './reading-time';
 
 const includeDrafts = !import.meta.env.PROD;
@@ -26,9 +27,15 @@ export async function getEntries(): Promise<Entry[]> {
   const noteEntries: NoteEntry[] = notes.map(n => ({
     kind: 'note',
     id: n.id,
-    date: n.data.date,
+    date: noteDate(n),
     topic: n.data.topic,
     html: n.rendered?.html ?? '',
   }));
   return sortEntries([...(await getEssays()).map(toEssayEntry), ...noteEntries]);
+}
+
+function noteDate(n: CollectionEntry<'notes'>): Date {
+  const date = n.data.date ?? dateFromId(n.id);
+  if (!date) throw new Error(`Note "${n.id}" needs a date: add one to its front matter or start its filename with YYYY-MM-DD.`);
+  return date;
 }

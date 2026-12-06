@@ -14,12 +14,12 @@ describe('home', () => {
 
   it('dates the issue from the published entries', () => {
     const d = text(home.querySelector('.dateline'));
-    expect(d).toContain('No. 13');
+    expect(d).toContain('No. 14');
     expect(d).toContain('2 Dec 2026');
   });
 
   it('lists every published entry and no drafts', () => {
-    expect(home.querySelectorAll('main article')).toHaveLength(13);
+    expect(home.querySelectorAll('main article')).toHaveLength(14);
     expect(home.textContent).not.toContain('An unfinished draft');
   });
 
@@ -44,10 +44,17 @@ describe('home', () => {
 describe('notes', () => {
   it('links each note label to its own anchor on the notes page', () => {
     const notes = page('notes').querySelectorAll('main article');
-    expect(notes).toHaveLength(6);
+    expect(notes).toHaveLength(7);
     for (const n of notes) {
       expect(n.querySelector('a.kind')!.getAttribute('href')).toBe(url(`notes/#${n.id}`));
     }
+  });
+});
+
+describe('notes without a date', () => {
+  it('take the date from their filename', () => {
+    const note = page('notes').querySelector('article#2026-11-12-0915')!;
+    expect(note.querySelector('time')!.getAttribute('datetime')).toBe('2026-11-12');
   });
 });
 
@@ -57,6 +64,12 @@ describe('essay', () => {
   it('shows the title, long date and reading time', () => {
     expect(text(essay.querySelector('h1'))).toBe('Why every empire thinks it is the exception');
     expect(text(essay.querySelector('.essay-head .side'))).toMatch(/2 December 2026.*min read/);
+  });
+
+  it('builds images pasted in Obsidian (relative, with spaces in the name)', () => {
+    const img = essay.querySelector('.prose img')!;
+    expect(img.getAttribute('alt')).toBe('A red square');
+    expect(img.getAttribute('src')!.startsWith(url('_astro/'))).toBe(true);
   });
 
   it('files the essay under its topic', () => {
