@@ -1,0 +1,3 @@
+The first time I saw my boo boo, she was sitting behind me in a car, half her face enveloped in shadow and the other half illuminated by the soft moonlight. She was looking out the window pensively (or so I presumed, she was in fact probably just thinking what's for dinner). I was immediately gaga over this cinematic mystery taco I was seeing. 
+
+The dude sitting next to her did not observe the moonlight radiance on half her face because .... physics. So what really is experiential reality here? If i had to capture this on paper, I wouldnt capture it as a photograph, that wouldnt capture what I saw and what I felt. I would need to paint this scene with all the drama I was floored with. 
