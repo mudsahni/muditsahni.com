@@ -23,6 +23,14 @@ describe('home', () => {
     expect(home.textContent).not.toContain('An unfinished draft');
   });
 
+  it('splits the masthead: tagline and dateline in a box above the name', () => {
+    const boxes = home.querySelector('.masthead')!.children;
+    expect(boxes.map(b => b.classNames)).toEqual(['mast-top', 'mast-name']);
+    expect(text(boxes[0].querySelector('.tagline'))).toBe(SITE.tagline);
+    expect(boxes[0].querySelector('.dateline')).not.toBeNull();
+    expect(boxes[1].querySelector('h1')).not.toBeNull();
+  });
+
   it('sets the epigraph under the masthead, linking to About', () => {
     const epigraph = home.querySelector('.masthead + .epigraph')!;
     expect(text(epigraph)).toContain(SITE.epigraph.line);

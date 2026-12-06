@@ -22,5 +22,7 @@ const lines = words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : 
       </p>
     )}
   </div>
-  <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+  <div class="mast-name">
+    <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+  </div>
 </header>
