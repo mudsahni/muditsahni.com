@@ -54,7 +54,7 @@ img { max-width: 100%; height: auto; }
 .masthead { --mast-pad: clamp(1.25rem, 4vw, 2.25rem); --mast-pad-end: clamp(1.1rem, 3.5vw, 2rem);
   margin-block: var(--s-4) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
 .mast-top, .mast-name { background: var(--accent); color: var(--on-accent); padding: var(--mast-pad) var(--mast-pad) var(--mast-pad-end); }
-.tagline { font-size: clamp(1rem, 3.4vw, var(--fs-md)); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: balance; }
+.tagline { font-size: clamp(1rem, 3.4vw, var(--fs-md)); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: pretty; }
 /* The name box is its own container, so the name's cqi sizes are measured against its content width */
 .mast-name { container: name / inline-size; min-height: clamp(10rem, 32vw, 14rem); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); }
 .dateline { display: flex; justify-content: space-between; gap: var(--s-3); }
