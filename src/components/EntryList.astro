@@ -5,11 +5,13 @@ import type { Entry } from '../lib/entries';
 
 interface Props {
   entries: Entry[];
+  // Off on a topic's own page, where every entry has the same topic
+  showTopic?: boolean;
 }
 
-const { entries } = Astro.props;
+const { entries, showTopic = true } = Astro.props;
 ---
 
 <div class="entries">
-  {entries.map(entry => (entry.kind === 'essay' ? <EssayItem entry={entry} /> : <NoteItem entry={entry} />))}
+  {entries.map(entry => (entry.kind === 'essay' ? <EssayItem entry={entry} showTopic={showTopic} /> : <NoteItem entry={entry} showTopic={showTopic} />))}
 </div>

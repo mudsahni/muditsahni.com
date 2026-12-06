@@ -18,6 +18,6 @@ const { entries } = Astro.props;
 <Base title={topicLabel(topic)} current="topics">
   <PageHead kicker="Topic" title={topicLabel(topic)} sub={TOPIC_BLURBS[topic]} />
   <main id="main">
-    <EntryList entries={entries} />
+    <EntryList entries={entries} showTopic={false} />
   </main>
 </Base>

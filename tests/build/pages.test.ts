@@ -51,11 +51,13 @@ describe('home', () => {
 });
 
 describe('notes', () => {
-  it('links each note label to its own anchor on the notes page', () => {
+  it('links each note\'s date to its own anchor, with no separate "Note" label', () => {
     const notes = page('notes').querySelectorAll('main article');
     expect(notes).toHaveLength(7);
     for (const n of notes) {
-      expect(n.querySelector('a.kind')!.getAttribute('href')).toBe(url(`notes/#${n.id}`));
+      expect(n.querySelector('.side a.permalink time')).not.toBeNull();
+      expect(n.querySelector('a.permalink')!.getAttribute('href')).toBe(url(`notes/#${n.id}`));
+      expect(n.querySelector('.kind')).toBeNull();
     }
   });
 });
@@ -81,8 +83,9 @@ describe('essay', () => {
     expect(img.getAttribute('src')!.startsWith(url('_astro/'))).toBe(true);
   });
 
-  it('files the essay under its topic', () => {
-    expect(essay.querySelector('.filed a')!.getAttribute('href')).toBe(url('topics/history/'));
+  it('tags the essay with its topic once, at the top', () => {
+    expect(essay.querySelector('.essay-head .topic')!.getAttribute('href')).toBe(url('topics/history/'));
+    expect(essay.querySelector('.filed')).toBeNull();
   });
 });
 
@@ -100,6 +103,7 @@ describe('topics', () => {
 
   it('lists all eight topics with entry counts', () => {
     expect(topics.querySelectorAll('.row')).toHaveLength(8);
+    expect(topics.querySelector('.side-label')).toBeNull();
     expect(text(row('History').querySelector('.value'))).toBe('2 entries');
     expect(text(row('World').querySelector('.value'))).toBe('1 entry');
   });
@@ -108,6 +112,7 @@ describe('topics', () => {
     const nonsense = page('topics/nonsense');
     expect(text(nonsense.querySelector('h1'))).toBe('Nonsense');
     expect(nonsense.querySelectorAll('main article')).toHaveLength(2);
+    expect(nonsense.querySelectorAll('main article .topic')).toHaveLength(0);
   });
 });
 

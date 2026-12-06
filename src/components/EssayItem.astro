@@ -6,14 +6,15 @@ import { url } from '../lib/url';
 
 interface Props {
   entry: EssayEntry;
+  showTopic?: boolean;
 }
 
-const { entry } = Astro.props;
+const { entry, showTopic = true } = Astro.props;
 ---
 
 <article class="entry grid">
   <div class="side">
-    <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>
+    {showTopic && <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>}
     <time datetime={isoDate(entry.date)}>{formatShort(entry.date)}</time>
     <span>{entry.minutes} min read</span>
   </div>

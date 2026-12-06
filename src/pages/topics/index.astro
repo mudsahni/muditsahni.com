@@ -15,7 +15,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 <Base title="Topics" current="topics">
   <PageHead title="Topics" sub="Everything, sorted roughly" />
   <main id="main" class="grid">
-    <p class="label side-label">{TOPIC_KEYS.length} topics<br />{plural(entries.length)}</p>
+    <div></div>
     <div class="rows">
       {TOPIC_KEYS.map(key => (
         <Row name={topicLabel(key)} subtitle={TOPIC_BLURBS[key]} value={plural(counts[key])} href={counts[key] ? url(`topics/${key}/`) : undefined} />

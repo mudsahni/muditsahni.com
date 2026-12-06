@@ -14,10 +14,10 @@ const render = (md: string, withPlugin = true) => {
 const asides = (html: string) => html.match(/<aside class="sidenote"[\s\S]*?<\/aside>/g) ?? [];
 
 describe('rehypeSidenotes', () => {
-  it('puts a sidenote right after the paragraph that references it', () => {
+  it('puts a sidenote right before the paragraph that references it, so they line up', () => {
     const html = render('Text.[^1]\n\n[^1]: Gibbon.');
     expect(asides(html)).toHaveLength(1);
-    expect(html).toMatch(/<\/p>\s*<aside class="sidenote"/);
+    expect(html).toMatch(/<\/aside>\s*<p>Text\./);
     expect(asides(html)[0]).toContain('<span class="sidenote-number">1</span>');
     expect(asides(html)[0]).toContain('Gibbon.');
   });
@@ -29,16 +29,16 @@ describe('rehypeSidenotes', () => {
     expect(html).toContain('data-footnotes');
   });
 
-  it('places a sidenote referenced from a list after the whole list', () => {
+  it('places a sidenote referenced from a list before the whole list', () => {
     const html = render('- item[^1]\n- other\n\n[^1]: Note.');
-    expect(html).toMatch(/<\/ul>\s*<aside class="sidenote"/);
+    expect(html).toMatch(/<\/aside>\s*<ul>/);
     expect(html).not.toMatch(/<ul>(?:(?!<\/ul>)[^])*<aside/);
   });
 
   it('adds one sidenote for a footnote referenced twice', () => {
     const html = render('A[^1]\n\nB[^1]\n\n[^1]: Once.');
     expect(asides(html)).toHaveLength(1);
-    expect(html.indexOf('<aside')).toBeLessThan(html.indexOf('<p>B'));
+    expect(html.indexOf('<aside')).toBeLessThan(html.indexOf('<p>A'));
   });
 
   it('leaves documents without footnotes unchanged', () => {

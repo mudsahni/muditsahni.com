@@ -11,9 +11,9 @@ function withoutBackrefs(nodes: ElementContent[]): ElementContent[] {
 }
 
 /**
- * Copies each GFM footnote into an <aside class="sidenote"> placed right after the
- * top-level block that first references it. CSS shows the asides on wide screens
- * and the regular footnotes section on narrow ones.
+ * Copies each GFM footnote into an <aside class="sidenote"> placed right before the
+ * top-level block that first references it, so the floated note lines up with that block.
+ * CSS shows the asides on wide screens and the regular footnotes section on narrow ones.
  */
 export function rehypeSidenotes() {
   return (tree: Root) => {
@@ -30,8 +30,10 @@ export function rehypeSidenotes() {
     const seen = new Set<string>();
     const children: RootContent[] = [];
     for (const block of tree.children) {
-      children.push(block);
-      if (block === section || !isElement(block)) continue;
+      if (block === section || !isElement(block)) {
+        children.push(block);
+        continue;
+      }
       visit(block, 'element', ref => {
         if (ref.tagName !== 'a' || ref.properties.dataFootnoteRef === undefined) return;
         const id = String(ref.properties.href ?? '').replace(/^#/, '');
@@ -46,6 +48,7 @@ export function rehypeSidenotes() {
           children: [{ type: 'element', tagName: 'span', properties: { className: ['sidenote-number'] }, children: [{ type: 'text', value: number }] }, ...content],
         });
       });
+      children.push(block);
     }
     tree.children = children;
   };

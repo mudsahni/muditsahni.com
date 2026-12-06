@@ -6,16 +6,16 @@ import { url } from '../lib/url';
 
 interface Props {
   entry: NoteEntry;
+  showTopic?: boolean;
 }
 
-const { entry } = Astro.props;
+const { entry, showTopic = true } = Astro.props;
 ---
 
 <article class="entry grid" id={entry.id}>
   <div class="side">
-    <a class="kind" href={url(`notes/#${entry.id}`)} aria-label="Note: link to this note">Note</a>
-    <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>
-    <time datetime={isoDate(entry.date)}>{formatShort(entry.date)}</time>
+    {showTopic && <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>}
+    <a class="permalink" href={url(`notes/#${entry.id}`)}><time datetime={isoDate(entry.date)}>{formatShort(entry.date)}</time></a>
   </div>
   <div class="note-body" set:html={entry.html} />
 </article>
