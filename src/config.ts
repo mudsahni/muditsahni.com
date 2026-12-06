@@ -6,7 +6,7 @@ export const SITE = {
   url: 'https://eatmypuke.com',
   base: '/',
   founded: 2026,
-  // Shown under the masthead and at the top of the About page.
+  // The whole of the About page.
   epigraph: {
     line: 'Graves are full of people that died with a song in their heart which never reached their lips.',
     punch: 'I’m singing mine. Badly.',

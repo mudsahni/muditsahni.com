@@ -32,11 +32,9 @@ describe('home', () => {
     expect(dateline.classList.contains('dateline')).toBe(true);
   });
 
-  it('sets the epigraph under the masthead, linking to About', () => {
-    const epigraph = home.querySelector('.masthead + .epigraph')!;
-    expect(text(epigraph)).toContain(SITE.epigraph.line);
-    expect(text(epigraph.querySelector('.epigraph-punch'))).toBe(SITE.epigraph.punch);
-    expect(epigraph.querySelector('a')!.getAttribute('href')).toBe(url('about/'));
+  it('goes straight from the masthead to the entries', () => {
+    expect(home.querySelector('.masthead + main')).not.toBeNull();
+    expect(home.querySelector('.epigraph-text')).toBeNull();
   });
 
   it('keeps same-day notes in a stable order with their own anchors', () => {
@@ -119,8 +117,13 @@ describe('topics', () => {
 describe('every page', () => {
   it('builds about and 404', () => {
     expect(text(page('about').querySelector('h1'))).toBe('About');
-    expect(text(page('about').querySelector('main .epigraph-punch'))).toBe(SITE.epigraph.punch);
     expect(text(page('404.html').querySelector('h1'))).toBe('Page not found');
+  });
+
+  it('keeps nothing on About but the epigraph', () => {
+    const main = page('about').querySelector('main')!;
+    const squash = (s: string) => s.replace(/\s/g, '');
+    expect(squash(text(main))).toBe(squash(SITE.epigraph.line + SITE.epigraph.punch));
   });
 
   it('pours the 404 illustration into the red heading block', () => {

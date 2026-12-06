@@ -70,13 +70,9 @@ img { max-width: 100%; height: auto; }
   .masthead h1 span { display: inline; }
 }
 
-/* Epigraph: the site's reason for existing, under the masthead and atop About */
-.epigraph { margin-bottom: var(--s-6); }
-.epigraph-link { color: var(--ink-muted); text-decoration: none; }
-.epigraph-link:hover { color: var(--accent); }
+/* Epigraph: the site's reason for existing, and the whole of About */
 .epigraph-text { font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-snug); letter-spacing: var(--track-head); text-wrap: pretty; max-width: 30em; }
 .epigraph-punch { display: block; margin-top: var(--s-2); font-weight: 700; letter-spacing: 0; color: var(--accent); }
-.prose > .epigraph-text { margin-bottom: var(--s-6); }
 .prose > .epigraph-text::first-letter { all: unset; }
 
 /* Inner page headings */
@@ -133,6 +129,7 @@ img { max-width: 100%; height: auto; }
 .prose h2 { font-size: var(--fs-md); font-weight: 700; letter-spacing: var(--track-head); line-height: var(--lh-tight); margin: var(--s-6) 0 var(--s-3); }
 .prose.dropcap > p:first-of-type::first-letter { float: left; font-size: 3.9em; line-height: 0.78; font-weight: 800; padding: 0.06em 0.08em 0 0; color: var(--accent); }
 .prose > p:last-of-type::after { content: ""; display: inline-block; width: 0.55em; height: 0.55em; background: var(--accent); margin-left: 0.35em; vertical-align: 0.05em; }
+.prose > p.epigraph-text::after { content: none; }
 
 /* Footnotes and sidenotes (sidenotes are added at build time by rehype-sidenotes) */
 .prose sup { font-size: var(--fs-xs); line-height: 0; font-weight: 700; }

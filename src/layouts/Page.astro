@@ -2,7 +2,6 @@
 import Base from './Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Epigraph from '../components/Epigraph.astro';
-import { SITE } from '../config';
 
 interface Props {
   frontmatter: { title: string; current?: 'about'; side?: string; epigraph?: boolean };
@@ -14,7 +13,7 @@ const { frontmatter } = Astro.props;
 <Base title={frontmatter.title} current={frontmatter.current}>
   <PageHead title={frontmatter.title} />
   <main id="main" class="grid">
-    <p class="label side-label">{frontmatter.side ?? `Est. ${SITE.founded}`}</p>
+    {frontmatter.side ? <p class="label side-label">{frontmatter.side}</p> : <div></div>}
     <div class="prose">
       {frontmatter.epigraph && <Epigraph />}
       <slot />
