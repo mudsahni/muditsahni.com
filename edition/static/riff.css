@@ -1,0 +1,71 @@
+.riffPrint{background-image:url(/art/riff-mortis.webp)}
+#games,#riff{border-radius:4px;background:#17132a;color:#fff1d4;border:2px solid #090817;box-shadow:0 0 0 3px #ffe09a,0 0 0 7px #151020,0 30px 80px #050410cc}
+#games::backdrop,#riff::backdrop{background:#0c071cda;backdrop-filter:blur(7px)}
+#games{width:min(744px,92vw);max-height:93svh}
+#games .gamebar,#riff .gamebar{border-bottom:1px solid #523454}
+#games .gamebar strong,#riff .gamebar strong{font:italic 700 1.6rem/1 Cond,sans-serif;text-transform:uppercase;letter-spacing:.025em}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px;background:radial-gradient(ellipse at top,#4b294e,transparent),url(/art/grain.png)}
+.shelf a{display:block;color:#181028;background:#fff0cb;padding:6px 6px 13px;border:3px solid #100c21;box-shadow:3px 4px #070617;transition:transform .15s}
+.shelf a:is(:hover,:focus-visible){background:#ffd33a;transform:rotate(-1.3deg) translateY(-3px)}
+.shelf a:focus-visible{outline:2px solid white;outline-offset:2px}
+.shelf b{display:block;font:italic 700 2rem/1 Cond,sans-serif;text-transform:uppercase;margin:10px 8px 3px}
+.shelf a>span:last-child{display:block;font:700 .94rem/1.35 DM,sans-serif;margin-left:8px}
+.cartridge{display:block;aspect-ratio:1.88;background-position:center;background-size:cover;border:2px solid #171023}
+.cartridge.sheet{background-size:302.5% auto;background-position:50% 1.5%}
+.gamesLink{color:#ffcf50;font:700 1rem Cond,sans-serif;letter-spacing:.045em;text-transform:uppercase;display:flex;align-items:center;min-height:36px;padding-inline:8px}
+.gamesLink:hover{text-decoration:underline}
+#riff{max-height:96svh;overflow:hidden;width:min(1000px,94vw,calc((100svh - 160px)*1.94));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#riff :focus-visible{outline:2px solid #fff4c8;outline-offset:-3px}
+#riff .theater{position:relative;aspect-ratio:1.94;background:#31143e}
+#riff .theater::after{content:'';position:absolute;inset:0;background:url(/art/grain.png);opacity:.57;mix-blend-mode:overlay;pointer-events:none}
+#rStage{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none;outline:none!important}
+#riff.playing #rStage{cursor:crosshair}
+#rDeck{border-top:2px solid #050412;background:linear-gradient(#30203e,#130f28);box-shadow:inset 0 2px #53425e;padding:12px 17px 16px;touch-action:none}
+#rIntro,#rKeys{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);min-height:55px}
+#rIntro{justify-content:space-between}
+#rTip{font:700 clamp(14px,1.4vw,17px)/1.35 DM,sans-serif;text-wrap:balance}
+#rDeck button{flex:1;height:54px;border:2px solid #100a25;border-radius:6px;box-shadow:inset 0 3px #fff7,inset 0 -4px #2c084152,0 4px #08061a;color:#140d24;background:#ffce42;letter-spacing:.035em;font:italic 700 clamp(19px,2vw,26px)/1 Cond,sans-serif;text-transform:uppercase;touch-action:none;white-space:nowrap}
+#rDeck #rStart{flex:0 0 auto;padding-inline:clamp(20px,4vw,44px);background:#c3f33d}
+#rKeys i{display:inline-block;width:.62em;height:.72em;background:currentColor;clip-path:polygon(0 50%,100% 0,100% 100%);vertical-align:-.015em}
+#rRight i{transform:rotate(180deg)}
+#rKeys #rSolo{flex:1.24;position:relative;overflow:hidden;background:#4b3a65;color:white;border-color:#0e0b1a}
+#rSolo b,#rSolo small{position:relative;text-shadow:1px 1px 2px #281339}
+#rSolo small{font:700 12px DM;letter-spacing:.12em;margin-left:5px;color:#f0ddff}
+#rFill{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#fb4f8a,#9a1969)}
+#rSolo.hot #rFill{background:#c0ff3b}
+#rSolo.hot b,#rSolo.hot small{color:#201027;text-shadow:none}
+#rDeck button:hover{filter:brightness(1.12)}
+#rDeck button:active,#rDeck .hit{transform:translateY(3px);filter:brightness(1.3);box-shadow:inset 0 4px #15102d37}
+#riff button:disabled{opacity:.36;cursor:auto}
+@media(max-width:680px) and (orientation:portrait){
+ #games{width:min(340px,88vw)}
+ .shelf{grid-template-columns:1fr;gap:16px;padding:16px}
+ .shelf a{padding-bottom:9px}
+ .cartridge{max-height:23svh}
+ .shelf b{font-size:1.65rem;margin-top:7px}
+ #riff{width:min(94vw,540px,calc((100svh - 190px)*.98))}
+ #riff .theater{aspect-ratio:.98}
+ #rIntro{flex-direction:column;text-align:center}
+ #rDeck #rStart{height:48px;width:100%}
+ #rKeys,#rIntro{gap:9px}
+ #rKeys{min-height:74px}
+ #rDeck{padding:10px 9px 14px}
+ #rDeck button{height:61px;font-size:1.16rem}
+ #rSolo small{display:none}
+ #rTip{font-size:14px}
+ #games .gamebar strong,#riff .gamebar strong{font-size:1.32rem}
+}
+@media(max-width:380px){#rDeck button{font-size:1rem}.gamesLink{padding-inline:4px}#arcade .gamebar strong{font-size:.84rem;gap:4px}#arcade .gamebar strong svg{display:none}}
+@media(max-height:530px) and (orientation:landscape){
+ #riff{width:min(93vw,calc((100svh - 122px)*2.15))}
+ #riff .theater{aspect-ratio:2.15}
+ #riff .gamebar,#riff .iconbtn{height:36px}
+ #rDeck{padding:6px 12px 9px}
+ #rDeck button{height:40px}
+ #rKeys,#rIntro{min-height:40px}
+ #rTip{font-size:.82rem}
+ #rSolo small{display:none}
+ #rDeck #rStart{padding-inline:14px}
+ .shelf{padding:12px}
+ .cartridge{max-height:40svh}
+}

@@ -4,12 +4,11 @@
     "art": 0
   },
   {
-    "id": "meteor-dash",
+    "id": "riff-mortis",
     "kind": "Project",
-    "art": 1,
     "topic": "Arcade",
-    "title": "Meteor Dash",
-    "subtitle": "The jetpack broke. Good thing he had a big breakfast."
+    "title": "Riff Mortis",
+    "subtitle": "One dead guitarist. Two angry mobs. The only way out is a killer solo."
   },
   {
     "id": "2026-11-21",
@@ -34,6 +33,14 @@
     "film": "Last-Light",
     "title": "Last Light",
     "subtitle": "A paper world grows from a single drop of rain. Forty-five seconds later, a tiny flame is all that’s left."
+  },
+  {
+    "id": "meteor-dash",
+    "kind": "Project",
+    "art": 1,
+    "topic": "Arcade",
+    "title": "Meteor Dash",
+    "subtitle": "The jetpack broke. Good thing he had a big breakfast."
   },
   {
     "id": "three-hour-films",

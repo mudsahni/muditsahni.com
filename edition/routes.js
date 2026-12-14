@@ -1,6 +1,6 @@
 const sections=['essays','notes','projects','about','topics']
 const topics=Array.from(new Set(entries.map(e=>e.topic))).sort()
-const locations=new Map([['home','/'],['archive','/#archive']])
+const locations=new Map([['home','/'],['archive','/#archive'],['games','/#games']])
 for(const section of sections)locations.set(section,'/'+section+'/')
 for(const topic of topics)locations.set('topic-'+topic.toLowerCase(),'/topics/'+topic.toLowerCase()+'/')
 for(const e of entries)locations.set(e.id,e.kind==='Essay'?'/essays/'+e.id+'/':e.kind==='Note'?'/notes/#'+e.id:'/#'+e.id)

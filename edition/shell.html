@@ -19,7 +19,9 @@
 <script defer src="/archive.js?v=7"></script>
 <script defer src="/arcade.js?v=8"></script>
 <script defer src="/television.js?v=3"></script>
-<script defer src="/app.js?v=13"></script>
+<link rel="stylesheet" href="/riff.css?v=1">
+<script defer src="/riff.js?v=1"></script>
+<script defer src="/app.js?v=14"></script>
 <script defer src="/cover.js?v=18"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
@@ -80,7 +82,7 @@ main,.utilities,.seconds,#motion,.skip{display:none}
    <p class="tagline">This is the <em>black hole<svg aria-hidden="true" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M1 10Q32 0 111 4Q30 5 1 12ZM35 11Q71 5 101 8Q64 8 35 11ZM111 0Q111 6 119 6Q112 6 110 14Q110 7 103 7Q109 6 111 0Z"/></svg></em> <span>I puke my thoughts into.</span> <button id="bite" aria-label="Eat it! Eat the puke! Play with sound" title="Play with sound">Eat it! Eat the puke! <svg aria-hidden="true"><use href="#sound"/></svg></button></p>
    <audio id="meal" src="/art/bite.mp3?v=2" preload="auto"></audio>
    <div class="actions">
-    <a href="/#meteor-dash" class="button" id="startLink"><svg><use href="#game"/></svg> Play arcade</a>
+    <a href="/#games" class="button" id="startLink"><svg><use href="#game"/></svg> Play arcade</a>
     <button class="random" id="random"><svg><use href="#dice"/></svg>Random post</button>
    </div>
   </div>
@@ -121,8 +123,36 @@ main,.utilities,.seconds,#motion,.skip{display:none}
  </a>
  <div class="wrap"><a class="wordmark" href="/">Eat My Puke</a><div class="footer-links"><a href="/topics/">Topics</a><a href="/about/">About</a><a href="/rss.xml"><svg><use href="#rss"/></svg> RSS feed</a></div><button id="motion">Pause motion</button></div></footer>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="inner"><div class="panelbar"><span id="context"></span><div class="reading-line" aria-hidden="true"><i></i><canvas id="reader-orb" width="120" height="120"></canvas></div><button id="readerTheme" class="iconbtn" aria-label="Switch edition"><svg><use href="#moon"/></svg></button><button class="iconbtn exit" title="Close (Esc)" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="content"></div></div></dialog>
+<dialog id="games" aria-label="EMP Arcade">
+ <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
+ <div class="shelf">
+  <a href="/#riff-mortis" autofocus><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
+  <a href="/#meteor-dash"><span class="cartridge sheet"></span><b>Meteor Dash</b><span>Puke to fly through space</span></a>
+ </div>
+</dialog>
+<dialog id="riff" aria-label="Riff Mortis">
+ <div class="gamebar">
+  <strong>Riff Mortis</strong><a class="gamesLink" href="/#games">Games</a>
+  <button id="rMute" class="iconbtn" aria-label="Mute sound"><svg><use href="#sound"/></svg></button>
+  <button id="rPause" class="iconbtn" aria-label="Pause game"><svg><use href="#pause"/></svg></button>
+  <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
+ </div>
+ <div class="theater">
+  <canvas width="1000" height="520" id="rStage" tabindex="0" aria-label="Johnny Bones faces zombies from both sides. Tap the side to strum, or use the arrow keys. Space unleashes a solo when charged. P pauses."></canvas>
+  <span class="sr" id="rAnnounce" role="status"></span>
+ </div>
+ <div id="rDeck">
+  <div id="rIntro"><span id="rTip">Strum left or right to hit zombies. Play on the beat for double damage.</span><button id="rStart" autofocus>Start show</button></div>
+  <div id="rKeys" hidden>
+   <button id="rLeft" aria-label="Strum left"><i aria-hidden="true"></i> Left</button>
+   <button id="rSolo" aria-label="Guitar solo"><span id="rFill"></span><b>Solo</b> <small>Space</small></button>
+   <button id="rRight" aria-label="Strum right">Right <i aria-hidden="true"></i></button>
+  </div>
+ </div>
+</dialog>
 <dialog id="arcade" aria-label="Meteor Dash">
- <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong>
+ <div class="gamebar"><strong><svg><use href="#game"/></svg> Meteor Dash</strong>
+ <a class="gamesLink" href="/#games">Games</a>
  <button id="soundToggle" class="iconbtn" aria-label="Mute sound"><svg><use href="#sound"/></svg></button>
  <button id="pauseGame" class="iconbtn" aria-label="Pause game"><svg><use href="#pause"/></svg></button>
  <button class="exit iconbtn" aria-label="Exit arcade"><svg><use href="#close"/></svg></button></div>
