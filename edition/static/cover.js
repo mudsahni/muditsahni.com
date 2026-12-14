@@ -10,7 +10,7 @@ if(!ctx)return
 const ink='#05070e', black='#030407', cream='#fff3cf', gold='#ffdb30', fire='#fc3d1e', aqua='#59ded0'
 const {PI,cos,sin,abs,pow,max,min}=Math,T=PI*2
 const clamp=n=>max(0,min(1,n)),smooth=n=>clamp(n)**2*(3-2*clamp(n)),mix=(x,y,n)=>x+(y-x)*n
-let extra=0,paper, c=ctx,W,H,phone,X,Y,R,base,stock,clock=0,offsetTime=0,frameId,last,loaded=false,aimX=0,aimY=0,lookX=0,lookY=0
+let extra=0,paper, c=ctx,W,H,phone,X,Y,R,base,stock,clock=0,phase=0,frameId=0,last=0,loaded=false,aimX=0,aimY=0,lookX=0,lookY=0
 const disk=new Image(),paths=new Map()
 let ready=false,scaleX=1,scaleY=1,plates=[]
 let bowls, dots,shadow,screenGreen,up,lower,relics,rex
@@ -642,10 +642,11 @@ function sky(t,pull){
  }
  // Curves at several radii run into the event horizon.
  within(X,Y,-.54,R/155)
+ const narrow=innerWidth<960
  for(let i=0;i<45;i++){
   const f=(i*.391+.15*t+pull*.35)%1
   const a=(i%2?PI:0)+f*1.61+.12*sin(i*23)
-  const rx=155+(i%2&&innerWidth<960?160:265)*(1-f),ry=149+35*(1-f)
+  const rx=155+(i%2&&narrow?160:265)*(1-f),ry=149+35*(1-f)
   const x=cos(a)*rx,y=ry*sin(a)
   c.globalAlpha=clamp((1-f)*4)*clamp(f*4)
   arc(0,0,rx,ry,a-.04-(i%5)*.036,a,i%3?cream:ink,i%4+1)
@@ -896,13 +897,9 @@ function fountain(A,pieces){
 }
 // Draw across a diagonal, curling edge as a new forkful winds itself up.
 // The same wipe plays at the end of an idle cycle and on a manual replay.
-let respool=false,queued=false
-function serving(A){
- if(A.z>16.65)return span(A.z,16.65,18.25)
- if(queued&&A.z>5.8)return span(A.z,5.8,6.34)
- if(A.z>4.48)return 0
- if(respool&&A.z<1.24)return span(A.z,.32,1.24)
- return 1
+function serving({z}){
+ if(z>=refillStart)return span(z,refillStart,refillEnd)
+ return z>4.48?0:1
 }
 function refill(A,pieces,f){
  if(f<=0||f>=1){
@@ -1276,7 +1273,7 @@ function encore(A){
   meatball();napoli(-1,-11,.55,-.14);end()
  }
  const ret=span(z,5.46,5.99)
- if(z<5.46||z>7.78||queued||respool)return
+ if(z<5.46||z>7.78)return
  const go=clamp((z-6.7)/.76)
  const catchIt=spring(z-5.99,7,21)
  // At release the wrist stops steering the flight. Retain the pose
@@ -1411,7 +1408,7 @@ function scene(t){
  // stage coordinates, even on the first frame after a resize or tab restore.
  c=ctx;c.setTransform(scaleX,0,0,scaleY,0,0)
  c.lineJoin=c.lineCap='round'
- const A=acting(journey>0||at('punch').hidden?8:(t+offsetTime)%18.4,t)
+ const A=acting(journey>0||at('punch').hidden?8:phase,t)
  if(extra>0){c.fillStyle=paper;c.fillRect(0,H-1,W,extra+3)}
  c.drawImage(base,0,0,W,H)
  sky(t,A.wind)
@@ -1486,9 +1483,17 @@ function beginWink(){
  }
  winkFrame=requestAnimationFrame(step)
 }
-const meal=at('meal'),biteButton=at('bite')
-const lead=1.5,firstBeat=1.26,rest=6.34
-let noisy=false
+const meal=at('meal'),biteButton=at('bite'),watch=at('encore')
+// The animation owns its timeline. Only the audio player seeks.
+const lead=1.5, firstBeat=1.26, finish=7.8, refillStart=16.65, refillEnd=18.25, cycle=18.4
+let noisy=false, audioId=0, nextSync=0, replayPending=false, refilling=false
+function queueReplay(value){
+ if(value===replayPending)return
+ replayPending=value
+ watch.classList.toggle('queued',value)
+ watch.title=value?'Replay queued':'Replay with sound'
+ watch.setAttribute('aria-label',value?'Replay queued':'Replay the title with sound')
+}
 function soundState(active){
  noisy=active
  const action=active?'Mute this bite':'Play with sound'
@@ -1498,12 +1503,41 @@ function soundState(active){
 }
 function quiet(){
  if(!noisy)return
- queued=false
- meal.pause()
+ audioId++
  soundState(false)
+ meal.pause()
 }
-meal.onended=meal.onerror=quiet
+function audioPosition(){
+ // The soundtrack starts with silence. Use that lead-in during the wipe.
+ return lead+(refilling?firstBeat-(refillEnd-phase):phase)
+}
+function playAudio(){
+ if(!meal.play)return
+ const id=++audioId
+ const failed=()=>{if(id===audioId)quiet()}
+ try{
+  nextSync=clock+.25
+  soundState(true)
+  meal.currentTime=at('punch').hidden?lead+firstBeat:audioPosition()
+  meal.play()?.catch(failed)
+ }catch{failed()}
+}
+function syncAudio(){
+ if(!noisy||clock<nextSync)return
+ nextSync=clock+.25
+ if(meal.seeking||meal.paused||meal.readyState<2)return
+ const target=audioPosition()
+ if(Math.abs(meal.currentTime-target)>.16){
+  try{meal.currentTime=target;nextSync=clock+.6}catch{quiet()}
+ }
+}
+meal.onended=()=>{if(meal.ended)quiet()}
+meal.onerror=()=>{if(meal.error)quiet()}
 meal.onpause=()=>{if(meal.paused)quiet()}
+function resetBite(){
+ quiet();queueReplay(false);refilling=false;phase=8;last=0
+ resetBookmark()
+}
 function dock(paint=true){
  const a=canvas.parentElement.getBoundingClientRect(),b=lucky.getBoundingClientRect()
  const start=phone?.24:.14
@@ -1513,11 +1547,13 @@ function dock(paint=true){
  bar.classList.toggle('pinned',archiveTop<1)
  bar.classList.toggle('raised',archiveTop< -3)
  if(journey===u&&docked)return
- const changed=(journey===0)!==(u===0)
+ const previous=journey
  journey=u;docked=true
- if(journey)quiet()
+ if(journey&&!previous){
+  resetBite()
+  cancelAnimationFrame(frameId);frameId=0
+ }
  cueWink()
- const watch=at('encore')
  watch.style.visibility=u>.065?'hidden':''
  watch.style.opacity=String(clamp(1-u/.065))
  marker.style.opacity=String(1-smooth((u-.86)/.12))
@@ -1537,7 +1573,9 @@ function dock(paint=true){
   }
   traveller.style.transform='translate('+x+'px,'+y+'px) rotate('+(-360*t)+'deg) scale('+size+')'
  }
- if(paint&&ready&&(changed||u>0)){if(journey){clock=0;offsetTime=8;respool=false}scene(clock)}
+ // Once the arms have folded, only the travelling portrait moves.
+ if(paint&&ready&&min(previous,u)<.25)scene(clock)
+ if(!journey&&previous)schedule()
 }
 function resizeStage(){
  const r=canvas.parentElement.getBoundingClientRect()
@@ -1560,66 +1598,79 @@ function resizeStage(){
 // All our drawing surfaces use round caps. A silent reset restores the
 // default butt cap, so we can notice a lost layer without reading pixels.
 function resetSurface(q){return q.lineCap!=='round'||q.isContextLost?.()}
+function schedule(){
+ if(!frameId&&ready&&!journey&&!document.documentElement.classList.contains('still')){
+  frameId=requestAnimationFrame(tick)
+ }
+}
+function refillNow(){
+ queueReplay(false)
+ if(phase>=refillEnd){phase=firstBeat;refilling=false}
+ else{phase=max(phase,refillStart);refilling=true}
+}
+function advance(dt){
+ clock+=dt
+ phase+=dt
+ if(refilling&&phase>=refillEnd){
+  phase=firstBeat+(phase-refillEnd);refilling=false
+ }else if(!refilling&&phase>=finish&&phase<refillStart){
+  if(replayPending){
+   refillNow()
+   if(noisy)playAudio()
+  }else quiet()
+ }else if(phase>=cycle)phase-=cycle
+ syncAudio()
+}
 function tick(now){
- if(!ready)return
+ frameId=0
+ if(!ready||journey)return
+ if(last&&now-last<(phase>=8.3&&phase<refillStart?28:14)){schedule();return}
  if(resetSurface(ctx)||plates.some(resetSurface)){recover();return}
- // Let idle poses hold for two frames. The slurp and recoil use every frame.
- const phase=(clock+offsetTime)%18.4
- if(phase>=firstBeat)respool=false
- if(journey){last=0;frameId=requestAnimationFrame(tick);return}
- if(last&&now-last<(phase<8.1||phase>=16.65?0:28)){
-  frameId=requestAnimationFrame(tick);return
- }
- if(last)clock+=min(.075,(now-last)*.001)
- // Use the media playhead during an audible bite. Never wait for a
- // download or a blocked play() before drawing another animation frame.
- if(noisy&&!meal.paused&&meal.readyState>=2){
-  let z=meal.currentTime-lead
-  if(queued&&z<firstBeat)z+=rest-firstBeat
-  else queued=false
-  offsetTime=z-clock
- }
+ const dt=last?min(.2,max(0,now-last)*.001):0
  last=now
- lookX+=(aimX-lookX)*.11;lookY+=(aimY-lookY)*.11
+ advance(dt)
+ const ease=1-Math.exp(-7*dt)
+ lookX+=(aimX-lookX)*ease;lookY+=(aimY-lookY)*ease
  scene(clock)
- frameId=requestAnimationFrame(tick)
+ schedule()
 }
 function run(){
- cancelAnimationFrame(frameId);last=0
+ cancelAnimationFrame(frameId);frameId=last=0
  dock();cueWink()
  if(!ready)return
  if(document.documentElement.classList.contains('still')){
-  quiet();clock=0;offsetTime=8;respool=false;scene(0)
- }else frameId=requestAnimationFrame(tick)
+  quiet();queueReplay(false)
+  if(at('punch').hidden){resetBite();scene(clock)}
+ }else schedule()
 }
-function replay(){
- if(!ready){if(loaded)redraw();if(!ready)return}
- if(noisy)return
+function replay(requestRepeat){
+ if(!ready){
+  if(!loaded){startWhenReady=true;return}
+  if(!retry)redraw()
+  if(!ready)return
+ }
+ if(at('punch').hidden){playAudio();return}
  if(journey>0){
   window.scrollTo({top:0,behavior:'instant'})
   dock()
+  if(journey)return
  }
- // Join an early slurp in progress. After the last mouthful comes loose,
- // let the recoil finish, then start another complete, audible bite.
- let phase=(clock+offsetTime)%18.4
- if(phase<firstBeat||phase>=rest){
-  const winding=phase>=16.65?serving({z:phase}):0
-  respool=phase>=rest
-  phase=respool?.32+.92*winding:firstBeat
-  offsetTime=phase-clock;last=0
+ // Finish the bite already on screen. Multiple taps request at most
+ // one more helping. Changing the sound never cancels a transition.
+ if(!refilling){
+  if(phase>=finish)refillNow()
+  else if(phase<firstBeat)phase=firstBeat
+  else if(requestRepeat&&phase>=2.1)queueReplay(true)
  }
- if(!meal.play)return
- queued=phase>=3.65
- try{
-  meal.currentTime=phase+lead-(queued?rest-firstBeat:0)
-  soundState(true)
-  meal.play()?.catch(()=>{if(meal.paused)quiet()})
- }catch{quiet()}
+ if(!noisy)playAudio()
+ schedule()
 }
-at('punch').onclick=at('encore').onclick=replay
-biteButton.onclick=()=>noisy?quiet():replay()
+at('punch').onclick=watch.onclick=()=>replay(true)
+biteButton.onclick=()=>noisy?quiet():replay(false)
 window.addEventListener('pointermove',e=>{
+ if(!ready||journey||!frameId||e.pointerType==='touch')return
  const b=canvas.parentElement.getBoundingClientRect()
+ if(!b.width||!b.height)return
  aimX=clamp(((e.clientX-b.left)/b.width*W-X)/520+.5)*2-1
  aimY=clamp(((e.clientY-b.top)/b.height*H-Y)/440+.5)*2-1
 },{passive:true})
@@ -1669,8 +1720,8 @@ function recover(){
  docked=false;dock(false)
  for(const pic of [base,stock,up,rex,...(bowls||[]),...(lower||[]),...(relics||[])])release(pic)
  plates=[]
- base=stock=up=rex=lower=relics=null
- c=ctx;clock=offsetTime=0;respool=false
+ base=stock=up=rex=lower=relics=bowls=null
+ c=ctx;clock=phase=last=frameId=0;refilling=false;queueReplay(false)
  if(attempts<2){
   attempts++
   retry=setTimeout(()=>{retry=0;redraw()},attempts*160)
@@ -1700,9 +1751,11 @@ function redraw(){
    printPlates()
    for(const pic of [up,rex,...bowls,...lower,...relics])pic.addEventListener('contextlost',recover)
   }
-  release(base);release(stock)
-  scenery(res);stockEdge(res)
-  for(const pic of [base,stock])pic.addEventListener('contextlost',recover)
+  // The starfield doesn't depend on the paper colour.
+  if(!base||base.width!==Math.floor(W*res)||base.height!==Math.floor(H*res)){
+   release(base);scenery(res);base.addEventListener('contextlost',recover)
+  }
+  release(stock);stockEdge(res);stock.addEventListener('contextlost',recover)
   plates=[base,stock,up,rex,...bowls,...lower,...relics].map(pic=>pic.getContext('2d'))
   ready=true;docked=false;dock(false)
   scene(clock)
@@ -1727,7 +1780,12 @@ new ResizeObserver(([entry])=>{
  const width=entry.contentRect.width
  if(width!==previousWidth){previousWidth=width;redraw()}
 }).observe(canvas.parentElement)
-disk.onload=()=>{loaded=true;redraw()}
+let startWhenReady=false
+disk.onload=()=>{
+ loaded=true;redraw()
+ if(startWhenReady&&ready&&!journey&&!document.documentElement.classList.contains('paused'))replay(false)
+ startWhenReady=false
+}
 // Keep the print through a transient network error instead of painting half a scene.
 disk.onerror=()=>{disk.onerror=null;setTimeout(()=>{disk.src='/art/vortex.webp'},1250)}
 disk.src='/art/vortex.webp'
