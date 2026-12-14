@@ -23,7 +23,9 @@
 <script defer src="/riff.js?v=2"></script>
 <link rel="stylesheet" href="/abbey.css?v=1">
 <script defer src="/abbey.js?v=1"></script>
-<script defer src="/app.js?v=15"></script>
+<link rel="stylesheet" href="/wurst.css?v=1">
+<script defer src="/wurst.js?v=1"></script>
+<script defer src="/app.js?v=16"></script>
 <script defer src="/cover.js?v=21"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
@@ -133,10 +135,47 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 <dialog id="games" aria-label="EMP Arcade">
  <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
  <div class="shelf">
-  <a href="/#abbey-roadkill" autofocus><span class="cartridge abbeyPrint"></span><b>Abbey Roadkill</b><span>Dodge the Rolling Stones</span></a>
+  <a href="/#wurst-words" autofocus><span class="cartridge wurstPrint"></span><b>Wurst Words</b><span>Match peculiar German words</span></a>
+  <a href="/#abbey-roadkill"><span class="cartridge abbeyPrint"></span><b>Abbey Roadkill</b><span>Dodge the Rolling Stones</span></a>
   <a href="/#riff-mortis"><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
   <a href="/#meteor-dash"><span class="cartridge sheet"></span><b>Meteor Dash</b><span>Puke to fly through space</span></a>
  </div>
+</dialog>
+<dialog id="wurst" aria-label="Wurst Words">
+ <div class="gamebar">
+  <strong>Wurst Words</strong><a class="gamesLink" href="/#games">Games</a>
+  <button id="wSound" class="iconbtn" aria-label="Mute sound"></button>
+  <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
+ </div>
+ <div id="wArt">
+  <canvas id="wScene" width="1" height="1" aria-hidden="true"></canvas>
+  <div id="wBubble" role="status" aria-live="polite" aria-atomic="true" hidden><b id="wSay"></b><span id="wJoke"></span></div>
+ </div>
+ <section id="wIntro">
+  <p>Match German words to their English meanings. Three rounds, four pairs each.</p>
+  <div class="wActions">
+   <div id="wTaste" role="group" aria-label="Word selection">
+    <button id="wMild" aria-pressed="false">Mild</button>
+    <button id="wDirty" aria-pressed="true">A little filthy</button>
+   </div>
+   <button class="wMain" id="wStart" autofocus>Deal me in</button>
+  </div>
+ </section>
+ <section id="wGame" hidden>
+  <div id="wScore"><span id="wRound"></span><span id="wLights" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="wPoints"></span></div>
+  <div class="wNames"><span lang="de">Deutsch</span><span>English</span></div>
+  <div id="wBoard">
+   <div id="wDE" class="wCol" lang="de"></div>
+   <svg id="wWire" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+   <div id="wEN" class="wCol"></div>
+  </div>
+  <div id="wFoot"><span id="wHint"></span><button class="wMain" id="wNext" hidden>Next round</button></div>
+ </section>
+ <section id="wResults" hidden>
+  <h2 id="wGrade"></h2>
+  <div id="wNotes" tabindex="0" aria-label="Your twelve matches" role="region"></div>
+  <div class="wActions"><button id="wChange">Change menu</button><button id="wAgain" class="wMain">Another round</button></div>
+ </section>
 </dialog>
 <dialog id="abbey" aria-label="Abbey Roadkill">
  <div class="gamebar">

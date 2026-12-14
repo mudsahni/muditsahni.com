@@ -1,0 +1,149 @@
+.wurstPrint{background-image:url(/art/wurst-words.webp)}
+@media(min-width:791px),(orientation:landscape){
+ #games{width:min(852px,92vw,calc(100svh * 1.16))}
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px;gap:16px}
+ .shelf b{font-size:1.68rem;margin-top:6px}
+ .cartridge{max-height:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #games{width:93vw}
+ .shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:10px}
+ .shelf b{margin:6px 1px 2px;font-size:clamp(.88rem,2.7vw,1.53rem)}
+ .shelf a>span:last-child{margin:0;font-size:.8rem}
+}
+#wurst{--milk:#fff0c8;--coal:#211326;--sun:#ffcf35;--sky:#9cebdb;--oak:#562339;--pine:#084639;border:2px solid var(--coal);border-radius:5px;box-shadow:0 0 0 3px var(--milk),0 0 0 7px var(--coal),0 30px 90px #11071fe6;background:var(--coal);color:var(--milk);width:min(840px,93vw,calc((100svh - 215px)*1.88));max-height:95svh;overflow-x:hidden;isolation:isolate}
+#wurst::backdrop{background:#190b22df;backdrop-filter:blur(7px)}
+#wurst :focus-visible{outline:3px solid white;outline-offset:3px}
+#wurst .gamebar{position:sticky;top:0;z-index:4;background:var(--coal)}
+#wurst .gamebar strong{font:italic 700 clamp(1.2rem,4vw,1.6rem)/1 Cond,sans-serif;text-transform:uppercase}
+#wArt{position:relative;isolation:isolate;aspect-ratio:1000/532;display:flex;align-items:center;justify-content:flex-end;overflow:hidden}
+#wScene,#wArt::after{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:-2}
+#wArt::after{content:'';background:url(/art/grain.png);mix-blend-mode:multiply;opacity:.42;z-index:-1}
+#wIntro,#wResults{padding:16px 24px 22px;background:linear-gradient(#401f3c,#221327)}
+#wIntro p{font-weight:700;font-size:clamp(15px,1.8vw,18px);text-align:center;text-wrap:balance}
+.wActions,#wTaste,#wScore,#wLights,#wFoot,.wNames{display:flex;align-items:center;justify-content:space-between}
+.wActions{gap:15px;margin-top:15px}
+#wTaste{background:#100b19;padding:4px;border-radius:9px;border:1px solid #74475f}
+#wTaste button,#wChange{font:700 16px/1 DM,sans-serif;padding:0 21px;border-radius:6px;min-height:44px;white-space:nowrap}
+#wTaste button[aria-pressed=true]{background:var(--sky);color:var(--coal);box-shadow:inset 0 -3px #0e736657}
+#wChange{text-decoration:underline;text-underline-offset:4px}
+.wMain{font:italic 700 1.6rem/1 Cond,sans-serif;text-transform:uppercase;letter-spacing:.035em;padding:0 38px;height:54px;border-radius:7px;border:2px solid #180d1e;color:var(--coal);background:var(--sun);box-shadow:inset 0 3px #fff7,inset 0 -5px #c56334,0 3px #110819;white-space:nowrap}
+#wurst button:active{transform:translateY(2px)}
+#wurst[data-page=board],#wurst[data-page=results]{width:min(810px,93vw)}
+#wurst:not([data-page=intro]) #wArt{aspect-ratio:auto;height:clamp(135px,21svh,196px)}
+#wBubble{width:65%;margin-right:4%;background:#fff2cf;color:var(--coal);border:3px solid var(--coal);border-radius:17px;padding:13px 19px;position:relative;box-shadow:3px 4px var(--coal);line-height:1.28}
+#wBubble::before,#wBubble::after{content:'';position:absolute;top:46%;right:100%;border-style:solid;border-width:8px 24px 16px 0;border-color:transparent var(--coal) transparent transparent;transform:skewY(-14deg)}
+#wBubble::after{margin-right:-6px;border-right-color:#fff2cf}
+#wSay{display:block;font:700 clamp(1.25rem,3.15vw,1.78rem)/1.1 Cond,sans-serif;color:#97272b;margin-bottom:5px;overflow-wrap:anywhere}
+#wJoke{font:700 clamp(14px,2vw,17px)/1.22 DM,sans-serif}
+#wScore{padding:7px 5%;font:700 1.26rem/1.3 Cond,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--sun);background:var(--coal)}
+#wPoints,#wRound{min-width:105px}#wPoints{text-align:right}
+#wLights{gap:10px}
+#wLights i{width:13px;height:13px;border-radius:50%;background:#573c52;box-shadow:inset 1px 2px #0b0915}
+#wLights .lit{background:var(--sun);box-shadow:0 0 8px #ff941e inset,0 0 8px #ffb21c}
+#wGame{--slot:clamp(59px,9svh,84px);--gap:12%;background:radial-gradient(ellipse at top,#19624e,#073435 88%);isolation:isolate;position:relative}
+#wGame::before{content:'';position:absolute;inset:0;background:url(/art/grain.png);opacity:.65;mix-blend-mode:overlay;z-index:-1;pointer-events:none}
+.wNames{justify-content:space-around;margin:0 0 0;padding-top:12px;gap:var(--gap);text-transform:uppercase;font:700 1.15rem/1 Cond,sans-serif;letter-spacing:.15em;color:#fff0c8}
+#wBoard,.wNames{margin-inline:5%}
+#wBoard{display:grid;grid-template-columns:minmax(0,1fr) var(--gap) minmax(0,1fr);margin-top:5px;position:relative}
+#wurst #wWire{height:calc(4 * var(--slot));width:100%;overflow:visible;pointer-events:none;position:relative;z-index:1}
+.wCol{display:grid;grid-template-rows:repeat(4,var(--slot));min-width:0;align-items:center}
+.wCol button{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:calc(100% - 10px);padding:1px 18px 5px;background:var(--milk);color:var(--coal);border-radius:8px;border:2px solid #160e1a;box-shadow:inset 0 3px #fff8,inset 0 -4px #dfac7c,1px 3px #160e1a;font:700 1.75rem/1.04 Cond,sans-serif;overflow-wrap:anywhere;transition:background .12s;touch-action:manipulation}
+.wCol button span{min-width:0}
+#wEN button{background:#bceded;box-shadow:inset 0 3px #fff9,inset 0 -4px #70b2c4,1px 3px #160e1a;font:700 1.17rem/1.13 DM,sans-serif;text-wrap:balance}
+.wCol button::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px var(--coal);background:#ffe8a2;border:2px solid #fff7}
+#wDE button::after{right:-10px}#wEN button::after{left:-10px}
+#wurst .wCol button[aria-pressed=true]{background:#fffdf3;color:#781039;box-shadow:inset 0 -4px #ffc4dc,0 0 0 3px #ff5398,0 4px var(--coal)}
+#wurst .wCol button.linked{opacity:1;background:var(--thread);box-shadow:inset 0 -4px #190b1938,1px 3px #160e1a;cursor:default}
+.wCol button[aria-pressed=true]::after{background:#ff5398}
+.wCol .linked::after{background:var(--thread)}
+#wurst .wCol .miss{background:#ff8666;animation:wWobble .3s}
+@keyframes wWobble{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+#wFoot{min-height:65px;justify-content:center;gap:12px;font:700 1rem/1.2 DM,sans-serif;text-align:center;padding:6px 8px 10px}
+#wNext{font-size:1.27rem;height:45px;padding-inline:26px}
+#wGrade{font:700 1.75rem/1.2 Cond,sans-serif;text-align:center;text-transform:uppercase;margin-bottom:12px;color:var(--sun)}
+#wNotes{color:var(--coal);background:#fff1ce;max-height:37svh;border-radius:7px;overflow:auto;overscroll-behavior:contain}
+#wNotes div{border-bottom:1px dashed #aa7a6b;padding:12px 16px}
+#wNotes b{color:#95212a}#wNotes p{font-size:.94rem;margin-top:3px;line-height:1.4}
+@media(hover:hover){
+ .wMain:hover,.wCol button:not(:disabled):hover{filter:brightness(1.07)}
+}
+@media(max-width:660px){
+ #wurst{width:93vw}
+ #wIntro,#wResults{padding:15px 13px 17px}
+ #wIntro .wActions{flex-direction:column;gap:12px}
+ #wTaste,#wIntro .wMain{width:100%}
+ #wTaste button{flex:1;padding-inline:8px}
+ .wActions{gap:6px}
+ #wChange,#wAgain{padding-inline:10px}
+ #wAgain{font-size:1.23rem}
+ #wurst:not([data-page=intro]) #wArt{height:clamp(143px,21svh,179px)}
+ #wBubble{width:68%;margin-right:3%;padding:10px 9px;border-radius:13px;font-size:14px;line-height:1.15}
+ #wSay{font-size:1.25rem}
+ #wJoke{font-size:.87rem}
+ #wBubble:before,#wBubble:after{border-width:6px 16px 12px 0}
+ #wGame{--slot:clamp(64px,10svh,84px);--gap:10%}
+ .wNames{letter-spacing:.11em;font-size:1rem}
+ #wBoard,.wNames{margin-inline:3%}
+ .wCol button{font-size:clamp(17px,5.3vw,24px);padding-inline:6px 10px}
+ #wEN button{font-size:clamp(13px,3.87vw,17px);padding-inline:11px 5px}
+ .wCol button::after{width:10px;height:10px;box-shadow:0 0 0 2px var(--coal)}
+ #wDE button::after{right:-7px}#wEN button::after{left:-7px}
+ #wFoot{font-size:.89rem;min-height:61px}
+ #wScore{font-size:1.08rem;padding-inline:3%}
+ #wRound,#wPoints{min-width:78px}
+ #wLights{gap:6px}
+ #wLights i{width:10px;height:10px}
+ #wGrade{font-size:1.45rem}
+}
+@media(max-height:665px){
+ #wurst .gamebar{height:40px}
+ #wGame{--slot:60px}
+ #wurst:not([data-page=intro]) #wArt{height:126px}
+ #wFoot{min-height:49px;padding-block:4px 8px}
+ .wNames{padding-top:6px}
+ #wSay{font-size:1.1rem;margin-bottom:2px}
+ #wJoke{font-size:.81rem}
+ #wNext{height:40px}
+}
+@media(orientation:landscape) and (max-height:565px){
+ #wurst,#wurst[data-page]{width:94vw}
+ #wurst #wArt{float:left;width:39%;aspect-ratio:auto;height:calc(95svh - 45px)!important}
+ #wIntro,#wGame,#wResults{float:right;width:61%}
+ #wIntro{display:flex;flex-direction:column;justify-content:center;min-height:calc(95svh - 45px)}
+ #wIntro .wActions{flex-direction:column;gap:10px}
+ #wurst[data-page=intro] #wArt{height:auto!important;aspect-ratio:1000/532;float:none;margin:auto;width:min(100%,calc((95svh - 45px)*1.88))}
+ #wurst[open][data-page=intro]{display:flex;flex-wrap:wrap;align-items:center}
+ #wurst[data-page=intro] .gamebar{width:100%}
+ #wurst[data-page=intro] #wArt{width:46%}
+ #wIntro{width:54%}
+ #wBubble{width:96%;margin:0 2% 10px;align-self:flex-end;padding:6px 11px}
+ #wBubble::before,#wBubble::after{display:none}
+ #wGame{--slot:clamp(46px,calc((95svh - 162px)/4),78px)}
+ .wCol button{font-size:1.16rem;padding-inline:6px 10px;height:calc(100% - 7px)}
+ #wEN button{font-size:.89rem;padding-inline:10px 5px}
+ #wIntro p,#wFoot{font-size:.82rem}
+ #wTaste button,#wChange{font-size:.9rem;padding-inline:12px;min-height:40px}
+ .wMain{font-size:1.25rem;height:44px}
+ #wGrade{font-size:1.2rem}
+ #wResults{padding:9px}
+ #wResults .wActions{gap:7px}
+ #wChange,#wAgain{padding-inline:9px;font-size:1rem}
+}
+html.reduced #wurst *{transition:none;animation:none}
+@media(max-height:700px) and (min-height:566px){
+ #wGame{--slot:clamp(62px,10.3svh,72px)}
+ #wEN button{line-height:1.05}
+}
+@media(orientation:landscape) and (max-height:565px){
+ #wGame{--slot:clamp(46px,calc((95svh - 166px)/4),78px)}
+ #wDE button{font-size:clamp(.94rem,2.35vw,1.25rem);line-height:1}
+ #wEN button{font-size:clamp(.79rem,1.9vw,1rem);line-height:1.04}
+}
+@media(min-width:900px) and (min-height:566px){
+ .wCol button:before{content:attr(aria-keyshortcuts);position:absolute;border:1px solid;border-radius:4px;font:700 13px/20px DM,sans-serif;min-width:19px;opacity:.56}
+ #wDE button:before{left:9px}
+ #wEN button:before{right:9px}
+ #wDE button{padding-left:34px}
+ #wEN button{padding-right:34px}
+}

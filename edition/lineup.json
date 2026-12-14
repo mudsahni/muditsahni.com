@@ -4,6 +4,13 @@
     "art": 0
   },
   {
+    "id": "wurst-words",
+    "kind": "Project",
+    "topic": "Arcade",
+    "title": "Wurst Words",
+    "subtitle": "A sausage in lederhosen is testing your German. Things get a little filthy."
+  },
+  {
     "id": "abbey-roadkill",
     "kind": "Project",
     "topic": "Arcade",
