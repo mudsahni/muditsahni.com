@@ -14,7 +14,7 @@
 <link rel="preload" href="/art/receiver.webp" as="image" fetchpriority="low">
 <link rel="preload" href="/fonts/DMSans_700Bold.woff" as="font" crossorigin>
 <link rel="preload" href="/fonts/BarlowCondensed_700Bold.woff" as="font" crossorigin>
-<link rel="stylesheet" href="/style.css?v=17">
+<link rel="stylesheet" href="/style.css?v=18">
 <script>try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}</script>
 <script defer src="/archive.js?v=7"></script>
 <script defer src="/arcade.js?v=8"></script>
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/riff.css?v=1">
 <script defer src="/riff.js?v=2"></script>
 <script defer src="/app.js?v=14"></script>
-<script defer src="/cover.js?v=19"></script>
+<script defer src="/cover.js?v=20"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -75,12 +75,17 @@ main,.utilities,.seconds,#motion,.skip{display:none}
     <source media="(max-width:716px)" srcset="/art/opening-phone.webp?v=3">
     <img src="/art/opening-wide.webp?v=3" alt="" fetchpriority="high">
    </picture>
-   <button id="punch" aria-label="Feed the title to the black hole with sound" title="Feed the black hole with sound"></button>
-   <button id="encore" aria-label="Replay the title with sound" title="Replay with sound"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.3 7M3 4v7h7"/><path d="m11 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg></button>
+   <button id="punch" aria-label="Replay the title"></button>
+   <div id="coverControls" role="group" aria-label="Title animation">
+    <button id="encore" aria-label="Replay animation" title="Replay animation">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.3 7.7A8.1 8.1 0 1 1 4.1 14" stroke-width="2.8"/><path d="M2.2 2.2v8.5h8.5z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button id="coverPause" aria-label="Pause animation" title="Pause animation"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+   </div>
   </div>
   <div class="wrap caption-box">
-   <p class="tagline">This is the <em>black hole<svg aria-hidden="true" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M1 10Q32 0 111 4Q30 5 1 12ZM35 11Q71 5 101 8Q64 8 35 11ZM111 0Q111 6 119 6Q112 6 110 14Q110 7 103 7Q109 6 111 0Z"/></svg></em> <span>I puke my thoughts into.</span> <button id="bite" aria-label="Eat it! Eat the puke! Play with sound" title="Play with sound">Eat it! Eat the puke! <svg aria-hidden="true"><use href="#sound"/></svg></button></p>
-   <audio id="meal" src="/art/bite.mp3?v=2" preload="auto"></audio>
+   <p class="tagline">This is the <em>black hole<svg aria-hidden="true" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M1 10Q32 0 111 4Q30 5 1 12ZM35 11Q71 5 101 8Q64 8 35 11ZM111 0Q111 6 119 6Q112 6 110 14Q110 7 103 7Q109 6 111 0Z"/></svg></em> <span>I puke my thoughts into.</span> <span class="biteRow"><button id="feed">Eat it! Eat the puke!</button><button id="bite" aria-label="Turn on sound" title="Turn on sound"><svg aria-hidden="true"><use href="#quiet"/></svg></button></span></p>
+   <audio id="meal" src="/art/bite.mp3?v=2" preload="none"></audio>
    <div class="actions">
     <a href="/#games" class="button" id="startLink"><svg><use href="#game"/></svg> Play arcade</a>
     <button class="random" id="random"><svg><use href="#dice"/></svg>Random post</button>

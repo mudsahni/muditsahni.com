@@ -1483,60 +1483,88 @@ function beginWink(){
  }
  winkFrame=requestAnimationFrame(step)
 }
-const meal=at('meal'),biteButton=at('bite'),watch=at('encore')
-// The animation owns its timeline. Only the audio player seeks.
-const lead=1.5, firstBeat=1.26, finish=7.8, refillStart=16.65, refillEnd=18.25, cycle=18.4
-let noisy=false, audioId=0, nextSync=0, replayPending=false, refilling=false
-function queueReplay(value){
- if(value===replayPending)return
- replayPending=value
- watch.classList.toggle('queued',value)
- watch.title=value?'Replay queued':'Replay with sound'
- watch.setAttribute('aria-label',value?'Replay queued':'Replay the title with sound')
+const meal=at('meal'), biteButton=at('bite'), watch=at('encore'), pauseButton=at('coverPause')
+const lead=1.5, firstBeat=1.12, finish=7.8, refillStart=16.65, refillEnd=18.25, cycle=18.4
+let paused=false, manual=false, audible=false, mutedByUser=false
+let audio, buffer, loading, voice, mediaOnly=false, mediaToken=0, mediaActive=false
+function control(button,label,icon){
+ button.title=label
+ button.setAttribute('aria-label',label)
+ button.querySelector('use').setAttribute('href','#'+icon)
 }
-function soundState(active){
- noisy=active
- const action=active?'Mute this bite':'Play with sound'
- biteButton.title=action
- biteButton.setAttribute('aria-label','Eat it! Eat the puke! '+action)
- biteButton.querySelector('use').setAttribute('href',active?'#quiet':'#sound')
+function setPaused(value){
+ paused=value
+ pauseButton.classList.toggle('active',value)
+ control(pauseButton,value?'Resume animation':'Pause animation',value?'play':'pause')
 }
-function quiet(){
- if(!noisy)return
- audioId++
- soundState(false)
- meal.pause()
+function highlight(value){
+ manual=value
+ watch.classList.toggle('active',value)
 }
-function audioPosition(){
- // The soundtrack starts with silence. Use that lead-in during the wipe.
- return lead+(refilling?firstBeat-(refillEnd-phase):phase)
+function stopAudio(){
+ if(voice){
+  const {source,gain}=voice
+  voice=null
+  const now=audio.currentTime
+  gain.gain.cancelScheduledValues(now)
+  gain.gain.setTargetAtTime(0,now,.003)
+  source.stop(now+.016)
+ }
+ if(mediaActive){mediaActive=false;mediaToken++;meal.pause()}
 }
-function playAudio(){
- if(!meal.play)return
- const id=++audioId
- const failed=()=>{if(id===audioId)quiet()}
+function setSound(value){
+ audible=value
+ control(biteButton,value?'Mute sound':'Turn on sound',value?'sound':'quiet')
+ if(!value)stopAudio()
+}
+// Decode once. A late decode never starts a stale play request. Only the
+// current visible frame can start a source, at its own soundtrack offset.
+function unlock(){
+ if(!audible||mediaOnly)return
  try{
-  nextSync=clock+.25
-  soundState(true)
-  meal.currentTime=at('punch').hidden?lead+firstBeat:audioPosition()
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)()
+  if(audio.state!=='running')audio.resume().catch(()=>{if(audio.state!=='running')mediaOnly=true})
+  if(!loading)loading=fetch(meal.src).then(r=>r.arrayBuffer())
+   .then(bytes=>audio.decodeAudioData(bytes))
+   .then(decoded=>{buffer=decoded})
+   .catch(()=>{mediaOnly=true})
+ }catch{mediaOnly=true}
+}
+function mediaPlay(offset){
+ const token=++mediaToken
+ mediaActive=true
+ const failed=()=>{if(token===mediaToken)setSound(false)}
+ try{
+  meal.currentTime=offset
   meal.play()?.catch(failed)
  }catch{failed()}
 }
-function syncAudio(){
- if(!noisy||clock<nextSync)return
- nextSync=clock+.25
- if(meal.seeking||meal.paused||meal.readyState<2)return
- const target=audioPosition()
- if(Math.abs(meal.currentTime-target)>.16){
-  try{meal.currentTime=target;nextSync=clock+.6}catch{quiet()}
- }
+meal.onended=()=>{
+ if(!meal.ended)return
+ mediaActive=false
+ if(at('punch').hidden)setSound(false)
 }
-meal.onended=()=>{if(meal.ended)quiet()}
-meal.onerror=()=>{if(meal.error)quiet()}
-meal.onpause=()=>{if(meal.paused)quiet()}
-function resetBite(){
- quiet();queueReplay(false);refilling=false;phase=8;last=0
- resetBookmark()
+meal.onerror=()=>{if(mediaActive)setSound(false)}
+function sleeping(){return document.documentElement.classList.contains('still')}
+function syncAudio(){
+ if(!audible||paused||!ready||journey||sleeping()||phase>=finish){
+  stopAudio();return
+ }
+ const offset=lead+phase
+ if(mediaOnly){
+  if(!mediaActive)mediaPlay(offset)
+  return
+ }
+ if(!buffer||audio.state!=='running')return
+ const now=audio.currentTime
+ if(voice)return
+ const source=audio.createBufferSource(),gain=audio.createGain()
+ source.buffer=buffer
+ source.connect(gain).connect(audio.destination)
+ gain.gain.setValueAtTime(0,now)
+ gain.gain.linearRampToValueAtTime(1,now+.008)
+ source.start(now,offset)
+ voice={source,gain,start:now-offset}
 }
 function dock(paint=true){
  const a=canvas.parentElement.getBoundingClientRect(),b=lucky.getBoundingClientRect()
@@ -1550,12 +1578,11 @@ function dock(paint=true){
  const previous=journey
  journey=u;docked=true
  if(journey&&!previous){
-  resetBite()
-  cancelAnimationFrame(frameId);frameId=0
+  freeze();resetBookmark()
  }
  cueWink()
- watch.style.visibility=u>.065?'hidden':''
- watch.style.opacity=String(clamp(1-u/.065))
+ at('coverControls').style.visibility=u>.065?'hidden':''
+ at('coverControls').style.opacity=String(clamp(1-u/.065))
  marker.style.opacity=String(1-smooth((u-.86)/.12))
  traveller.style.opacity=u?'1':'0'
  if(!u)traveller.style.transform=''
@@ -1599,74 +1626,74 @@ function resizeStage(){
 // default butt cap, so we can notice a lost layer without reading pixels.
 function resetSurface(q){return q.lineCap!=='round'||q.isContextLost?.()}
 function schedule(){
- if(!frameId&&ready&&!journey&&!document.documentElement.classList.contains('still')){
-  frameId=requestAnimationFrame(tick)
- }
+ if(!frameId&&ready&&!paused&&!journey&&!sleeping())frameId=requestAnimationFrame(tick)
 }
-function refillNow(){
- queueReplay(false)
- if(phase>=refillEnd){phase=firstBeat;refilling=false}
- else{phase=max(phase,refillStart);refilling=true}
-}
-function advance(dt){
- clock+=dt
- phase+=dt
- if(refilling&&phase>=refillEnd){
-  phase=firstBeat+(phase-refillEnd);refilling=false
- }else if(!refilling&&phase>=finish&&phase<refillStart){
-  if(replayPending){
-   refillNow()
-   if(noisy)playAudio()
-  }else quiet()
- }else if(phase>=cycle)phase-=cycle
- syncAudio()
+function freeze(){
+ cancelAnimationFrame(frameId);frameId=last=0
+ stopAudio()
 }
 function tick(now){
  frameId=0
- if(!ready||journey)return
+ if(!ready||journey||paused||sleeping())return
  if(last&&now-last<(phase>=8.3&&phase<refillStart?28:14)){schedule();return}
  if(resetSurface(ctx)||plates.some(resetSurface)){recover();return}
- const dt=last?min(.2,max(0,now-last)*.001):0
+ const dt=last?min(.35,max(0,now-last)*.001):0
  last=now
- advance(dt)
+ clock+=dt
+ // A slow paint must never cause a seek through the slurp or burp.
+ // Sample the playing soundtrack directly until it reaches the quiet hold.
+ if(voice&&audio.state!=='running')stopAudio()
+ if(voice)phase=max(phase,min(finish,audio.currentTime-voice.start-lead))
+ else if(mediaActive&&!meal.paused&&!meal.seeking&&meal.readyState>=2)
+  phase=max(phase+dt,min(finish,meal.currentTime-lead))
+ else phase=(phase+dt)%cycle
+ if(manual&&phase>=finish)highlight(false)
+ syncAudio()
  const ease=1-Math.exp(-7*dt)
  lookX+=(aimX-lookX)*ease;lookY+=(aimY-lookY)*ease
  scene(clock)
  schedule()
 }
 function run(){
- cancelAnimationFrame(frameId);frameId=last=0
  dock();cueWink()
- if(!ready)return
- if(document.documentElement.classList.contains('still')){
-  quiet();queueReplay(false)
-  if(at('punch').hidden){resetBite();scene(clock)}
+ if(sleeping()){
+  freeze()
+  if(at('punch').hidden&&ready){highlight(false);setPaused(false);phase=8;scene(clock)}
  }else schedule()
 }
-function replay(requestRepeat){
- if(!ready){
-  if(!loaded){startWhenReady=true;return}
-  if(!retry)redraw()
-  if(!ready)return
+function replay(){
+ if(at('punch').hidden){
+  stopAudio();setSound(true);mediaPlay(lead+firstBeat);return
  }
- if(at('punch').hidden){playAudio();return}
- if(journey>0){
+ freeze();resetBookmark();setPaused(false)
+ phase=firstBeat
+ highlight(true)
+ setSound(!mutedByUser)
+ unlock()
+ if(journey){
   window.scrollTo({top:0,behavior:'instant'})
   dock()
-  if(journey)return
  }
- // Finish the bite already on screen. Multiple taps request at most
- // one more helping. Changing the sound never cancels a transition.
- if(!refilling){
-  if(phase>=finish)refillNow()
-  else if(phase<firstBeat)phase=firstBeat
-  else if(requestRepeat&&phase>=2.1)queueReplay(true)
- }
- if(!noisy)playAudio()
- schedule()
+ // A tap while loading is already represented by phase and manual.
+ if(!ready){if(loaded&&!retry)redraw();return}
+ scene(clock)
+ syncAudio();schedule()
 }
-at('punch').onclick=watch.onclick=()=>replay(true)
-biteButton.onclick=()=>noisy?quiet():replay(false)
+at('punch').onclick=watch.onclick=at('feed').onclick=replay
+pauseButton.onclick=()=>{
+ setPaused(!paused)
+ if(paused)freeze()
+ else{unlock();syncAudio();schedule()}
+}
+biteButton.onclick=()=>{
+ mutedByUser=audible
+ setSound(!audible)
+ if(!audible)return
+ if(at('punch').hidden){mediaPlay(lead+firstBeat);return}
+ if(!paused&&(journey||(phase>=finish&&phase<refillStart))){replay();return}
+ unlock()
+ syncAudio()
+}
 window.addEventListener('pointermove',e=>{
  if(!ready||journey||!frameId||e.pointerType==='touch')return
  const b=canvas.parentElement.getBoundingClientRect()
@@ -1714,14 +1741,14 @@ function release(pic){
 }
 function recover(){
  if(retry)return
- ready=false;quiet();resetBookmark()
+ ready=false;freeze();resetBookmark()
  canvas.classList.remove('live')
  cancelAnimationFrame(frameId)
  docked=false;dock(false)
  for(const pic of [base,stock,up,rex,...(bowls||[]),...(lower||[]),...(relics||[])])release(pic)
  plates=[]
  base=stock=up=rex=lower=relics=bowls=null
- c=ctx;clock=phase=last=frameId=0;refilling=false;queueReplay(false)
+ c=ctx
  if(attempts<2){
   attempts++
   retry=setTimeout(()=>{retry=0;redraw()},attempts*160)
@@ -1780,12 +1807,7 @@ new ResizeObserver(([entry])=>{
  const width=entry.contentRect.width
  if(width!==previousWidth){previousWidth=width;redraw()}
 }).observe(canvas.parentElement)
-let startWhenReady=false
-disk.onload=()=>{
- loaded=true;redraw()
- if(startWhenReady&&ready&&!journey&&!document.documentElement.classList.contains('paused'))replay(false)
- startWhenReady=false
-}
+disk.onload=()=>{loaded=true;redraw()}
 // Keep the print through a transient network error instead of painting half a scene.
 disk.onerror=()=>{disk.onerror=null;setTimeout(()=>{disk.src='/art/vortex.webp'},1250)}
 disk.src='/art/vortex.webp'

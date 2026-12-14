@@ -417,19 +417,11 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1) skew(-30deg) rotate(-4
 #cosmos.live{opacity:1}
 #cosmos.live+.opening{visibility:hidden}
 #punch{position:absolute;inset:14% 3% 29% 4%;border-radius:21%;outline-offset:4px}
-#encore{position:absolute;right:6.7%;bottom:13.5%;display:grid;place-items:center;color:var(--milk);width:38px;height:38px;border:2px solid currentColor;background:var(--space);border-radius:50%;transform:rotate(-10deg);transition:transform .2s}
-#encore:hover{color:var(--gold);transform:rotate(-35deg)}
-#encore svg{width:20px;height:20px}
 .caption-box{position:absolute;inset:71.1% 0 auto;color:var(--milk);pointer-events:none}
 .caption-box :is(a,button){pointer-events:auto}
 .tagline{font:700 clamp(.78rem,1.285vw,1.32rem)/1.38 DM,sans-serif;letter-spacing:-.02em;transform:skewX(-7deg)}
 .tagline em{position:relative;font-style:normal;color:var(--gold);white-space:nowrap}
 .tagline em svg{position:absolute;left:-4%;bottom:-.26em;width:113%;height:.58em;stroke:none;fill:currentColor}
-#bite{position:relative;display:inline-flex;gap:.32em;align-items:center;white-space:nowrap;margin-left:.18em;color:var(--gold);font:700 1.07em/1 Cond,sans-serif;text-transform:uppercase;letter-spacing:.02em}
-#bite svg{width:1.06em;height:1.06em;align-self:center;transform:skewX(7deg);stroke-width:2.3}
-#bite::before{content:"";position:absolute;top:50%;left:0;right:0;height:40px;transform:translateY(-50%)}
-#bite:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
-#bite:active{transform:translateY(1px)}
 .cover .actions{margin-top:clamp(14px,1.42vw,24px);gap:clamp(19px,2.1vw,38px)}
 .button#startLink,.random{font:700 clamp(1.16rem,1.48vw,1.55rem)/1 Cond,sans-serif;text-transform:uppercase;letter-spacing:.035em;gap:10px}
 .button#startLink{background:var(--gold);box-shadow:3px 4px #f74022,6px 7px #030711;border:2px solid #080c11;border-radius:2px;transform:skew(-8deg);margin-left:4px;padding:0 clamp(17px,1.65vw,32px)}
@@ -492,18 +484,35 @@ footer :is(a,button):hover,.panelbar button:hover{color:var(--gold)}
  .toolbar:before{display:none}
  .views{top:19px}
  .filters{justify-content:space-between;width:100%}
- #encore{bottom:10%;width:33px;height:33px;right:5.5%}
  #punch{inset:13% 3% 14%}
 }
 @media(max-width:368px){
  .button#startLink{padding:0 11px}
  .filters button{font-size:1rem}
 }
-/* The rewind control is the black hole's wristwatch. */
-#encore{top:78.54%;left:90.83%;bottom:auto;right:auto;transform:translate(-50%,-50%) rotate(-12deg);width:clamp(31px,3.1vw,50px);height:auto;aspect-ratio:1;box-shadow:0 0 0 4px #ed512c,0 0 0 7px #090d16;transition:transform .23s}
-#encore:hover{transform:translate(-50%,-50%) rotate(-40deg)}
-#encore.queued{background:var(--gold);color:#090d16}
-#encore svg{width:60%;height:60%}
+/* Keep the painted dials independent of the finger-sized hit targets. */
+#coverControls{--dial:clamp(32px,3.1vw,48px);--pitch:max(46px,calc(var(--dial) + 16px));position:absolute;z-index:2;top:78.54%;left:min(90.83%,calc(100% - 1.5 * var(--pitch) - 6px));transform:translate(-25%,-50%);display:flex}
+.reduced #coverControls{display:none}
+#coverControls button{width:var(--pitch);height:var(--pitch);display:grid;place-items:center;position:relative;border-radius:50%;color:var(--milk)}
+#coverControls button::before{content:"";position:absolute;width:var(--dial);height:var(--dial);border-radius:50%;box-sizing:border-box;background:var(--space);border:2px solid var(--milk);box-shadow:0 0 0 3px #ed512c,0 0 0 5px #090d16}
+#coverControls svg{position:relative;width:calc(var(--dial)*.62);height:calc(var(--dial)*.62);pointer-events:none}
+#coverControls button:is(.active,:active){color:#090d16}
+#coverControls button:is(.active,:active)::before{background:var(--gold);border-color:var(--gold)}
+#coverControls button:active svg{transform:scale(.85)}
+#coverControls #encore svg{width:calc(var(--dial)*.72);height:calc(var(--dial)*.72)}
+.tagline .biteRow{display:inline-flex;align-items:center;vertical-align:middle;margin-left:.2em;color:var(--gold);font:700 1.07em/1 Cond,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.biteRow button{position:relative;text-transform:uppercase;letter-spacing:inherit}
+.biteRow button::before{content:"";position:absolute;top:50%;left:0;right:0;height:44px;transform:translateY(-50%)}
+#bite{display:grid;place-items:center;width:44px;margin-right:-12px}
+#bite svg{width:1.22em;height:1.22em;transform:skewX(7deg);stroke-width:2.3}
+#feed:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
+.biteRow button:active{transform:translateY(1px)}
+@media(max-width:716px){
+ #coverControls{--dial:clamp(30px,7.7vw,40px);--pitch:max(44px,calc(var(--dial) + 12px));top:85.24%;left:min(84.86%,calc(100% - 1.5 * var(--pitch) - 5px))}
+ #coverControls button::before{box-shadow:0 0 0 2px #ed512c,0 0 0 4px #090d16}
+ .tagline .biteRow{margin:.35em 0 0;font-size:1.12em}
+}
+@media(min-width:717px) and (max-width:980px){.tagline .biteRow{font-size:1em;letter-spacing:.01em}}
 .toolbar h2{z-index:2;pointer-events:none}
 .toolbar h2 svg{transform-origin:center}
 #punch{touch-action:pan-y}
@@ -519,15 +528,11 @@ footer :is(a,button):hover,.panelbar button:hover{color:var(--gold)}
 }
 @media(min-width:717px) and (max-width:980px){
  .tagline{font-family:Cond,sans-serif;font-size:1.69vw;letter-spacing:0;transform:skewX(-7deg) scaleX(.94);transform-origin:left}
- #bite{font-size:1em;letter-spacing:.01em}
 }
 @media(max-width:716px){
  .tagline{font-size:clamp(.93rem,4.38vw,1.26rem);letter-spacing:-.021em;line-height:1.48}
- .tagline span{display:block}
- .tagline em,#bite{color:var(--link)}
- #bite{font-size:1.12em;margin:.35em 0 0}
- #encore{top:85.24%;left:84.86%;width:clamp(22px,6.6vw,40px);box-shadow:0 0 0 2px #ed512c,0 0 0 4px #090d16}
- #encore:before{content:"";position:absolute;inset:-11px}
+ .tagline>span:not(.biteRow){display:block}
+ .tagline em,.tagline .biteRow{color:var(--link)}
 }
 @media(max-width:380px){
  .cover .actions{gap:5vw}
