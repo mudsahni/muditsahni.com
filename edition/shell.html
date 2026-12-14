@@ -21,7 +21,9 @@
 <script defer src="/television.js?v=3"></script>
 <link rel="stylesheet" href="/riff.css?v=1">
 <script defer src="/riff.js?v=2"></script>
-<script defer src="/app.js?v=14"></script>
+<link rel="stylesheet" href="/abbey.css?v=1">
+<script defer src="/abbey.js?v=1"></script>
+<script defer src="/app.js?v=15"></script>
 <script defer src="/cover.js?v=20"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
@@ -131,8 +133,25 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 <dialog id="games" aria-label="EMP Arcade">
  <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
  <div class="shelf">
-  <a href="/#riff-mortis" autofocus><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
+  <a href="/#abbey-roadkill" autofocus><span class="cartridge abbeyPrint"></span><b>Abbey Roadkill</b><span>Dodge the Rolling Stones</span></a>
+  <a href="/#riff-mortis"><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
   <a href="/#meteor-dash"><span class="cartridge sheet"></span><b>Meteor Dash</b><span>Puke to fly through space</span></a>
+ </div>
+</dialog>
+<dialog id="abbey" aria-label="Abbey Roadkill">
+ <div class="gamebar">
+  <strong>Abbey Roadkill</strong><a class="gamesLink" href="/#games">Games</a>
+  <button id="aMute" class="iconbtn" aria-label="Mute sound"></button>
+  <button id="aPause" class="iconbtn" aria-label="Pause game"></button>
+  <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
+ </div>
+ <canvas width="1" height="1" id="aStage" tabindex="0" aria-label="Four beetles cross Abbey Road. Press Up or Space to jump, Down to duck, P to pause. You can also tap the left half to duck or the right half to jump."></canvas>
+ <div id="aDeck">
+  <div id="aIntro"><span id="aTip" role="status"></span><button id="aStart" autofocus>Start tour</button></div>
+  <div id="aKeys" hidden>
+   <button id="aDuck"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17M4 12l8 8 8-8"/></svg> Duck</button>
+   <button id="aJump"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V4M4 12l8-8 8 8"/></svg> Jump</button>
+  </div>
  </div>
 </dialog>
 <dialog id="riff" aria-label="Riff Mortis">

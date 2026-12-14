@@ -4,6 +4,13 @@
     "art": 0
   },
   {
+    "id": "abbey-roadkill",
+    "kind": "Project",
+    "topic": "Arcade",
+    "title": "Abbey Roadkill",
+    "subtitle": "Why did four beetles cross the road? The Rolling Stones were after them."
+  },
+  {
     "id": "riff-mortis",
     "kind": "Project",
     "topic": "Arcade",
