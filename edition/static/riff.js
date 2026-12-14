@@ -135,16 +135,20 @@ function flash(x,y,size,color=cream){
 function bolt(x,y,s,r,f=gold){
  at(x,y,s,s,r);ink('M4 -27L-15 4L-2 2L-8 25L17 -9L3 -5L15 -27Z',f,K,2.5);end()
 }
-function boot(x,y,s){
- at(x,y,s,1)
+function boot(x,s,angle,dx,dy){
+ at(x,0,s,1,angle)
+ // Pivot the flares above the ankles. The heels stay on the floor.
+ const shift=s*dx*cos(angle)+dy*sin(angle),rise=dy*cos(angle)-s*dx*sin(angle)
+ c.save();c.translate(0,-13);c.transform(1,0,-shift/51,1-rise/51,0,0);c.translate(0,13)
  ink('M-10 -63L16 -65L20 -38L30 -21L36 -12L15 -5L-7 -6L-8 -23L-16 -47Z',cream,K,5)
  ink('M-13 -52L-5 -45L2 -20L13 -8L-6 -6Z','#a47997',null)
  ink('M12 -55L17 -39L30 -21L13 -29L19 -28L12 -40Z',gold,null)
+ c.restore()
  ink('M-3 -13L24 -20Q37 -21 39 -14Q53 -15 55 -7L54 -3L31 0L17 -2L-2 -1Z',K,K,3)
  ink('M3 -10L24 -16L13 -11L29 -15L25 -11L45 -11Q51 -11 52 -7L31 -7L10 -6Z','#ad525c',null)
  line(1,-3,46,-4,gold,1.6);end()
 }
-function noggin(t,howl){
+function noggin(t,howl,flick){
  // The greaser quiff and skull have independent pivots.
  ink('M-31 -37Q-55 -52 -36 -76Q-16 -94 23 -80L44 -73L27 -45L12 -28Z',K,K,6)
  ink('M-26 -30L-26 -17L-17 -4L8 -1L23 -7L29 -20L24 -36Z','#e9ae78',K,4)
@@ -164,14 +168,14 @@ function noggin(t,howl){
  ink('M-24 -54L5 -50Q1 -37 -11 -38Q-20 -38 -24 -54M14 -50L35 -59Q35 -44 26 -41Q20 -40 14 -50Z',K,null)
  ink('M-20 -52L-3 -49L-14 -48L-9 -45L-15 -42ZM19 -50L32 -56L24 -50L29 -49L22 -45Z','#f63856',null)
  flash(32,-56,7+2*sin(t*5))
- at(-6,-65,1,1,.036*sin(t*6))
+ at(-6,-65,1,1,.036*sin(t*6)+flick)
  ink('M-26 24Q-53 15 -44 -8L-52 -5Q-54 -24 -37 -32L-42 -38Q-20 -35 -7 -43C24 -65 50 -54 59 -42Q68 -29 53 -18Q52 -10 41 -8C18 -4 7 -20 -8 -14Q-18 -10 -19 0L-26 -3L-23 21L-31 14Z',K,K,3)
  ink('M-41 -23Q-17 -27 3 -42Q39 -62 52 -36Q31 -51 11 -37Q-21 -18 -41 -23M-41 -7Q-9 -23 0 -24Q-28 -8 -32 4Z','#4c3b7f',null)
  ink('M-25 -28Q-9 -31 3 -41Q25 -56 42 -45Q21 -47 10 -39L16 -40L-1 -30L5 -36Q-5 -30 -25 -28M-42 -16L-22 -20L-36 -14Z','#8881d1',null)
  ink('M15 -25Q53 -6 52 -32Q48 -14 25 -29L38 -24Z','#853859',null)
  end()
 }
-function guitar(t,bash){
+function guitar(t,bash,sx,sy,lift){
  // A scarlet hollow-body, with a cream pickguard and a moving fretting hand.
  ink('M-40 -17C-34 -43 -15 -31 -2 -27Q6 -23 14 -32Q30 -40 39 -17L38 8Q41 23 28 28C11 34 12 22 4 25Q-17 45 -35 33Q-53 26 -40 -17Z','#761d3c',K,5)
  ink('M-42 -9C-42 -34 -21 -39 -7 -31Q5 -24 15 -35Q29 -46 39 -22L34 -10L39 8Q40 27 21 24Q12 18 4 20Q-19 40 -36 26Q-47 17 -42 -9Z',grad(-36,30,'#ffa133','#ff3d25','#b40c45'),cream,2.7)
@@ -192,10 +196,14 @@ function guitar(t,bash){
  end()
  // Picking arm pivots at the sleeve and crosses the strings.
  const x=-11+sin(t*8)*3,y=-13+18*bash+4*sin(t*12)
- line(-32,-52,-49,-20,K,23);line(-32,-52,-49,-20,cream,16)
- line(-49,-20,x,y,K,20);line(-49,-20,x,y,'#e3c397',14)
- line(-47,-23,x-6,y-4,cream,7)
- for(let j=0;j<3;j++)dot(-40,-31-j*6,2,gold,2,K,1)
+ const ey=-20+24*lift
+ line(sx,sy,-49,ey,K,23);line(sx,sy,-49,ey,cream,16)
+ line(-49,ey,x,y,K,20);line(-49,ey,x,y,'#e3c397',14)
+ line(-47,ey-3,x-6,y-4,cream,7)
+ for(let j=0;j<3;j++){
+  const k=.34+j*.18
+  dot(-49+(sx+49)*k,ey+(sy-ey)*k,2,gold,2,K,1)
+ }
  at(x,y,1,1,bash*.3)
  ink('M-12 -8L-6 -12L0 -9L-4 8L-12 7Z',gold,K,2)
  ink('M-6 -7Q6 -13 12 -2L7 8L-1 9L-7 5Z',cream,K,2)
@@ -203,15 +211,42 @@ function guitar(t,bash){
  end()
  flash(-33,-20,5+2*cos(t*4))
 }
+// Five hits earn a hip thrust. Ten earn the encore on the next beat.
+let dance=null
+function celebrate(){
+ if(reduced)return
+ let cue=beatIndex
+ while(noteTime(cue)<run+.14)cue++
+ dance={start:run,cue,again:combo%10===0,side:dir}
+}
+function ease(v){v=clamp(v);return v*v*(3-2*v)}
+function pose(t){
+ const peak=noteTime(dance.cue)
+ const u=t-peak, v=u-beat
+ // Overlap the recoil with the next windup, keeping the scarf a few frames behind.
+ const windup=(age,phase)=>ease(age/.095)*(1-ease((phase+.125)/.12))
+ const drive=p=>ease((p+.12)/.12)*(1-ease((p-.055)/.185))-.13*ease((p-.16)/.09)*(1-ease((p-.25)/.10))
+ const glint=p=>ease((p+.032)/.04)*(1-ease((p-.055)/.135))
+ const load=windup(t-dance.start,u)+(dance.again?windup(v+.22,v):0)
+ const push=drive(u)+(dance.again?drive(v):0)
+ const follow=drive(u-.044)+(dance.again?drive(v-.044):0)
+ const spark=glint(u)+(dance.again?glint(v):0)
+ return {load,push,follow,spark}
+}
 function hero(t,x,y,s,dir,hit,power,hurt=0){
  at(x,y,s*dir,s)
- const b=sin(t*2*pi/beat),dip=3*b+hit*5
+ const {load,push,follow,spark}=dance?pose(t):{load:0,push:0,follow:0,spark:0}
+ // A new strum can turn the guitar mid-move without teleporting the hips.
+ const side=dance?dance.side*dir:1
+ const dx=side*(30*push-11*load),dy=13*load-7*push
+ const dip=3*sin(t*2*pi/beat)+hit*5
+ const lean=side*(.14*load-.49*push)
  dot(0,1,70,'#130a26a1',8)
- at(-26,0,1,1,.26);boot(0,0,-1);end()
- at(21,0,1,1,-.25);boot(0,0,1);end()
- at(0,-56+dip,1,1,-.08+hit*.19-hurt*.3)
+ boot(-26,-1,.26,dx,dy)
+ boot(21,1,-.25,dx,dy)
+ at(dx,-56+dip+dy,1,1,-.08+hit*.19-hurt*.3+lean)
  // Streamers and the high collar move behind the playing arm.
- at(-15,-77,1,1,sin(t*9)*.08-hit*.15)
+ at(-15,-77,1,1,sin(t*9)*.08-hit*.15+.55*(push-follow)-.22*follow)
  ink('M0 2Q-24 -9 -47 3Q-73 13 -93 -3Q-85 17 -62 17L-74 22Q-54 33 -31 18L0 12Z','#cb144a',K,3)
  ink('M-83 6Q-54 24 -38 6L-26 5Q-42 19 -64 15Z','#ff5e48',null)
  end()
@@ -222,14 +257,26 @@ function hero(t,x,y,s,dir,hit,power,hurt=0){
  ink('M-25 -15L24 -16L28 -2L-31 -1Z','#ffbb31',K,3)
  for(let i=-2;i<3;i++)dot(i*10,-9,2,K)
  bolt(-21,-49,.46,-.38)
- at(0,-75,1,1,-.1+sin(t*6)*.055+hit*.18)
- noggin(t,hit>.28||power);end()
- at(-13,-17,1,1,-.31-.23*hit-(power?.31:0)+.033*sin(7*t))
- const grip=57+sin(t*7)*5
- line(21,-50,40,-13,K,22);line(21,-50,40,-13,cream,15)
- line(40,-13,grip,2,K,18);line(40,-13,grip,2,gold,11)
- guitar(t,hit);end()
- end();end()
+ at(0,-75,1,1,-.1+sin(t*6)*.055+hit*.18+side*(.25*push-.31*follow))
+ noggin(t,hit>.28||power||push>.48,side*.16*(follow-push));end()
+ const lift=max(0,push*.72+follow*.28)
+ const tilt=-.31-.23*hit-(power?.31:0)+.033*sin(7*t)-.82*lean+(side>0?.10:.49)*lift
+ const gy=-17-30*lift
+ at(-13,gy,1,1,tilt)
+ // Work out the sleeves in guitar space so lifting it doesn't lift the shoulders.
+ const sleeve=anchor=>[anchor*cos(tilt)-(65+gy)*sin(tilt),-anchor*sin(tilt)-(65+gy)*cos(tilt)]
+ const [sx,sy]=sleeve(40),grip=57+sin(t*7)*5,ey=-13+24*lift
+ line(sx,sy,40,ey,K,22);line(sx,sy,40,ey,cream,15)
+ line(40,ey,grip,2,K,18);line(40,ey,grip,2,gold,11)
+ guitar(t,hit,...sleeve(-15),lift);end()
+ if(spark>0)flash(side*20,-9,16*spark)
+ end()
+ if(spark>0){
+  at(dx+side*36,-57+dy+dip,side*spark,spark)
+  ink('M6 -8L28 -28L36 -18ZM10 1L48 -6L46 6ZM5 9L34 17L28 27Z',gold,K,2.7)
+  flash(44,-21,11,cream);end()
+ }
+ end()
 }
 
 
@@ -504,11 +551,15 @@ function sound(kind,pitch,level,delay=0){
  a.start(ac.currentTime+delay)
 }
 function rootNote(){return progression[Math.floor(run/beat/4)%12]}
+function noteTime(i){return (Math.floor(i/2)+i%2*.62)*beat}
 function rhythm(){
  // Swing the eighth notes. Schedule just ahead of the visual downbeat.
- while((Math.floor(beatIndex/2)+(beatIndex%2)*.62)*beat<=run+.048){
+ while(noteTime(beatIndex)<=run+.048){
   let down=Math.floor(beatIndex/2),off=beatIndex%2,n=down%4,base=progression[Math.floor(down/4)%12]
-  const time=max(0,(down+off*.62)*beat-run)
+  const time=max(0,noteTime(beatIndex)-run)
+  if(dance&&(beatIndex===dance.cue||dance.again&&beatIndex===dance.cue+2)){
+   sound('crack',0,.18,time);sound('pick',base+19,.23,time);sound('pick',base+24,.17,time+.02)
+  }
   if(!off){
    sound('low',base-12+[0,4,7,9,12,9,7,4][down%8],.42,time)
    sound(n%2?'crack':'kick',0,n%2?.39:.64,time)
@@ -583,7 +634,11 @@ function damage(a,power,perfect,all=false){
    a.side*=-1;a.d=.85
   }
  }
- if(!all){combo++;meter(charge+(perfect?2:1))}
+ if(!all){
+  combo++
+  if(combo%5===0)celebrate()
+  meter(charge+(perfect?2:1))
+ }
  shake=max(shake,perfect?4:2.8)
 }
 function strum(side){
@@ -615,6 +670,7 @@ function tick(dt){
  t+=dt
  if(mode!=='play')return
  run+=dt;rhythm()
+ if(dance&&run>noteTime(dance.cue)+(dance.again?beat:0)+.41)dance=null
  bash=max(0,bash-dt*4.9);cool=max(0,cool-dt);hurt=max(0,hurt-dt*2.3)
  shake=max(0,shake-dt*27);msgTime-=dt;solo-=dt
  if(index<sets[wave].length&&run>=next){
@@ -626,7 +682,7 @@ function tick(dt){
   if(a.hp<=0){a.dead+=dt;continue}
   a.d-=dt*a.speed*(a.hit>.22?.2:1)
   if(a.d<0){
-   if(hurt<=0){hearts--;hurt=1;combo=0;shake=6;sound('ow',0,.47);burst(a.side*33,F-93*scale,13,pink)}
+   if(hurt<=0){hearts--;hurt=1;combo=0;dance=null;shake=6;sound('ow',0,.47);burst(a.side*33,F-93*scale,13,pink)}
    if(a.type===3){a.side*=-1;a.d=.85}else{a.hp=0;a.dead=.35}
    if(!hearts){finish(false);return}
   }
@@ -659,7 +715,7 @@ function go(){
  warm()
  if(mode!=='paused'){
   t=run=points=charge=combo=kills=bash=shake=cool=solo=hurt=beatIndex=0
-  hearts=3;wave=-1;dir=1;mob=[];sparks=[];words=[];rings=[];meter(0);nextWave()
+  dance=null;hearts=3;wave=-1;dir=1;mob=[];sparks=[];words=[];rings=[];meter(0);nextWave()
  }
  last=performance.now();stepper=0;show('play');paint()
 }
@@ -682,7 +738,7 @@ function launch(r){
  try{best=Number(localStorage.empRiffBest)||0;muted=localStorage.empRiffMuted==='yes'}catch{}
  soundLabel();show('ready');resize();paint();frame=requestAnimationFrame(loop)
 }
-function destroy(){mode='off';volume(0);cancelAnimationFrame(frame);bg=fg=null;canvas.width=canvas.height=1}
+function destroy(){dance=null;mode='off';volume(0);cancelAnimationFrame(frame);bg=fg=null;canvas.width=canvas.height=1}
 start.onclick=go;el('rPause').onclick=pause
 el('rMute').onclick=()=>{
  muted=!muted
