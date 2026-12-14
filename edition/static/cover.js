@@ -1167,6 +1167,10 @@ function face(A,mini=false,wink=0){
  oval(0,0,151,151,black)
  arc(0,0,152,152,-1.99,-1.15,cream,3)
  arc(0,0,152,152,1.25,2.12,gold,3)
+ if(!mini){
+  arc(0,0,151,151,.41,.87,cream,2.6)
+  arc(0,0,151,151,2.18,2.68,cream,2.6)
+ }
  within(fx,fy,tilt)
  const blink=min(1,abs((t+1.09)%4.76-.45)*12,abs((t+1.09)%4.76-.74)*17)
  const b=sin(t*2.2)*3,wide=1+.12*shock-.14*eat
@@ -1218,10 +1222,15 @@ function arm(q){
  curve(q,32,cream);curve(q,27,ink);curve(q.map((v,i)=>v-(i%2?8:0)),2.8,'#29404a')
 }
 function leftArm(A){
- const {handX:x,handY:y,angle,length,z,wind}=A
+ const {handX:x,handY:y,wind}=A
  within(X,Y,0,R/155)
  const elbow=min(241,y+125)+9*wind
  arm([-114,66,-127,229+wind*16,x+76,elbow,x,y])
+ end()
+}
+function forkHand(A){
+ const {handX:x,handY:y,angle,length,z}=A
+ within(X,Y,0,R/155)
  within(x,y,angle,.93)
  // The four tines rotate about the shaft. Coils grow from the point
  // of contact and peel away as the last of the pasta runs out.
@@ -1412,13 +1421,20 @@ function scene(t){
  if(extra>0){c.fillStyle=paper;c.fillRect(0,H-1,W,extra+3)}
  c.drawImage(base,0,0,W,H)
  sky(t,A.wind)
+ // The shoulders disappear behind the rim. Keep the fork and its
+ // spaghetti in front so the tines can still reach the mouth.
+ if(journey<.25){
+  within(X,Y,0,1-smooth(journey*4));c.translate(-X,-Y)
+  leftArm(A);rightArm(t,A.kick)
+  end()
+ }
  if(journey>0)oval(X,Y,R*.965,R*.965,black)
  else face(A)
  const spit=A.z>=4.885&&A.z<5.84
  if(!spit)title(A)
  if(journey<.25){
   within(X,Y,0,1-smooth(journey*4));c.translate(-X,-Y)
-  leftArm(A);rightArm(t,A.kick)
+  forkHand(A)
   end()
  }
  if(spit)title(A)
