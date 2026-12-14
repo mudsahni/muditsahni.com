@@ -1,0 +1,140 @@
+// Bind the illustrated edition to Astro's published output. The complete RSS
+// list is the index, so the home page limit never drops an older article.
+import assert from 'node:assert/strict'
+import {cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {runInNewContext} from 'node:vm'
+import {parse} from 'node-html-parser'
+
+const out=process.argv[2]
+assert(['dist','dist-test'].includes(out))
+const read=path=>readFileSync(path,'utf8')
+const html=path=>parse(read(out+'/'+path+'index.html'))
+const write=(path,s)=>writeFileSync(out+'/'+path,s)
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const rss=parse(read(out+'/rss.xml'))
+const origin=new URL(html('').querySelector('link[rel=canonical]').getAttribute('href')).origin
+const byId=new Map(html('notes/').querySelectorAll('article[id]').map(n=>[n.id,n]))
+const lineup=JSON.parse(read('edition/lineup.json'))
+const dated=[]
+for(const item of rss.querySelectorAll('item')){
+  const url=new URL(item.querySelector('guid').text)
+  assert.equal(url.origin,origin)
+  const note=url.pathname==='/notes/'
+  const id=note?url.hash.slice(1):url.pathname.split('/')[2]
+  assert(/^[a-z0-9_-]+$/i.test(id),'Invalid archive slug '+id)
+  const article=note?byId.get(id):html('essays/'+id+'/').querySelector('article.essay')
+  assert(article,'Missing entry '+id)
+  const topic=article.querySelector('.topic').text.trim()
+  const iso=article.querySelector('time').getAttribute('datetime')
+  const [y,m,d]=iso.split('-')
+  const date=Number(d)+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[Number(m)-1]+' '+y
+  const entry={id,topic,date,kind:note?'Note':'Essay'}
+  const prose=article.querySelector(note?'.note-body':'.prose')
+  // The reader uses the endnotes and the original fragment IDs.
+  for(const aside of prose.querySelectorAll('aside.sidenote'))aside.remove()
+  if(note){
+    const paragraphs=prose.querySelectorAll('p').map(p=>p.text.trim()).filter(Boolean)
+    const first=paragraphs.shift()||prose.text.trim()||'Photo · '+date
+    const title=first.split(/(?<=[.!?])\s+/)[0]
+    entry.title=title.length>140?title.slice(0,137).trimEnd()+'…':title
+    entry.subtitle=first.slice(title.length).trim()||paragraphs.shift()||''
+    if(entry.subtitle.length>190)entry.subtitle=entry.subtitle.slice(0,187).trimEnd()+'…'
+    entry.extra=paragraphs.join(' ')
+    entry.quote=true
+    // Keep rich Markdown, links and images intact in the full reader.
+    if(prose.querySelector('a, img, em, strong, code, ul, ol, br, blockquote, pre, table')||
+       title.length>140||entry.subtitle.endsWith('…')||paragraphs.length>1||!prose.querySelector('p')){
+      entry.body=prose.innerHTML
+    }
+  }else{
+    entry.title=article.querySelector('h1').text.trim()
+    entry.subtitle=article.querySelector('.standfirst').text.trim()
+    entry.minutes=parseInt(article.querySelector('.side span').text,10)
+    entry.body=prose.innerHTML
+  }
+  dated.push(entry)
+}
+
+// New posts lead the issue. A deleted or unpublished post must never be
+// resurrected by the art direction in lineup.json.
+const posts=new Map(dated.map(e=>[e.id,e]))
+const pinned=new Set(lineup.map(e=>e.id))
+const entries=dated.filter(e=>!pinned.has(e.id))
+for(const card of lineup){
+  if(card.kind==='Project')entries.push(card)
+  else if(posts.has(card.id)){
+    const e={...posts.get(card.id),...card}
+    if(e.art!=null)delete e.quote
+    if(!posts.has(e.related))delete e.related
+    entries.push(e)
+  }
+}
+assert.equal(new Set(entries.map(e=>e.id)).size,entries.length,'Duplicate post or project slug')
+const routes=read('edition/routes.js')
+const archive='const entries = '+JSON.stringify(entries)+';\n'+routes
+const {locations,hrefFor,pageAt,topics,descriptions}=runInNewContext(archive+'\n;({locations,hrefFor,pageAt,topics,descriptions})')
+const urls=Array.from(rss.querySelectorAll('item guid'),n=>n.text)
+assert.deepEqual(dated.map(e=>origin+hrefFor(e.id)),urls,'RSS permalinks must resolve')
+cpSync('edition/static',out,{recursive:true})
+// The original film travels in parts so it fits the repository uploader.
+// Only the joined, byte-checked MP4 is served by Pages.
+const film=Buffer.concat(readdirSync('edition/film').filter(p=>p.startsWith('Last-Light.part')).sort().map(f=>readFileSync('edition/film/'+f)))
+assert.equal(createHash('sha256').update(film).digest('hex'),'919c30cfbd01482f1380b5e9a9579ae650c30bb2d0018a989bd5508cf6ceab9d','Incomplete Last Light source')
+write('films/Last-Light.mp4',film)
+write('archive.js',archive)
+const version=createHash('sha256').update(archive).digest('hex').slice(0,12)
+const shell=read('edition/shell.html').replace(/archive\.js\?v=\w+/,'archive.js?v='+version)
+const links='<div class="links"><a href="/">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
+const link=(id,title)=>'<a href="'+hrefFor(id)+'">'+esc(title)+'</a>'
+const paragraph=s=>s?'<p>'+esc(s)+'</p>':''
+const card=e=>'<article id="'+e.id+'"><div class="meta"><b>'+e.kind+'</b><span>'+esc(e.topic)+'</span>'+(e.date||'')+'</div>'+
+  (e.kind==='Note'&&e.body?link(e.id,e.date)+'<div class="prose">'+e.body+'</div>':
+  '<h2>'+link(e.id,e.title)+'</h2>'+paragraph(e.subtitle)+paragraph(e.extra))+'</article>'
+function layout(id){
+  const e=posts.get(id)
+  if(e)return [e.title,'<p class="eyebrow">'+esc(e.topic)+' / '+e.date+'</p>'+paragraph(e.subtitle)+'<div class="prose">'+e.body+'</div>',e.subtitle]
+  if(id==='about')return ['About',html('about/').querySelector('main').innerHTML]
+  if(id==='topics')return ['Topics','<div class="topiclinks">'+topics.map(t=>link('topic-'+t.toLowerCase(),t)).join('')+'</div>']
+  const topic=topics.find(t=>id==='topic-'+t.toLowerCase())
+  const list=id==='home'?entries:topic?entries.filter(e=>e.topic===topic):id==='projects'?entries.filter(e=>e.kind==='Project'):dated.filter(e=>e.kind.toLowerCase()+'s'===id)
+  const title=topic||(id==='home'?'Eat My Puke':id[0].toUpperCase()+id.slice(1))
+  return [title,list.map(card).join('\n'),descriptions[topic]]
+}
+const paths=[]
+for(const [id,path] of locations){
+  assert.equal(pageAt(new URL(path,origin)),id)
+  if(path.includes('#'))continue
+  assert(/^\/(?:[a-z0-9_-]+\/)*$/i.test(path))
+  paths.push(path)
+  const [title,body,description]=layout(id)
+  const name=esc(title)+(id==='home'?'':' · Eat My Puke')
+  const canonical=origin+path
+  const head='<title>'+name+'</title>\n<link rel="canonical" href="'+canonical+'">\n'+
+    '<meta property="og:url" content="'+canonical+'"><meta property="og:title" content="'+name+'">'
+  const fallback='<noscript><section class="print-reader"><h1>'+esc(title)+'</h1>'+links+body+'</section></noscript>'
+  let page=shell.replace('<title>Eat My Puke</title>',()=>head).replace('<!-- Reading copy -->',()=>fallback)
+  if(description)page=page.replace(/<meta name="description".*?>/,()=>'<meta name="description" content="'+esc(description)+'">')
+  mkdirSync(out+path,{recursive:true})
+  write(path.slice(1)+'index.html',page)
+}
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+  paths.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n')
+
+// Check the deployable output, including pages reached by a direct request.
+for(const file of readdirSync(out,{recursive:true}).filter(f=>f.endsWith('.html'))){
+  const page=read(out+'/'+file)
+  assert(file==='404.html'?page.includes('href="/#archive"'):page.includes('/archive.js?v='+version)&&page.includes('class="print-reader"'),file)
+  assert(!page.includes('class="masthead"'),file)
+  for(const [,ref] of page.matchAll(/(?:src|href)="(\/[^"?#]*)/g)){
+    if(!ref.startsWith('//'))assert(existsSync(out+decodeURI(ref)),file+' points to missing '+ref)
+  }
+}
+if(out==='dist-test'){
+  assert.equal(dated.length,14)
+  assert(!archive.includes('An unfinished draft'))
+  assert(posts.get('why-empires').body.includes('silver wash'))
+  assert(posts.get('why-empires').body.includes('A red square'))
+  assert.equal(posts.get('2026-11-12-0915').date,'12 Nov 2026')
+}
+console.log('Space Age edition · '+paths.length+' pages · '+dated.length+' published posts · '+(entries.length-dated.length)+' projects')

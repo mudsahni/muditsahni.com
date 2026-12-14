@@ -32,7 +32,7 @@ topic: history
 
 Every empire writes the same diary entry…
 
-Footnotes work like this.[^1] They show in the margin on wide screens.
+Footnotes work like this.[^1] Click the number to jump to the note and the return arrow to go back.
 
 [^1]: And at the end of the essay on phones.
 ```
@@ -52,15 +52,17 @@ Every pigeon has the face of someone who owes you money.
 
 **Drafts:** put the file in `src/content/drafts/`, or add `draft: true` to its front matter (those show while running locally, never on the live site).
 
-The masthead's issue number and date, the topic counts and the RSS feed all update on their own when you publish.
+The archive, topic counts, RSS feed and sitemap update on every push. New posts appear above the curated set of stories and projects. The reader keeps links like `/essays/why-empires/` and `/notes/#2026-11-21-2` working.
 
 ## Running locally
 
 Needs Node 24 (`nvm use`).
 
 ```sh
-npm install
-npm run dev          # http://localhost:4321/
+npm ci
+npm run build        # build the Space Age edition in dist/
+npm run preview      # preview the finished site
+npm run dev          # Astro's editorial view for checking Markdown and drafts
 npm test             # unit tests
 npm run test:build   # builds the sample posts in tests/fixtures/content and checks every page
 npm run check        # type check
@@ -72,11 +74,17 @@ The name, tagline and address live in `src/config.ts`.
 
 **Domain:** the site is served at `eatmypuke.com` (registered at GoDaddy). DNS there has four `A` records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153), a `CNAME` for `www` → `mudsahni.github.io`, and GitHub's domain-verification `TXT` record. The domain is set in the repo's Settings → Pages, with "Enforce HTTPS" on. The old address, `mudsahni.github.io/muditsahni.com`, redirects to it.
 
-To serve the site without a custom domain again, set `url: 'https://mudsahni.github.io'` and `base: '/muditsahni.com'` in `src/config.ts` and remove the domain in Settings → Pages.
+The interactive edition uses root-relative URLs for this domain. Changing to a subdirectory also requires updating the paths in `edition/`.
 
-**Changing the name:** the masthead sizes the name to fill its red block. The two `cqi` values in `src/styles/global.css` (`.masthead h1`) are measured for "EAT MY PUKE" and need re-measuring for a different name.
+## Space Age edition
 
-## Design
+- The existing Astro build runs first. It handles Markdown, validation, images, drafts, dates, the feed and permalinks. `edition/build.mjs` turns that output into the final site. Use `npm run build` for publication. GitHub Pages already runs it.
+- `edition/shell.html` contains the site layout and `edition/static/` contains the artwork, fonts, films, game, sound and browser scripts. `edition/routes.js` maps reader IDs to public URLs.
+- The full Last Light video is in four ordered parts under `edition/film/`. The build joins them and validates the SHA-256 before writing a single `/films/Last-Light.mp4`.
+- `edition/lineup.json` sets the featured order, art positions and related posts. The writing stays entirely in Obsidian. Entries absent from Astro's published feed cannot surface through the lineup.
+- `npm run test:build` checks the source pages first, then runs the edition over the fixtures. Both fixture and production builds validate all published post URLs, generated pages and local assets. The build fails before deployment if any pages are left in the editorial layout.
+
+## Earlier designs
 
 - Spec: `docs/superpowers/specs/2026-12-05-eat-my-puke-design.md`
 - Prototype: `docs/design/prototype.html`
