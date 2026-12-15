@@ -28,7 +28,9 @@
 <link rel="stylesheet" href="/kickers.css?v=1">
 <script defer src="/kickers-art.js?v=1"></script>
 <script defer src="/kickers.js?v=1"></script>
-<script defer src="/app.js?v=17"></script>
+<link rel="stylesheet" href="/double.css?v=1">
+<script defer src="/double.js?v=1"></script>
+<script defer src="/app.js?v=18"></script>
 <script defer src="/cover.js?v=22"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
@@ -142,11 +144,26 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 <dialog id="games" aria-label="EMP Arcade">
  <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
  <div class="shelf">
-  <a href="/#grass-kickers" autofocus><span class="cartridge kickPrint"></span><b>Grass Kickers</b><span>Find, fight and recruit wild rivals</span></a>
+  <a href="/#double-shot" autofocus><span class="cartridge shotPrint"></span><b>Double Shot</b><span>Dodge the cartel. Save the espresso.</span></a>
+  <a href="/#grass-kickers"><span class="cartridge kickPrint"></span><b>Grass Kickers</b><span>Find, fight and recruit wild rivals</span></a>
   <a href="/#wurst-words"><span class="cartridge wurstPrint"></span><b>Wurst Words</b><span>Match peculiar German words</span></a>
   <a href="/#abbey-roadkill"><span class="cartridge abbeyPrint"></span><b>Abbey Roadkill</b><span>Dodge the Rolling Stones</span></a>
   <a href="/#riff-mortis"><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
   <a href="/#meteor-dash"><span class="cartridge sheet"></span><b>Meteor Dash</b><span>Puke to fly through space</span></a>
+ </div>
+</dialog>
+<dialog id="doubleShot" aria-label="Double Shot">
+ <div class="gamebar">
+  <strong>Double Shot</strong><a class="gamesLink" href="/#games">Games</a>
+  <button id="dsSound" class="iconbtn" aria-label="Mute game"></button>
+  <button id="dsPause" class="iconbtn" aria-label="Pause game" hidden></button>
+  <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
+ </div>
+ <canvas id="dsView" tabindex="0" width="1" height="1" aria-label="Move Tony to an unmarked lane before the bullets arrive. Tap a lane, press 1, 2, 3 or use the arrow keys. Three gold beans earn an automatic duck. P to pause."></canvas>
+ <div id="dsDeck">
+  <div id="dsMenu"><span id="dsTip" role="status">Brewing espresso…</span><button id="dsGo" autofocus>Start game</button></div>
+  <div id="dsKeys" hidden><button aria-label="Left lane"><i>1</i>Left</button><button aria-label="Middle lane"><i>2</i>Middle</button><button aria-label="Right lane"><i>3</i>Right</button></div>
+  <span class="sr" id="dsLive" aria-live="polite"></span>
  </div>
 </dialog>
 <dialog id="kickers" aria-label="Grass Kickers">

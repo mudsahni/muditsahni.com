@@ -4,6 +4,13 @@
     "art": 0
   },
   {
+    "id": "double-shot",
+    "kind": "Project",
+    "topic": "Arcade",
+    "title": "Double Shot",
+    "subtitle": "The cartel wants Tony Montana dead. Tony wants five minutes to finish his espresso."
+  },
+  {
     "id": "grass-kickers",
     "kind": "Project",
     "topic": "Arcade",

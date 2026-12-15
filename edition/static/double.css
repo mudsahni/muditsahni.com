@@ -1,0 +1,65 @@
+.shotPrint{background-image:url(/art/double-shot.webp)}
+#doubleShot{
+ --rum:#1a101b;--sugar:#fff0cb;--gold:#ffcc52;--mint:#65f8d7;
+ width:min(1090px,94vw,calc((100svh - 167px)*1.875));max-height:97svh;
+ border:2px solid #140914;border-radius:6px;background:var(--rum);color:var(--sugar);
+ box-shadow:0 0 0 3px #ffda88,0 0 0 7px #130818,0 30px 95px #0a0316c9;
+ overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+#doubleShot::backdrop{background:#100814e3;backdrop-filter:blur(7px)}
+#doubleShot .gamebar{height:49px;border-bottom:1px solid #af6845;gap:4px}
+#doubleShot strong{font:italic 700 1.56rem/1 Cond,sans-serif;text-transform:uppercase;white-space:nowrap}
+#doubleShot .gamesLink,#doubleShot .iconbtn:hover{color:var(--gold)}
+#doubleShot :focus-visible{outline:3px solid white;outline-offset:-4px}
+#dsView{display:block;width:100%;aspect-ratio:1200/640;height:auto;touch-action:none;outline:none!important;background:linear-gradient(#1e0d1a77,#160515ad),url(/art/double-shot.webp) center/cover}
+#dsDeck{background:linear-gradient(#321727,#160e1a);padding:13px 17px 17px;border-top:1px solid #d88c4e;touch-action:none}
+#dsMenu,#dsKeys,#dsDeck button{display:flex;align-items:center;justify-content:center;gap:12px}
+#dsMenu{justify-content:space-between;min-height:56px}
+#dsTip{font:700 clamp(14px,1.31vw,18px)/1.28 DM,sans-serif;text-wrap:balance}
+#dsDeck button{
+ flex:1;touch-action:none;font:italic 700 clamp(21px,2.1vw,29px)/1 Cond,sans-serif;letter-spacing:.03em;
+ color:#241020;background:linear-gradient(#fff0ce,#ffc587);
+ border:2px solid #140b1b;box-shadow:inset 0 2px 1px #fff9,inset 0 -5px #710f2544,0 4px #100914;
+ border-radius:7px;height:56px;white-space:nowrap;text-transform:uppercase
+}
+#dsDeck #dsGo{flex:none;padding:0 clamp(24px,4vw,55px);background:linear-gradient(#ffe36b,#ffaa24)}
+#dsKeys button[aria-pressed=true]{background:linear-gradient(#93ffeb,#36dfb0)}
+#dsKeys button.danger{background:linear-gradient(#ff8464,#f7353d);color:#2a0716}
+#dsKeys button.danger[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sugar),0 4px #120a22}
+#dsDeck button:hover{filter:brightness(1.1)}
+#dsDeck button:active{transform:translateY(3px);box-shadow:inset 0 4px #23052a37}
+#dsKeys i{font:700 .62em DM,sans-serif;border:2px solid currentColor;border-radius:.3em;width:1.63em;height:1.63em;display:grid;place-items:center}
+@media (max-width:760px) and (orientation:portrait){
+ #doubleShot{width:min(95vw,620px,calc((100svh - 203px)*.766))}
+ #dsView{aspect-ratio:720/940}
+ #doubleShot .gamebar{padding-inline:10px 3px;height:44px;gap:0}
+ #doubleShot strong{font-size:clamp(1rem,5.2vw,1.39rem)}
+ #doubleShot .gamesLink{padding-inline:4px}
+ #dsDeck{padding:10px 11px 15px}
+ #dsMenu{flex-direction:column;text-align:center;min-height:104px;gap:8px;justify-content:center}
+ #dsTip{font-size:clamp(13px,3.7vw,16px)}
+ #dsDeck #dsGo{height:48px;width:100%}
+ #dsKeys{min-height:104px;gap:6px}
+ #dsKeys button{height:79px;flex-direction:column;gap:4px}
+ #dsKeys i{border:0;height:auto}
+}
+@media (max-height:550px) and (orientation:landscape){
+ #doubleShot{width:min(94vw,calc((100svh - 117px)*1.875))}
+ #doubleShot .gamebar,#doubleShot .iconbtn{height:36px}
+ #doubleShot strong{font-size:1.23rem}
+ #dsDeck{padding:6px 9px 10px}
+ #dsMenu{min-height:42px}
+ #dsDeck button{height:42px;font-size:1.16rem}
+ #dsMenu #dsGo{padding-inline:14px}
+ #dsTip{font-size:clamp(11px,2.45svh,14px)}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:540px){
+ #doubleShot{width:min(94vw,calc((100svh - 157px)*.766))}
+ #doubleShot .gamebar,#doubleShot .iconbtn{height:36px}
+ #doubleShot .iconbtn{width:33px}
+ #dsMenu,#dsKeys{min-height:82px;gap:4px}
+ #dsTip{font-size:12px}
+ #dsDeck{padding:6px 7px 9px}
+ #dsDeck #dsGo{height:37px}
+ #dsKeys button{font-size:18px;height:65px}
+}
