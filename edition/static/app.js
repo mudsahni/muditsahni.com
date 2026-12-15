@@ -45,6 +45,7 @@ const kindOf=e=>e.kind.toLowerCase()+'s';
 let filter='all',view=get('View')==='list'?'list':'grid',limit=9;
 function media(e,detail=false){
  const label=e.id==='emp-tv'?'<span class="video">'+icon('tvicon')+' Tune in</span>':e.film?'<span class="video">'+icon('play')+' 0:45</span>':e.topic==='Arcade'?'<span class="gameicon">'+icon('game')+' Play</span>':'';
+ if(e.id==='grass-kickers')return '<div class="thumb"><div class="print kickPrint"></div>'+label+'</div>';
  if(e.id==='wurst-words')return '<div class="thumb"><div class="print wurstPrint"></div>'+label+'</div>';
  if(e.id==='abbey-roadkill')return '<div class="thumb"><div class="print abbeyPrint"></div>'+label+'</div>';
  if(e.id==='riff-mortis')return '<div class="thumb"><div class="print riffPrint"></div>'+label+'</div>';
@@ -134,6 +135,7 @@ panel.addEventListener('scroll',readingPosition,{passive:true})
 function closePanels(){
  if(panel.open){panel.close();content.replaceChildren()}
  if($('#games').open)$('#games').close();
+ if($('#kickers').open){grassKickers.destroy();$('#kickers').close()}
  if($('#wurst').open){wurstWords.destroy();$('#wurst').close()}
  if($('#abbey').open){abbeyRoadkill.destroy();$('#abbey').close()}
  if($('#riff').open){riffMortis.destroy();$('#riff').close()}
@@ -151,11 +153,12 @@ function route(id,scroll=true){
  }
  if(e||specials.includes(id)){
   if(id==='emp-tv'){closePanels();$('#tv').showModal();television.launch(reduce)}
+  else if(id==='grass-kickers'){closePanels();$('#kickers').showModal();grassKickers.launch(reduce)}
   else if(id==='wurst-words'){closePanels();$('#wurst').showModal();wurstWords.launch(reduce)}
   else if(id==='abbey-roadkill'){closePanels();$('#abbey').showModal();abbeyRoadkill.launch(reduce)}
   else if(id==='riff-mortis'){closePanels();$('#riff').showModal();riffMortis.launch(reduce)}
   else if(id==='meteor-dash'){closePanels();$('#arcade').showModal();arcadeGame.launch(reduce)}
-  else{if($('#arcade').open||$('#tv').open||$('#riff').open||$('#abbey').open||$('#wurst').open||$('#games').open)closePanels();displayPanel(id,e)}
+  else{if($('#arcade').open||$('#tv').open||$('#riff').open||$('#abbey').open||$('#wurst').open||$('#kickers').open||$('#games').open)closePanels();displayPanel(id,e)}
   setMotion();return
  }
  closePanels();

@@ -1,0 +1,103 @@
+.kickPrint{background-image:url(/art/grass-kickers.webp)}
+@media(min-width:791px),(orientation:landscape){
+ #games{width:min(1080px,94vw,calc(153svh - 148px))}
+ #games .shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:16px}
+ #games .shelf a{width:calc(33.333% - 10px)}
+ #games .shelf b{font-size:clamp(1.2rem,3svh,1.65rem)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #games{width:94vw}
+ #games .shelf{gap:8px;padding:8px}
+ #games .shelf a{width:calc(33.333% - 7px);padding:3px}
+ #games .cartridge{max-height:calc(35svh - 32px)}
+ #games .shelf a>span:last-child{display:none}
+ #games .shelf b{font-size:1.05rem}
+}
+#kickers{
+ --lime:#bdf641;--navy:#141427;--cream:#fff6d6;
+ border:2px solid #101021;color:var(--cream);background:var(--navy);border-radius:7px;
+ box-shadow:0 0 0 3px var(--cream),0 0 0 7px #100e21,0 25px 80px #050816e0;
+ width:min(1080px,95vw,calc((100svh - 201px)*1.875));max-height:97svh;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden
+}
+#kickers::backdrop{background:#0c091de6;backdrop-filter:blur(6px)}
+#kickers .gamebar{height:50px;gap:3px}
+#kickers strong{font:italic 700 1.56rem Cond,sans-serif;text-transform:uppercase;white-space:nowrap}
+#kickers .gamesLink{color:var(--lime)}
+#kickers .gamebar button:hover{color:var(--lime)}
+#kickers :focus-visible{outline:3px solid white;outline-offset:2px}
+#kScreen{position:relative;isolation:isolate;width:100%;overflow:hidden;aspect-ratio:1200/640;background:#1a2640}
+#kScreen::after{content:'';position:absolute;inset:0;pointer-events:none;background:url(/art/grain.png),radial-gradient(ellipse at center,transparent 46%,#0d102b45);mix-blend-mode:multiply;opacity:.48;z-index:1}
+#kView{display:block;width:100%;height:100%;touch-action:none;outline:none!important}
+#kFaces{display:grid;position:absolute;bottom:4%;width:91%;left:4.5%;grid-template-columns:repeat(10,1fr);gap:.72%;z-index:2}
+#kFaces button{display:block;position:relative;background:#40335a;aspect-ratio:1;min-width:0;border-radius:6%;border:3px solid #15192d;box-shadow:0 3px 0 #110c21}
+#kFaces button[aria-pressed=true]{transform:translateY(-7%);border-color:#fffdde;box-shadow:0 0 0 3px var(--lime),0 0 18px #bbff57}
+#kFaces button:hover{filter:brightness(1.2)}
+#kFaces canvas{display:block;width:100%;height:100%}
+#kDeck{background:linear-gradient(165deg,#29254c,#141228);padding:12px 21px 16px;border-top:3px solid #141126}
+#kDeck button{border-radius:8px;box-shadow:inset 0 3px #fff9,inset 0 -6px #a559166e,0 4px #07091b;border:2px solid #0d0c23;background:var(--lime);color:var(--navy);font:italic 700 clamp(20px,2.2vw,27px)/1 Cond,sans-serif;text-transform:uppercase;min-height:54px;padding:0 26px;white-space:nowrap;letter-spacing:.025em}
+#kDeck button:active,#kMoves button.held{box-shadow:inset 0 5px #110d2044;transform:translateY(3px);filter:brightness(1.15)}
+#kDeck button:hover{filter:brightness(1.1)}
+#kMenu,#kButtons,#kPad,#kField,#kMoves{display:flex;align-items:center;justify-content:space-between;gap:13px}
+#kMenu{min-height:94px}
+#kTip,#kField p{font-size:clamp(14px,1.32vw,17px);line-height:1.3;font-weight:700;text-wrap:balance}
+#kDeck #kAlt,#kDeck #kTeam{background:var(--cream)}
+#kPad,#kPad *{touch-action:none}
+#kPad{gap:16px}
+#kField{flex:1}
+#kStick{display:grid;place-items:center;position:relative;width:94px;height:94px;flex-shrink:0;border-radius:50%;background:radial-gradient(#37365a,#100d20 72%);border:2px solid #675c85;cursor:grab}
+#kStick::before,#kStick::after{content:'';position:absolute;inset:4px 39%;background:#ada3d6;clip-path:polygon(50% 0,100% 11%,0 11%,50% 0,50% 100%,100% 89%,0 89%,50% 100%)}
+#kStick::after{transform:rotate(90deg)}
+#kStick i{display:block;z-index:2;width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 23%,#ecebff,#a399cd 48%,#5f5b8b 78%);box-shadow:0 3px 0 3px #090915,0 0 0 2px #100f27}
+#kMoves{gap:10px;flex:auto;justify-content:end}
+#kMoves button{height:73px;min-width:17%;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:9px;touch-action:none}
+#kMoves [data-k=guard]{background:#7fe2fa}
+#kMoves [data-k=heavy]{background:#ff9865}
+#kMoves [data-k=super]{background:#82779e}
+#kMoves [data-k=super].armed{background:#ffde32;box-shadow:0 0 17px #ffcb35,inset 0 -5px #ea8422}
+#kMoves kbd{font:700 17px DM;border:2px solid;border-radius:5px;padding:1px 7px}
+@media (pointer:coarse),(max-width:850px){#kMoves kbd{display:none}}
+@media(max-width:760px) and (orientation:portrait){
+ #kickers{width:min(95vw,calc((100svh - 210px)*.88))}
+ #kScreen{aspect-ratio:770/850}
+ #kickers .gamebar{padding:1px 3px 1px 11px;height:43px;gap:0}
+ #kickers strong{font-size:clamp(17px,5vw,23px)}
+ #kickers .gamesLink{font-size:14px;padding-inline:5px}
+ #kickers .iconbtn{width:36px}
+ #kFaces{grid-template-columns:repeat(5,1fr);width:90%;left:5%;bottom:5%;gap:6% 2%}
+ #kDeck{padding:10px 11px 15px}
+ #kMenu{flex-direction:column;text-align:center;justify-content:center;gap:10px;min-height:min(28vw,113px)}
+ #kDeck button{padding:0 9px;min-height:47px;font-size:clamp(17px,5vw,24px)}
+ #kButtons,#kMoves{width:100%;gap:7px}
+ #kButtons button{flex:1}
+ #kPad{justify-content:space-around;gap:12px}
+ #kStick{width:min(28vw,113px);height:min(28vw,113px)}
+ #kField{text-align:center;flex-direction:column;gap:7px}
+ #kTeam{width:100%}
+ #kMoves{display:grid;grid-template-columns:repeat(2,1fr)}
+ #kMoves button{height:min(12.8vw,58px);padding-inline:3px}
+ #kMoves [data-k=guard]{grid-column:1;grid-row:2}
+ #kMoves [data-k=super]{grid-column:2;grid-row:2}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #kickers{width:min(94vw,calc((100svh - 128px)*1.875))}
+ #kickers .gamebar,#kickers .iconbtn{height:35px}
+ #kickers strong{font-size:1.19rem}
+ #kDeck{padding:3px 8px 7px}
+ #kMoves{gap:5px}
+ #kDeck button{font-size:17px;padding:0 10px;min-height:40px}
+ #kMoves button{height:50px;flex:1}
+ #kMenu{min-height:60px;gap:5px}
+ #kButtons{gap:5px}
+ #kStick{width:60px;height:60px}
+ #kTip,#kField p{font-size:12px}
+ #kMoves kbd{display:none}
+ #kFaces button{border-width:1px}
+}
+@media(max-width:560px) and (orientation:landscape){#kTip{display:none}#kMenu{justify-content:center}}
+
+
+#kickers .sr{top:0;left:0}
+#kCopy{font:700 16px/1 Cond,sans-serif;text-transform:uppercase;letter-spacing:.045em;padding:10px 12px;border-radius:5px;color:#141427;background:#ffda36}
+@media(max-width:490px){#kCopy{font-size:14px;padding:9px 6px}#kickers:has(#kCopy:not([hidden])) strong{font-size:17px}}
+@media(max-width:370px){#kickers:has(#kCopy:not([hidden])) strong{display:none}#kCopy{margin-right:auto}}

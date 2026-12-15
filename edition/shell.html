@@ -25,7 +25,10 @@
 <script defer src="/abbey.js?v=1"></script>
 <link rel="stylesheet" href="/wurst.css?v=1">
 <script defer src="/wurst.js?v=1"></script>
-<script defer src="/app.js?v=16"></script>
+<link rel="stylesheet" href="/kickers.css?v=1">
+<script defer src="/kickers-art.js?v=1"></script>
+<script defer src="/kickers.js?v=1"></script>
+<script defer src="/app.js?v=17"></script>
 <script defer src="/cover.js?v=21"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
@@ -135,11 +138,41 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 <dialog id="games" aria-label="EMP Arcade">
  <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
  <div class="shelf">
-  <a href="/#wurst-words" autofocus><span class="cartridge wurstPrint"></span><b>Wurst Words</b><span>Match peculiar German words</span></a>
+  <a href="/#grass-kickers" autofocus><span class="cartridge kickPrint"></span><b>Grass Kickers</b><span>Find, fight and recruit wild rivals</span></a>
+  <a href="/#wurst-words"><span class="cartridge wurstPrint"></span><b>Wurst Words</b><span>Match peculiar German words</span></a>
   <a href="/#abbey-roadkill"><span class="cartridge abbeyPrint"></span><b>Abbey Roadkill</b><span>Dodge the Rolling Stones</span></a>
   <a href="/#riff-mortis"><span class="cartridge riffPrint"></span><b>Riff Mortis</b><span>Strum to slay the undead</span></a>
   <a href="/#meteor-dash"><span class="cartridge sheet"></span><b>Meteor Dash</b><span>Puke to fly through space</span></a>
  </div>
+</dialog>
+<dialog id="kickers" aria-label="Grass Kickers">
+ <div class="gamebar">
+  <strong>Grass Kickers</strong><button id="kCopy" hidden>Copy duel</button><a class="gamesLink" href="/#games">Games</a>
+  <button id="kSound" class="iconbtn" aria-label="Mute sound"></button>
+  <button id="kPause" class="iconbtn" aria-label="Pause game" hidden></button>
+  <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
+ </div>
+ <div id="kScreen">
+  <canvas id="kView" tabindex="0" width="1200" height="640" aria-label="Grass Kickers"></canvas>
+  <div id="kFaces" role="group" aria-label="Fighter selection" hidden></div>
+ </div>
+ <div id="kDeck">
+  <div id="kMenu">
+   <p id="kTip" role="status"></p>
+   <div id="kButtons"><button id="kAlt" hidden></button><button id="kGo" autofocus>Choose partner</button></div>
+  </div>
+  <div id="kPad" hidden>
+   <div id="kStick" aria-label="Drag to move"><i></i></div>
+   <div id="kField"><p>Walk into rustling grass</p><button id="kTeam">Team</button></div>
+   <div id="kMoves">
+    <button data-k="guard"><kbd>L</kbd>Guard</button>
+    <button data-k="jab"><kbd>J</kbd>Jab</button>
+    <button data-k="heavy"><kbd>K</kbd>Heavy</button>
+    <button data-k="super"><kbd>I</kbd>Super</button>
+   </div>
+  </div>
+ </div>
+ <span class="sr" aria-live="polite" id="kStatus"></span>
 </dialog>
 <dialog id="wurst" aria-label="Wurst Words">
  <div class="gamebar">

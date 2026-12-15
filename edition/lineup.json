@@ -4,6 +4,13 @@
     "art": 0
   },
   {
+    "id": "grass-kickers",
+    "kind": "Project",
+    "topic": "Arcade",
+    "title": "Grass Kickers",
+    "subtitle": "A tiger, a shark and a frog walk into the tall grass. Pick a partner and take on nine wild rivals."
+  },
+  {
     "id": "wurst-words",
     "kind": "Project",
     "topic": "Arcade",
