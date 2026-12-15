@@ -17,10 +17,10 @@
 <link rel="stylesheet" href="/style.css?v=18">
 <script>try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}</script>
 <script defer src="/archive.js?v=7"></script>
-<script defer src="/arcade.js?v=8"></script>
+<script defer src="/arcade.js?v=9"></script>
 <script defer src="/television.js?v=3"></script>
 <link rel="stylesheet" href="/riff.css?v=1">
-<script defer src="/riff.js?v=2"></script>
+<script defer src="/riff.js?v=3"></script>
 <link rel="stylesheet" href="/abbey.css?v=1">
 <script defer src="/abbey.js?v=1"></script>
 <link rel="stylesheet" href="/wurst.css?v=1">
@@ -234,11 +234,11 @@ main,.utilities,.seconds,#motion,.skip{display:none}
   <button class="exit iconbtn" aria-label="Exit game"><svg><use href="#close"/></svg></button>
  </div>
  <div class="theater">
-  <canvas width="1000" height="520" id="rStage" tabindex="0" aria-label="Johnny Bones faces zombies from both sides. Tap the side to strum, or use the arrow keys. Space unleashes a solo when charged. P pauses."></canvas>
+  <canvas width="1000" height="520" id="rStage" tabindex="0" aria-label="Johnny Bones faces zombies from both sides. Tap the side to strum, or use the arrow keys. Match the arrows between waves to recruit ghost backup. Space unleashes a solo when charged. P pauses."></canvas>
   <span class="sr" id="rAnnounce" role="status"></span>
  </div>
  <div id="rDeck">
-  <div id="rIntro"><span id="rTip">Strum left or right to hit zombies. Play on the beat for double damage.</span><button id="rStart" autofocus>Start show</button></div>
+  <div id="rIntro"><span id="rTip">Strum left or right. Hit on beat for double damage. Copy ghost riffs for backup.</span><button id="rStart" autofocus>Start show</button></div>
   <div id="rKeys" hidden>
    <button id="rLeft" aria-label="Strum left"><i aria-hidden="true"></i> Left</button>
    <button id="rSolo" aria-label="Guitar solo"><span id="rFill"></span><b>Solo</b> <small>Space</small></button>
@@ -253,7 +253,8 @@ main,.utilities,.seconds,#motion,.skip{display:none}
  <button id="pauseGame" class="iconbtn" aria-label="Pause game"><svg><use href="#pause"/></svg></button>
  <button class="exit iconbtn" aria-label="Exit arcade"><svg><use href="#close"/></svg></button></div>
  <div id="playfield">
-  <canvas aria-label="A T. rex flying on a jet of green puke. Hold Space, the mouse or the screen to rise. Release to dive. A green star gives you four seconds of acid puke to melt one asteroid." id="flight" width="900" height="480"></canvas>
+  <canvas aria-label="A T. rex flying on a jet of green puke. Hold Space, the mouse or the screen to rise. Release to dive. A green star gives you four seconds of acid puke to melt one asteroid. Enter a black hole and catch eight stars to hatch a wingman who blocks one hit." id="flight" width="900" height="480"></canvas>
+  <span class="sr" id="flightStatus" role="status"></span>
   <div class="hud"><span id="hearts" aria-label="3 lives"></span>
    <span id="acidClock" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 0 3.4 7.6 8.4 1-6.1 5.8 1.6 8.4-7.3-4-7.3 4 1.6-8.4L.2 8.6l8.4-1Z"/><path d="M12 7q-5.8 8.4 0 8.4Q17.8 15.4 12 7" fill="#100e20" stroke="none"/></svg>Acid <span id="acidTime"></span></span>
    <span id="score"></span></div>

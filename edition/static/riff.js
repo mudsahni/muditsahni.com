@@ -404,10 +404,226 @@ function heart(x,y,on){
  if(on)dot(-9,-7,3,cream,2);end()
 }
 function padded(n){return String(n).padStart(6,'0')}
+// The vinyl ghosts use the rhythm section's clock. The chart stays
+// visible during the answer so the whole challenge works on mute.
+let jam=null,backup=0,duets=0,backbeat=0,echoShot=null
+const phrases=[['LRRL','RLLR','LLRL','RRLR'],['RLRRL','LRRLL','RLLRL','LLRLR'],['RLLRLR','LLRRLR','LRLLRR','RLRRLL']]
+function jamDeck(text){
+ const b=el('rSolo')
+ b.disabled=!!text;b.querySelector('small').hidden=!!text
+ if(!text){meter(charge);return}
+ b.classList.toggle('hot',false)
+ el('rFill').style.transform='scaleX(0)'
+ b.querySelector('b').textContent=text;b.setAttribute('aria-label',text)
+}
+function startJam(){
+ const options=phrases[wave]
+ const notes=Array.from(options[Math.floor(rand()*options.length)],l=>l==='L'?-1:1)
+ const cue=Math.ceil(run/beat+1.25)*beat
+ const answer=cue+notes.length*beat
+ jam={notes,cue,answer,deadline:answer+(notes.length+4)*beat,played:0,step:0,
+      yourTurn:false,errors:0,aces:0,side:0,bounce:0,wrong:0,done:false}
+ backup=0;echoShot=null;msgTime=0;cool=0;solo=0;dance=null
+ jamDeck('Listen')
+ el('rAnnounce').textContent='Ghost jam. Listen, then repeat '+notes.map(d=>d<0?'left':'right').join(', ')
+}
+function finishJam(won){
+ const j=jam
+ j.done=true;j.end=run+1.28;j.won=won
+ if(won){
+  duets++;backup=j.errors?3:5
+  j.award=(j.errors?300:600)+100*j.aces
+  points+=j.award
+  for(const side of [-1,1])burst(side*X*.61,248,20,ice)
+  for(let i=0;i<4;i++)sound('pick',rootNote()+[7,12,16,19][i],.29,.078*i)
+ }else sound('low',-5,.34)
+ jamDeck(won?'+'+j.award:'Next up')
+ el('rAnnounce').textContent=won?'Ghost recruited for '+backup+' hits!':'Time up. No damage.'
+}
+function jamTick(dt){
+ const j=jam
+ j.bounce=max(0,j.bounce-dt*3.7);j.wrong=max(0,j.wrong-dt*3)
+ if(j.done){
+  if(run>=j.end){jam=null;jamDeck('');nextWave();backbeat=Math.ceil((next+beat)/beat)*beat}
+  return
+ }
+ if(j.played<j.notes.length&&run>=j.cue+beat*j.played){
+  j.side=j.notes[j.played++];j.bounce=1
+  sound('pick',rootNote()+(j.side<0?12:19),.46)
+  sound('pick',rootNote()+(j.side<0?19:26),.13,.035)
+ }
+ if(!j.yourTurn&&run>=j.answer-.13){
+  j.yourTurn=true;jamDeck('Play!')
+  el('rAnnounce').textContent='Your turn! '+j.notes.map(d=>d<0?'left':'right').join(', ')
+ }
+ if(run>=j.deadline)finishJam(false)
+}
+function answerJam(side){
+ const j=jam
+ if(!j.yourTurn||j.done)return
+ if(side!==j.notes[j.step]){
+  j.errors++;j.wrong=1;cool=.23;sound('low',-9,.42);return
+ }
+ const precise=abs(run/beat-Math.round(run/beat))*beat<.103
+ j.bounce=1;j.side=side;j.wrong=0;j.step++;if(precise)j.aces++
+ dir=side;bash=1;cool=.116;riff(side,precise)
+ rings.push({side,d:.66,age:0,hot:true})
+ if(j.step===j.notes.length)finishJam(true)
+ else jamDeck(precise?'Ace!':j.step+' / '+j.notes.length)
+}
+// Take the closest available target on a downbeat. No target means no
+// spent charge, including during a boss side swap.
+function playBackup(dt){
+ if(echoShot&&(echoShot.age+=dt)>.32)echoShot=null
+ if(!backup||run<backbeat)return
+ backbeat+=beat
+ let a=null
+ for(const v of mob)if(v.hp>0&&v.lock<=0&&(!a||v.d<a.d))a=v
+ if(!a)return
+ backbeat+=beat*3
+ echoShot={age:0,side:a.side,offset:pos(a)/X,y:F-(a.type===3?180:111)*scale}
+ backup--;sound('pick',rootNote()+19,.34);sound('pick',rootNote()+24,.19,.054)
+ damage(a,1,false,true)
+}
+function recordGhost(x,y,s,side,pulse,wings=true){
+ const rose=side>0,color=rose?'#ff789b':ice,shade=rose?'#cf275b':'#2677ac'
+ const flap=reduced?0:sin(run*12)*.14
+ at(x,y,s*(1+pulse*.08),s*(1+pulse*.13),reduced?0:sin(run*5+side)*.087-side*.06)
+ if(wings)for(const d of [-1,1]){
+  at(44*d,-4,d,1,d*(flap-.17-pulse*.34))
+  ink('M-6 -8Q25 -1 61 -29Q66 -8 44 1L53 1Q49 13 26 17L37 20Q26 34 -5 21Z',cream,K,5)
+  ink('M0 6Q31 3 52 -16Q36 4 10 10L34 8L12 16L23 21L-3 17Z',color,null)
+  end()
+ }
+ // Rotating highlights and two engraved bands on a vinyl single.
+ at(0,0,1,1,reduced?0:run*3*side)
+ dot(0,0,62,K,62,color,4)
+ for(const r of [57,52,44])dot(0,0,r,K,r,'#51436a',1.55)
+ for(const d of [-1,1]){
+  at(0,0,d,d)
+  ink('M-24 -52Q-7 -59 9 -56L3 -26L-12 -28Z','#aa9ff545',null)
+  ink('M15 -56L22 -53L10 -27L5 -29Z','#bebaff50',null);end()
+ }
+ end()
+ dot(0,0,38,shade,38,K,4)
+ // Skull with a hinged jaw, headphones and a lacquered quiff.
+ at(0,4-pulse*3,side,1)
+ ink('M-24 5L-22 28Q-17 44 0 44Q18 44 23 28L25 6Z',color,K,5)
+ ink('M-23 9L22 10L17 29Q-5 42 -20 27Z',K,null)
+ at(0,pulse*5)
+ ink('M-15 22Q-3 26 15 22L13 30Q-2 37 -14 29Z',cream,K,2)
+ line(-3,25,-3,32,K,2);line(5,25,5,31,K,2);end()
+ ink('M-34 -3Q-40 -41 -5 -41Q34 -44 35 -10Q39 14 22 13L18 20Q-1 25 -17 20L-21 14Q-34 14 -34 -3Z',cream,K,5)
+ ink('M-32 -11Q-34 7 -18 9L-14 18L-19 12Q-34 15 -32 -11Z',color,null)
+ for(const d of [-1,1]){
+  dot(14*d,-4,11,K,12)
+  if(rose)flash(d*14,-4,7,color)
+  else{
+   line(14*d-4,-8,14*d+4,0,color,3)
+   line(14*d-4,0,14*d+4,-8,color,3)
+  }
+  line(7*d,16,7*d,21,K,2)
+ }
+ ink('M-5 10L0 2L5 10Z',K,null);line(0,17,0,22,K,2)
+ ink('M-39 -2Q-44 -47 0 -47Q41 -48 39 -4',null,K,10)
+ ink('M-39 -2Q-44 -47 0 -47Q41 -48 39 -4',null,color,4)
+ for(const d of [-1,1]){
+  at(d*38,-4,d,1)
+  ink('M-5 -17L4 -17Q13 -16 12 0Q13 17 4 17L-5 17Z',shade,K,4)
+  line(3,-10,3,6,color,4);end()
+ }
+ if(rose){
+  ink('M-26 -27L-34 -53L-14 -45L-18 -70L3 -53L11 -73L19 -55L35 -60L22 -28Q0 -21 -26 -27Z',pink,K,4)
+  ink('M-14 -31L-24 -46L-8 -39L-10 -55L6 -40L11 -57L15 -43L23 -49L17 -32Z','#ffbc6e',null)
+ }else{
+  ink('M-33 -16Q-44 -47 -15 -53Q33 -70 38 -49Q42 -24 12 -31Q20 -24 29 -25Q7 -12 -12 -23Q-24 -29 -33 -16Z','#513396',K,5)
+  ink('M-28 -32Q-18 -51 21 -50Q-5 -46 -10 -40Q3 -44 11 -40Q-16 -36 -28 -32Z',ice,null)
+ }
+ end();end()
+}
+function ghostStage(){
+ const j=jam
+ const beatFlash=reduced?0:(1-run/beat%1)**3
+ rect(-8,-8,W+16,H+16,grad(0,H,'#170834f2','#170d54aa','#53206688'))
+ for(const side of [-1,1]){
+  const x=X+side*min(X*.665,302),y=253+(reduced?0:9*sin(run*4.6+side))
+  const pulse=j.done&&j.won?beatFlash:j.side===side?j.bounce:0
+  const color=side<0?ice:'#ff7397'
+  at(x,420,side,1,reduced?0:.18*sin(run*2+side))
+  ink('M-137 0L-40 -490L40 -490L137 0Z',side<0?'#55f7fc25':'#ff5bbb2e',null)
+  dot(0,-5,126,color+'45',11)
+  end()
+  glow(x,y,170+pulse*50,color+'a0')
+  for(let i=0;i<7;i++){
+   const a=i*2*pi/7+(reduced?0:run*.6)
+   flash(x+cos(a)*min(W*.159,125),y+sin(a)*100,6+pulse*8,i%2?color:cream)
+  }
+  const z=min(1.04,W/713)
+  recordGhost(x,y,z,side,pulse)
+  for(let i=-4;i<=4;i++){
+   const n=1+Math.round((1+cos(i*1.4+(reduced?0:run*6)))*(1+beatFlash+2*pulse))
+   for(let k=0;k<n;k++)rect(x+(i*14-5)*z,404-k*7,z*11,4,k>=5?gold:color)
+  }
+ }
+}
+function noteSpacing(n){return min(68,W/(n+1.3))}
+function jamChart(){
+ const j=jam, n=j.notes.length
+ const title=j.done?(j.won?'GHOST RECRUITED!':'THEY GHOSTED YOU!'):j.yourTurn?'YOUR TURN!':'GHOST JAM'
+ const sub=j.done?(j.won?backup+' BACKUP HITS   +'+j.award:'NO DAMAGE  •  KEEP ROCKING'):j.yourTurn?(j.wrong?'OOPS!  TRY AGAIN':'PLAY THE ARROWS IN ORDER'):'LISTEN, THEN COPY THE RIFF'
+ label(title,X,34,Math.min(39,W*.063),j.done&&!j.won?cream:lime,7)
+ label(sub,X,73,24,j.wrong&&!j.done?pink:cream,5)
+ const space=noteSpacing(n)
+ const selected=j.yourTurn?j.step:j.played-1
+ for(let i=0;i<n;i++){
+  const side=j.notes[i], x=X+(i-(n-1)/2)*space
+  const active=i===selected&&!j.done,done=i<j.step
+  const col=side===1?'#ff7397':ice
+  const s=(space/70)*(active?1.11:1)
+  at(x,120,s*.94,s*.94)
+  if(active)glow(0,0,51,col+'ad')
+  dot(0,3,27,K,27,K,4)
+  dot(0,0,26,done?lime:active?col:K,26,done?lime:active?cream:col,active?4:2.5)
+  if(done)ink('M-12 1L-3 11L14 -10',null,K,6)
+  else{at(0,0,side,1);ink('M-14 -6L0 -6L0 -16L17 0L0 16L0 6L-14 6Z',active?K:col,null);end()}
+  end()
+ }
+ if(j.yourTurn&&!j.done){
+  const ratio=clamp((j.deadline-run)/(j.deadline-j.answer))
+  const phase=run/beat%1
+  if(!reduced){
+   const pulse=(1-phase)**3
+   for(const side of [-1,1])flash(X+side*min(179,W*.355),485,7+12*pulse,ice)
+  }
+  const len=min(317,W*.61)
+  rect(X-len/2-3,478,len+6,14,K);rect(X-len/2,481,len*ratio,8,ratio<.28?pink:lime)
+ }
+}
+function backingTrack(){
+ const a=echoShot,x=W-65,y=87
+ if(a){
+  const f=clamp(a.age/.32)
+  at(0,0);c.globalAlpha=1-f
+  const tx=X+a.offset*X,ty=a.y
+  c.beginPath();c.moveTo(x,y)
+  for(let i=1;i<=8;i++){
+   const u=i/8
+   c.lineTo(x+(tx-x)*u,y+(ty-y)*u+(i===8?0:sin(5*i+f*9)*9))
+  }
+  for(const [width,color]of [[7,K],[5,ice],[1.8,cream]]){
+   c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  flash(tx,ty,26*(1-f),ice);end()
+ }
+ recordGhost(x,y,.38,-1,a?1-a.age/.32:0,false)
+ label('×'+backup,x+26,y+18,24,lime,5)
+}
 function status(){
  rect(0,0,W,83,grad(0,83,'#0f0923ed','#13092900'))
  label(padded(points),22,32,28,cream,5,'left','Mono')
  for(let j=0;j<3;j++)heart(W-26-j*34,32,j<hearts)
+ if(jam){jamChart();return}
+ if(backup||echoShot)backingTrack()
  label(wave===3?'THE GRAVE KING':'WAVE  '+(wave+1)+' / 3',X,31,W<600?24:27,gold,5)
  const boss=mob.find(a=>a.type===3&&a.hp>0)
  if(boss){
@@ -454,6 +670,7 @@ function paint(){
  c.drawImage(bg,-8,-8,W+16,H+16)
  bats(t)
  if(mode==='ready'){titleScene();end();return}
+ if(jam)ghostStage()
  if(solo>0){
   glow(X,F-118*scale,300,'#00fff575')
   for(let i=0;i<12;i++){at(X,F-120*scale,1,1,pi*i/6+t*.9);ink('M0 0L-32 -450L44 -450Z','#70fff424',null);end()}
@@ -643,6 +860,7 @@ function damage(a,power,perfect,all=false){
 }
 function strum(side){
  if(mode!=='play'||cool>0)return
+ if(jam){answerJam(side);return}
  warm();dir=side;bash=1;cool=.177
  const onBeat=abs(run/beat-Math.round(run/beat))*beat<.088
  riff(side,onBeat)
@@ -650,10 +868,11 @@ function strum(side){
  for(const other of mob)if(other.hp>0&&other.side===side&&other.lock<=0&&(!a||other.d<a.d))a=other
  rings.push({side,d:a?a.d:1.12,age:0,hot:onBeat})
  if(a)damage(a,solo>0?3:onBeat?2:1,onBeat)
- else if(solo<=0){combo=0}
+ // A ghost beating a strum to the same target shouldn't cost a combo.
+ else if(solo<=0&&!(echoShot&&echoShot.side===side&&echoShot.age<.21)){combo=0}
 }
 function unleash(){
- if(mode!=='play'||charge!==8)return
+ if(mode!=='play'||jam||charge!==8)return
  warm();meter(0);solo=3.5;shake=7;bash=1;shout('FACE MELTER!',1)
  for(let i=0;i<2;i++)rings.push({side:i?1:-1,d:1.13,age:0,hot:true})
  for(const a of mob)if(a.hp>0)damage(a,3,false,true)
@@ -673,7 +892,9 @@ function tick(dt){
  if(dance&&run>noteTime(dance.cue)+(dance.again?beat:0)+.41)dance=null
  bash=max(0,bash-dt*4.9);cool=max(0,cool-dt);hurt=max(0,hurt-dt*2.3)
  shake=max(0,shake-dt*27);msgTime-=dt;solo-=dt
- if(index<sets[wave].length&&run>=next){
+ if(jam)jamTick(dt)
+ else if(backup||echoShot)playBackup(dt)
+ if(!jam&&index<sets[wave].length&&run>=next){
   spawn(sets[wave][index++])
   next+=beat*[2.5,2,1.5,1.5][wave]
  }
@@ -693,7 +914,7 @@ function tick(dt){
  rings=rings.filter(e=>(e.age+=dt)<.29)
  words=words.filter(e=>(e.age+=dt)<.62)
  if(wave===3&&!mob.some(a=>a.type===3)&&index>0){finish(true);return}
- if(index===sets[wave].length&&!mob.length)nextWave()
+ if(!jam&&wave<3&&index===sets[wave].length&&!mob.length)startJam()
 }
 function show(state){
  mode=state
@@ -704,9 +925,10 @@ function show(state){
  if(play){canvas.focus({preventScroll:true});return}
  if(paused||intro)volume(0)
  start.textContent=intro?'Start show':paused?'Resume':state==='won'?'Encore':'Retry'
- el('rTip').textContent=intro?'Strum left or right to hit zombies. Play on the beat for double damage.':
+ el('rTip').textContent=intro?'Strum left or right. Hit on beat for double damage. Copy ghost riffs for backup.':
+  paused&&jam?'Listen, then copy the arrows from left to right. A clean riff earns five backup hits.':
   paused?'Hit zombies to charge your solo. Tap Solo or press Space when it turns green.':
-  (state==='won'?'The King has left the graveyard. ':'Tough crowd. ')+points+' points · '+kills+' zombies'
+  (state==='won'?'The King has left the graveyard. ':'Tough crowd. ')+points+' points · '+duets+(duets===1?' duet':' duets')
  if(!intro)el('rAnnounce').textContent=el('rTip').textContent
  start.focus({preventScroll:true})
 }
@@ -715,6 +937,7 @@ function go(){
  warm()
  if(mode!=='paused'){
   t=run=points=charge=combo=kills=bash=shake=cool=solo=hurt=beatIndex=0
+  jam=echoShot=null;duets=backup=0;jamDeck('')
   dance=null;hearts=3;wave=-1;dir=1;mob=[];sparks=[];words=[];rings=[];meter(0);nextWave()
  }
  last=performance.now();stepper=0;show('play');paint()
@@ -738,7 +961,7 @@ function launch(r){
  try{best=Number(localStorage.empRiffBest)||0;muted=localStorage.empRiffMuted==='yes'}catch{}
  soundLabel();show('ready');resize();paint();frame=requestAnimationFrame(loop)
 }
-function destroy(){dance=null;mode='off';volume(0);cancelAnimationFrame(frame);bg=fg=null;canvas.width=canvas.height=1}
+function destroy(){jam=echoShot=null;backup=0;dance=null;mode='off';volume(0);cancelAnimationFrame(frame);bg=fg=null;canvas.width=canvas.height=1}
 start.onclick=go;el('rPause').onclick=pause
 el('rMute').onclick=()=>{
  muted=!muted
@@ -755,7 +978,15 @@ canvas.onpointerdown=e=>{
  if(mode!=='play'||e.button!==0)return
  e.preventDefault()
  const b=canvas.getBoundingClientRect()
- strum(e.clientX<b.x+b.width/2?-1:1)
+ const x=(e.clientX-b.x)*W/b.width
+ // The lit arrow itself is a valid touch target, even when it points
+ // across the stage. Everywhere else the two halves work as usual.
+ if(jam&&jam.yourTurn&&!jam.done){
+  const n=jam.notes.length,y=(e.clientY-b.y)*H/b.height
+  const dx=x-X-(jam.step-(n-1)/2)*noteSpacing(n)
+  if(dx*dx+(y-120)**2<=31**2){strum(jam.notes[jam.step]);return}
+ }
+ strum(x<X?-1:1)
 }
 canvas.oncontextmenu=e=>e.preventDefault()
 document.addEventListener('keydown',e=>{

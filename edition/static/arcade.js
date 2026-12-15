@@ -312,6 +312,16 @@ const arcadeGame=(()=>{
    layer(t,.09,hz*2,hz*2,.32*v)
   };
   switch(cue){
+   case 'portal':layer(0,.42,153,593,.11,'chip');ping(.2,740);ping(.3,988);break;
+   case 'warp':
+    layer(0,.78,280,5800,.15,'air',1.7);
+    layer(0,.64,92,988,.115,'chip',1.5);
+    [494,740,988,1480].forEach((f,i)=>ping(.22+i*.059,f,.23,.095));break;
+   case 'twinkle':ping(0,494,.18);ping(.038,988,.14,.061);break;
+   case 'hatch':
+    [659,784,988,1319,1568].forEach((f,i)=>ping(.087*i,f,.31,.12));
+    layer(.48,.19,654,1644,.11,'chip');break;
+   case 'save':layer(0,.4,253,38,.16,'chip');ping(.1,1047);ping(.15,784);ping(.22,1319);break;
    case 'launch':
     [330,494,659,988].forEach((hz,i)=>ping(i*.057,hz,.25,.125));break;
    case 'gold':ping(0,784);ping(.045,1175,.155,.074);break;
@@ -454,8 +464,189 @@ const arcadeGame=(()=>{
   }
   ctx.restore()
  }
+ // A black hole replaces a whole wave so the approach is always clear.
+ const cyan='#6afff8',gum='#ff5199',violet='#8640ee';
+ let gate,gateWave,rift,wing,saves,banner;
+ const trail=Array.from({length:16},(_,i)=>({
+  arrival:1.05+i*.33, height:49*Math.sin(i*.46)
+ }));
+ const hatchAt=8,riftLength=trail[trail.length-1].arrival+.88;
+ function notice(text,color,duration){
+  banner={text,color,life:duration};
+  el('flightStatus').textContent=text
+ }
+ function title(text,x,y,size,color){
+  ctx.save();ctx.font='700 '+size+'px Cond,sans-serif';ctx.textAlign='center';
+  ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=black;ctx.fillStyle=color;
+  ctx.strokeText(text,x,y);ctx.fillText(text,x,y);ctx.restore()
+ }
+ function oval(x,y,w,h,c){
+  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,tau);ctx.fillStyle=c;ctx.fill()
+ }
+ function orbit(x,y,w,h,a,b,c,s){
+  ctx.beginPath();ctx.ellipse(x,y,w,h,0,a,b);ctx.strokeStyle=c;ctx.lineWidth=s;ctx.stroke()
+ }
+ function hungry(){
+  const {x,y}=gate, t=reduced?0:time, size=1+.045*Math.sin(t*6);
+  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(size,size);
+  for(let i=0;i<3;i++)circle(0,0,53-i*6,i===2?'#da6ffe6e':'#9047ec42');
+  ctx.save();ctx.rotate(-.28);
+  orbit(0,0,54,11,0,tau,black,9);
+  orbit(0,0,54,11,0,tau,gum,5);
+  orbit(0,0,54,11,0,tau,cream,2);
+  ctx.restore();
+  circle(0,0,39,black);circle(0,0,36,cyan);circle(0,0,33,violet);circle(0,0,29,'#0c0821');
+  for(let i=0;i<4;i++){
+   let a=i*tau/4+t*2;
+   orbit(0,0,34,34,a,a+.86,i%2?cream:gum,3);
+   orbit(0,0,31,31,a+.47,a+1.01,cyan,1);
+   star(43*Math.cos(a),43*Math.sin(a),4,i%2?cyan:cream)
+  }
+  const gape=1+.09*Math.cos(t*6);
+  ctx.save();ctx.scale(1,gape);
+  oval(0,7,21,17,'#aa2557');oval(0,6,20,15,'#290e31');
+  oval(-5,17,11,4,gum);rect(-11,15,6,1,'#ffabbd');
+  for(let i=-1;i<2;i++)poly([[i*9-4,-7],[i*9+4,-7],[i*9,-1]],cream);
+  ctx.restore();
+  for(const side of [-1,1]){
+   const u=side*8;
+   oval(u,-14,9,11,black);oval(u,-14,7,9,cream);
+   oval(u-2,-12,4,6,black);rect(u-5,-15,2,2,cream)
+  }
+  ctx.rotate(-.28);orbit(0,1,54,22,.01,Math.PI-.01,black,8);
+  orbit(0,1,54,22,.01,Math.PI-.01,gum,5);orbit(0,1,54,22,.01,Math.PI-.01,cream,2);
+  ctx.restore();
+  if(x>X+36&&x<W-14)title('FLY IN!',Math.min(W-25,x),y-47,14,cyan)
+ }
+ // The rift uses a separate clock, so the difficulty curve, acid and jet
+ // power all resume exactly where the player left them.
+ function enterRift(){
+  rift={time:0,hits:0,flip:gate.y>120?-1:1,earned:false,nodes:trail.map(node=>({...node}))};
+  gate=null;objects=[];callout=banner=null;playCue('warp');
+  el('flightStatus').textContent='Collect 8 stars to hatch a wingman!';
+  burst(X,Y,cyan)
+ }
+ function starRoad(dt){
+  rift.time+=dt;
+  if(rift.time>=riftLength){
+   if(!rift.earned)notice(rift.hits+' / 8  ·  TRY NEXT PORTAL!',cream,1.55);
+   else if(rift.hits===trail.length){bonus+=800;notice('CLEAN SWEEP!  +800',gold,1.7);playCue('hatch')}
+   rift=null;objects=[];next=.1;
+   return
+  }
+  for(const node of rift.nodes){
+   const x=X+(node.arrival-rift.time)*Math.min(196,W*.49);
+   const y=120+rift.flip*node.height;
+   if(node.taken)continue;
+   if((X-x)**2+(Y-y)**2<=24**2){
+    node.taken=true;stars++;rift.hits++;bonus+=50;burst(x,y,gold);
+    if(rift.hits===hatchAt){
+     rift.earned=true;bonus+=400;
+     if(wing){
+      if(lives<3){lives++;notice('EXTRA HEART!  +400',gum,1.65)}
+      else{bonus+=400;notice('DOUBLE HATCH!  +800',gold,1.65)}
+     }else{
+      wing={y:Y,age:0};
+      notice('HATCHED!  1 FREE HIT',cyan,2.1)
+     }
+     playCue('hatch')
+    }else playCue('twinkle',2**([0,3,5,7,10,12,15,17][(rift.hits-1)%8]/12))
+   }
+  }
+ }
+ function nebula(){
+  const u=rift.time, t=reduced?0:u;
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  for(const [p,col]of [[0,'#090d32'],[.4,'#30145c'],[.68,'#812ba4'],[.92,'#2276b1'],[1,'#152853']])grad.addColorStop(p,col);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<95;i++){
+   let [a,b,s,j]=scenery[i];
+   const x=(a*(W+55)-t*(12+s*s*123)%(W+55)+W+55)%(W+55)-28;
+   if(j===1)star(x,b*H,3*s,cream);
+   else rect(x,b*H,1+Math.floor(s*s*11),1,j%3===1?'#de98f7':j%3===2?'#44bfeb':'#fff0d0')
+  }
+  // Candy-striped ice giant, with a moon and an eclipsing ring.
+  const x=W*.81-t*W*.053;
+  ctx.save();ctx.translate(x,86);ctx.rotate(-.39);
+  orbit(0,0,79,15,0,tau,'#48e6f4',4);
+  circle(0,0,51,'#4f45c1');ctx.save();ctx.clip();
+  circle(-12,-17,58,'#327cde');circle(-16,-33,54,'#45ccdf');
+  for(const [y,w,col]of [[-31,5,'#aaffee'],[-24,2,'#aaffee'],[-14,8,'#30a0d5'],[-5,2,'#327cd5'],[10,6,'#5157d5'],[28,4,'#5143b5']]){
+   rect(-55,y,110,w,col)
+  }
+  ctx.restore();orbit(0,0,77,15,0,Math.PI,'#fc62ab',7);
+  orbit(0,0,80,16,0,Math.PI,'#ffcaac',2);
+  orbit(0,0,87,20,0,Math.PI,'#aa74ff',1);
+  circle(-66,-30,8,gum);circle(-68,-32,6,'#ffbc96');ctx.restore();
+  for(let i=0;i<W;i+=3){
+   let h=178+Math.round(8*Math.sin((i+t*19)/40)+3*Math.sin((i+t*19)/11));
+   rect(i,h,3,70,'#331974')
+  }
+  for(let i=0;i<11;i++){
+   let y=192+.45*i*i;rect(0,y,W,1,'#824de7')
+  }
+  for(let i=-10;i<10;i++){
+   const k=i-(t*1.9%1);
+   poly([[W*.55+k*14,192],[W*.55+k*45,240],[W*.55+k*45+2,240]],'#8a45e2')
+  }
+  for(const a of rift.nodes){
+   const x=X+(a.arrival-u)*Math.min(196,W*.49),y=120+rift.flip*a.height;
+   if(a.taken||x>W+14||x<-14)continue;
+   circle(x,y,13,'#ffbf4b44');star(x,y,12,black);
+   star(x,y,10,gold);star(x,y,5,cream)
+  }
+ }
+ const chick=pixels([
+ '       kkkk',
+ '  kk  krrrrkk',
+ '  krkkroooorokkk',
+ '  kroorkwkwkrrrrkkk',
+ '   krorkwkwkooooookk',
+ '    krrkkkkooooook',
+ '  kkkrooowwwkkkkk',
+ '   krroowwwk',
+ '   kkrkkkkk',
+ '     kk']);
+ function wingman(){
+  const flap=Math.sin(time*21), s=1+(reduced?0:.23*Math.max(0,1-wing.age*3));
+  ctx.save();ctx.translate(Math.round(X-28),Math.round(wing.y));ctx.scale(s,s);
+  circle(0,0,13,'#27ffa842');
+  orbit(0,0,13,13,0,tau,cyan,1);
+  star(-12,-6,3,cream);
+  if(wing.age<.48&&!reduced){
+   ctx.rotate(.18*Math.sin(wing.age*40));oval(0,0,8,10,black);oval(0,0,7,9,cream);
+   circle(2,-4,3,palette.g);circle(-5,-1,2,palette.g);circle(1,5,2,palette.g);
+   if(wing.age>.18)poly([[-7,-2],[-3,1],[0,-3],[4,1],[7,-2],[3,4],[0,0],[-2,3]],black);
+   ctx.restore();return
+  }
+  chick(-9,-4);
+  ctx.scale(1,.35+flap*.73);
+  poly([[-3,0],[-11,-11],[-11,-3],[-6,4],[0,4]],black);
+  poly([[-4,0],[-10,-8],[-9,-3],[-6,2],[-2,2]],palette.o);ctx.restore()
+ }
+ function flightInfo(){
+  if(banner)title(banner.text,W/2,43,14,banner.color);
+  else if(rift&&rift.time>.25&&rift.time<riftLength-.22){
+   title(rift.earned?'STAR FEAST   '+rift.hits+' / 16':'HATCH A WINGMAN   '+rift.hits+' / 8',W/2,39,14,rift.earned?gold:cyan);
+   for(let j=0;j<8;j++){
+    const x=W/2-39+j*10;
+    rect(x,44,9,5,black);rect(x+1,45,7,3,j<rift.hits-(rift.earned?hatchAt:0)?gold:'#634987')
+   }
+  }
+ }
  function paint(){
-  background();
+  if(!rift)background();else{
+   const edge=Math.min(rift.time,riftLength-rift.time);
+   if(reduced||edge>=.42)nebula();
+   else{
+    // Expand the portal around the pilot, then close on the way out.
+    const r=35+Math.hypot(W,H)*(edge/.42)**2;
+    background();ctx.save();circle(X,Y,r,black);ctx.clip();nebula();ctx.restore();
+    orbit(X,Y,r,r,0,tau,violet,8);orbit(X,Y,r,r,0,tau,cyan,3);
+    orbit(X,Y,r+8,r+8,0,tau,gum,1)
+   }
+  }
+  if(gate)hungry();
   const player=pose();if(mode!=='over')plume(player);
   for(const o of objects){
    if(o.acid)acidStar(o);
@@ -468,7 +659,9 @@ const arcadeGame=(()=>{
   for(let p of parts){ctx.globalAlpha=Math.min(1,p.life*4);rect(p.x,p.y,p.s,p.s,p.color)}
   ctx.globalAlpha=1;
   if(mode!=='over'){if(acid)fieldGlow(player);dino(player);if(mode==='running')burp()}
-  for(const o of melting)fizz(o)
+  if(wing&&mode!=='over')wingman();
+  for(const o of melting)fizz(o);
+  if(mode==='running')flightInfo()
  }
  function burst(x,y,c){
   for(let i=0;i<18;i++)parts.push({x,y,vx:Math.random()*160-104,vy:Math.random()*164-82,s:1+Math.random()*3,life:.25+Math.random()*.47,color:i%3?c:cream})
@@ -493,6 +686,12 @@ const arcadeGame=(()=>{
   }
  }
  function spawn(){
+  if(wave===gateWave){
+   gate={x:W+54,y:gateWave===4?124:Math.random()<.5?98:151};
+   gateWave+=8;playCue('portal');
+   el('flightStatus').textContent='Black hole ahead. Fly into its mouth!';
+   return
+  }
   let gap=Math.max(.69,1.34-runningTime*.012);
   const h=H-48,which=wave%6;
   let mid=which===0?h*.68:which===1?H-29:which===3?35:32+Math.random()*(h-36);
@@ -505,17 +704,32 @@ const arcadeGame=(()=>{
  }
  function update(dt){
   const speed=Math.min(1.14,.53+runningTime*.009)*Math.min(287,W*.87);
-  runningTime+=dt;run+=speed*dt;hurt=Math.max(0,hurt-dt);
-  if(acid>0&&acid<=dt)playCue('off');
-  acid=Math.max(0,acid-dt);
+  run+=speed*dt;
+  if(banner&&(banner.life-=dt)<=0)banner=null;
+  hurt=Math.max(0,hurt-dt);
+  if(!rift){
+   runningTime+=dt;
+   if(acid>0&&acid<=dt)playCue('off');
+   acid=Math.max(0,acid-dt);fever=Math.max(0,fever-dt)
+  }
   for(const o of melting){o.t+=dt;o.x-=speed*.22*dt}
   melting=melting.filter(o=>o.t<.63);
-  fever=Math.max(0,fever-dt);if(callout)callout.t+=dt;
+  if(callout)callout.t+=dt;
   const thrust=fire(dt,held);
   V=Math.max(-165,Math.min(165,V+(383-902*thrust)*dt));Y+=V*dt;
   drift(dt);
   if(Y>H-26||Y<25){Y=Math.max(25,Math.min(H-26,Y));V=0}
-  next-=dt;if(next<=0)spawn();
+  if(wing){
+   wing.age+=dt;
+   wing.y+=(Math.max(20,Math.min(H-18,Y-15+Math.sin(time*5)*5))-wing.y)*dt*9
+  }
+  if(gate){
+   gate.x-=(W*.49+24)*dt;
+   if((gate.x-X)**2+(gate.y-Y)**2<42**2)enterRift();
+   else if(gate.x<-56){gate=null;next=.05}
+  }
+  if(rift)starRoad(dt);
+  else if(!gate){next-=dt;if(next<=0)spawn()}
   for(let o of objects){
    o.x-=speed*dt;
    const contact=(o.x-X)**2+(o.y-Y)**2<=(o.r+(o.star?12:8))**2;
@@ -529,6 +743,11 @@ const arcadeGame=(()=>{
     stars++;bonus+=25;streak.count++;
     if(streak.count===3)perfect();else if(!o.acid)playCue(streak.count===1?'gold':'gold2');
     burst(o.x,o.y,o.acid?toxin[2]:gold);o.x=-100
+   }
+   else if(!hurt&&wing){
+    burst(o.x,o.y,cyan);burst(X-28,wing.y,gum);
+    saves++;wing=null;hurt=1.1;o.x=-100;
+    playCue('save');notice('WINGMAN SAVE!',cyan,1.15)
    }
    else if(!hurt){lives--;hurt=1.42;playCue('impact');burst(X,Y,flame);o.x=-100}
   }
@@ -547,7 +766,9 @@ const arcadeGame=(()=>{
   else if(mode==='ready'&&!reduced){while(dt>0){let d=Math.min(.009,dt);time+=d;run+=d*17;fire(d,time%2.64<1.94,true);drift(d);dt-=d}paint()}
   frame=requestAnimationFrame(loop)
  }
- function fresh(){lives=3;acid=0;melting=[];fever=0;callout=null;streak={};stars=bonus=run=runningTime=hurt=V=wave=time=0;spitting=false;pressure=0;jet=[];spray=[];Y=H*.445;objects=[];parts=[];next=.07;held=false;hud()}
+ function fresh(){
+  gate=rift=wing=banner=null;gateWave=4;saves=0;el('flightStatus').textContent='';
+  lives=3;acid=0;melting=[];fever=0;callout=null;streak={};stars=bonus=run=runningTime=hurt=V=wave=time=0;spitting=false;pressure=0;jet=[];spray=[];Y=H*.445;objects=[];parts=[];next=.07;held=false;hud()}
  function show(state){
   field.classList.toggle('demo',state==='ready');
   mode=state;held=false;overlay.hidden=state==='running';field.classList.toggle('playing',state==='running');
@@ -557,7 +778,9 @@ const arcadeGame=(()=>{
   if(state==='running'){el('gameTitle').textContent='Meteor Dash';last=performance.now();canvas.focus({preventScroll:true});return}
   el('gStatus').textContent='High score · '+String(best).padStart(5,'0');
   el('gameTitle').textContent=state==='ready'?'Meteor Dash':state==='paused'?'Paused':'Extinct. Again.';
-  el('gameText').textContent=state==='ready'?'Green stars give you 4 seconds of acid puke. One asteroid per charge.':score+' points · '+stars+(stars===1?' star':' stars');
+  el('gameText').textContent=state==='ready'?'Green stars melt one rock. Fly into the black hole to hatch a wingman.':
+   state==='paused'&&rift?'Catch 8 stars in one trip. Your wingman blocks one hit.':
+   score+' points · '+stars+(stars===1?' star':' stars')+(saves?' · '+saves+(saves===1?' save':' saves'):'');
   action.textContent=state==='paused'?'Resume':state==='over'?'Play again':'Start game';
   action.focus({preventScroll:true});
  }
@@ -570,7 +793,7 @@ const arcadeGame=(()=>{
  function resize(){
   compact=field.clientWidth<805;
   let w=Math.max(230,Math.round(240*field.clientWidth/field.clientHeight));
-  if(w!==W){objects?.forEach(o=>o.x*=w/W);jet=[];spray=[]}W=w;X=W*.19;
+  if(w!==W){if(gate)gate.x*=w/W;objects?.forEach(o=>o.x*=w/W);jet=[];spray=[]}W=w;X=W*.19;
   canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false
  }
  canvas.tabIndex=-1;
