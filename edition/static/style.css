@@ -396,7 +396,7 @@ body:after{opacity:.37}
  #gameTitle{font-size:2.6rem}
  #gameText{margin:10px auto}
 }
-/* A continuous comic page. The canvas paints down past the paper edge. */
+/* The sky, moving ink and paper are independent layers. */
 :root{--space:#070e1b;--gold:#ffda36;--milk:#fff4d6;--paper:#fff1d2;--paper2:#f2e3c3;--ink:#0c1018;--red:#f34724;--rule:2px solid var(--ink);--page:min(86.5%,1418px)}
 :root[data-edition=night]{--paper:#131b28;--paper2:#222938}
 header{position:absolute;inset:0 0 auto;background:none;border:0;color:var(--milk);pointer-events:none}
@@ -411,7 +411,7 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1) skew(-30deg) rotate(-4
 .logo img,[data-edition=night] .logo img{filter:drop-shadow(1px 0 var(--milk)) drop-shadow(-1px 0 var(--milk)) drop-shadow(0 1px var(--milk)) drop-shadow(0 -1px var(--milk))}
 .cover{position:relative;isolation:isolate;background:linear-gradient(var(--space) 0 88%,var(--paper) 88%)}
 .universe{position:relative;margin:auto;max-width:1640px;aspect-ratio:1440/685}
-#cosmos,.opening,.opening img{display:block;height:100%;width:100%;position:absolute;inset:0;pointer-events:none}
+#cosmos,.sky,.sky img,.opening,.opening img{display:block;height:100%;width:100%;position:absolute;inset:0;pointer-events:none}
 .opening{background:linear-gradient(var(--space) 80%,var(--paper) 80%)}
 #cosmos{opacity:0}
 #cosmos.live{opacity:1}
@@ -474,7 +474,7 @@ footer :is(a,button):hover,.panelbar button:hover{color:var(--gold)}
  header{overflow:clip visible}
 }
 @media(max-width:716px){
- .cover{background:linear-gradient(var(--space) 0 66%,var(--paper) 66%);padding-top:max(0px,60px - 14vw)}
+ .cover{background:linear-gradient(var(--space) 0 61px,var(--paper) 61px);padding-top:max(0px,60px - 14vw)}
  .universe{aspect-ratio:720/1030}
  .caption-box{position:relative;color:var(--ink);padding:4px 0 31px;text-align:center}
  .cover .actions{gap:6.2vw;margin-top:15px}
@@ -563,7 +563,7 @@ footer .seconds{position:absolute;bottom:100%;right:calc((100% - var(--page)) / 
 .archive-heading{display:flex;align-items:center;gap:.25em;font-size:clamp(2.25rem,3.5vw,3.7rem)}
 .archive-heading h2{font-size:1em}
 #lucky{width:.96em;height:.96em;flex:none;position:relative;z-index:2}
-#lucky svg{width:100%;height:100%;color:var(--red);filter:drop-shadow(2px 2px var(--ink))}
+#lucky svg{width:100%;height:100%;pointer-events:none;transform-origin:center;color:var(--red);filter:drop-shadow(2px 2px var(--ink))}
 #lucky:before{content:"";position:absolute;inset:-6px}
 #traveller{width:144%;height:144%;position:absolute;left:-22%;top:-22%;opacity:0;pointer-events:none;transform-origin:center}
 #lucky:is(:hover,:focus-visible):after{content:"Random post";font:700 16px/1.2 Cond,sans-serif;letter-spacing:.04em;color:#070e1b;text-transform:uppercase;background:#ffda36;box-shadow:2px 2px #080d18;border:2px solid #080d18;white-space:nowrap;padding:4px 9px;position:absolute;top:90%;left:2px;transform:rotate(-4deg);z-index:1}

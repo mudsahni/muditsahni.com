@@ -1,6 +1,7 @@
 /*
- * Table for one. The spaghetti, lettering, expressions and rubber-hose limbs
- * are inked in stage coordinates. Only the printed orange disk is a still.
+ * Table for one. The sky and the paper live in the document. Only the
+ * moving foreground belongs to the canvas. See edition/print-cover.mjs
+ * for the original artwork and the sprite sheet source rectangles.
  */
 (()=>{
 'use strict'
@@ -10,17 +11,10 @@ if(!ctx)return
 const ink='#05070e', black='#030407', cream='#fff3cf', gold='#ffdb30', fire='#fc3d1e', aqua='#59ded0'
 const {PI,cos,sin,abs,pow,max,min}=Math,T=PI*2
 const clamp=n=>max(0,min(1,n)),smooth=n=>clamp(n)**2*(3-2*clamp(n)),mix=(x,y,n)=>x+(y-x)*n
-let extra=0,paper, c=ctx,W,H,phone,X,Y,R,base,stock,clock=0,phase=0,frameId=0,last=0,loaded=false,aimX=0,aimY=0,lookX=0,lookY=0
-const disk=new Image(),paths=new Map()
-let ready=false,scaleX=1,scaleY=1,plates=[]
-let bowls, dots,shadow,screenGreen,up,lower,relics,rex
-function layer(width,height,res=1){
- const pic=document.createElement('canvas')
- pic.width=width*res;pic.height=height*res
- const q=pic.getContext('2d')
- q.scale(res,res);q.lineJoin=q.lineCap='round'
- return q
-}
+let paper,c=ctx,W,H,phone,X,Y,R,stock,clock=0,phase=0,frameId=0,last=0,aimX=0,aimY=0,lookX=0,lookY=0
+const skyImage=at('coverSky'),art=new Image(),paths=new Map()
+let ready=false,scaleX=1,scaleY=1
+let dots,shadow
 function within(x,y,a=0,s=1,h=s){c.save();c.translate(x,y);c.rotate(a);c.scale(s,h)}
 function end(){c.restore()}
 function pen(p,color,stroke,width){
@@ -52,148 +46,23 @@ function seed(n){
  return ()=>((n=(1664525*n+1013904223)>>>0)/4294967296)
 }
 function screen(color,step,r){
- const q=layer(step*2,step*2)
+ // Two tiny halftone tiles (8×8 and 6×6), copied once into patterns.
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=step*2
+ const q=tile.getContext('2d')
+ if(!q)return color
  for(const [x,y] of [[0,0],[0,2],[2,0],[2,2],[1,1]]){
   q.beginPath();q.arc(x*step,y*step,r,0,T);q.fillStyle=color;q.fill()
  }
- return c.createPattern(q.canvas,'repeat')
+ return ctx.createPattern(tile,'repeat')||color
 }
-const letters={
- E:'M0 0L103 -2L101 36L45 36L44 61L90 58L91 91L44 92L45 119L105 117L105 153L-1 156Z',
- A:'M-5 156L22 -1L94 -2L122 154L75 155L72 129L44 130L40 156ZM47 98L68 98L57 40Z',
- T:'M-2 0L117 -1L117 40L80 40L79 156L35 157L35 40L-1 40Z',
- M:'M0 1L57 -1L75 69L93 0L149 -2L150 155L107 156L108 73L89 155L60 156L41 74L41 155L-1 156Z',
- Y:'M-2 0L46 1L66 59L85 0L130 -2L87 98L88 155L41 156L42 98Z',
- P:'M0 20Q-1 2 14 1C39 2 38 -10 52 -5Q60 -1 77 -3Q130 -6 131 47C133 96 111 109 72 108Q52 106 55 124C57 142 62 163 44 163Q16 161 9 166Q-7 169 -1 140C4 102 -5 95 0 69Q2 55 0 20ZM55 42L55 71Q54 80 68 75Q85 67 81 49C79 32 55 27 55 42Z',
- U:'M0 14Q-2 -1 14 0C30 2 54 -13 54 9C58 39 49 55 54 71L53 104C52 128 83 125 83 104C84 83 79 82 82 58Q86 45 82 10Q81 -8 100 -5C114 -1 134 -14 136 6C139 25 132 39 136 67L136 104Q138 166 68 166Q-1 165 0 108C3 83 -4 67 1 48Q3 37 0 14Z',
- K:'M0 12Q0 -8 19 -4Q27 -1 40 -3Q58 -6 55 12L54 49Q54 56 59 48L84 4Q88 -5 100 -4C117 -1 154 -12 139 12L102 63Q95 74 103 86L144 151Q153 168 131 163Q122 160 101 162Q87 164 82 153L58 105Q53 97 54 110L55 144Q58 161 42 160C29 158 20 166 6 162Q-3 159 0 141L0 107C4 85 -4 69 0 50Q3 33 0 12Z',
- B:'M0 11Q-1 -6 18 -3C51 0 66 -8 84 -1C103 6 134 -8 132 13Q133 45 117 41C103 38 93 43 81 40Q57 33 55 45L54 55Q54 64 67 61L105 62Q119 62 116 77Q117 97 105 96L67 95Q53 94 54 103L54 111Q52 123 66 120C89 116 91 124 114 120Q130 118 128 133C130 148 131 164 111 160Q85 157 65 161C45 164 19 158 9 161Q-5 163 0 142L0 80Q-3 62 1 53Q4 43 0 11Z'
-}
-// Letterpress plates. B is the wider bottom E. The two baselines bow a little in opposite directions.
-function slab(){
- const q=layer(834,280,2);c=q
- const word=new Path2D(), all=[['E',6,4,-2],['A',117,0,-1],['T',236,-2,0],['M',401,-1,.6],['Y',554,2,2]]
- within(110,48)
- for(const [l,x,y,angle] of all){
-  word.addPath(new Path2D(letters[l]),new DOMMatrix().translate(x,y).rotate(angle))
- }
- function press(x,y,fill,outline,thick){within(x,y);pen(word,fill,outline,thick);end()}
- const gradient=c.createLinearGradient(0,-1,0,159)
- gradient.addColorStop(0,'#fff473');gradient.addColorStop(.4,'#ffe037');gradient.addColorStop(1,'#ffac11')
- for(let i=24;i>=0;i-=2)press(i*.58,i,ink,cream,17)
- for(let i=24;i>=0;i-=2)press(i*.58,i,ink,ink,12)
- for(let i=22;i>0;i--)press(i*.58,i,i>18?'#ba1a11':fire,null)
- press(11,19,shadow,null)
- press(0,0,gradient,ink,10)
- c.save();c.clip(word,'evenodd')
- for(let i=0;i<15;i++){
-  c.globalAlpha=(i+1)/15;c.fillStyle=dots;c.fillRect(-20,42+9*i,745,9)
- }
- c.globalAlpha=1
- press(2,5,null,'#fff9ad',3)
- const rand=seed(22)
- for(let i=0;i<1350;i++){
-  const x=rand()*700,y=rand()*164
-  oval(x,y,rand()*1.7,rand()*.7,i%2?'#f7f1b9ad':'#9c241441')
- }
- c.restore();end();c=ctx
- return q.canvas
-}
-// Each piece of the lower word has its own ink plate. The letters leave
-// one by one, and the little drawings can come free of the green surface.
-const acid='#c6f528', pear='#f5ff70', moss='#467508', pine='#163e07', sun='#ffc34a'
+const acid='#c6f528', pear='#f5ff70'
 const alphabet=[
  ['P',0,1,-4,65,24,117,.97,.05],
  ['U',144,5,-1,68,70,122,1.04,.08],
  ['K',295,5,1,74,35,74,.91,-.14],
  ['B',452,1,3,66,43,82,1.14,.06]
 ]
-// Bright spot colours, with green reflected light on the undersides.
-function colosseum(){
- within(0,0,-.08)
- const wall='M-39 14L-35 -13Q-26 -24 -11 -26L-9 -21L-2 -18L4 -12L14 -11L17 -17L28 -14L36 -6L39 17Q10 31 -23 23Z'
- draw(wall,cream,ink,4)
- draw('M-35 -11Q-25 -20 -11 -21L-9 -17L-1 -16L4 -10L20 -7L27 -13L35 -6L37 17Q6 28 -21 22L-37 14Z',sun,null)
- draw('M14 -10L28 -13L35 -5L38 16Q27 22 12 23L18 2Z','#e87330',null)
- line('M-34 -7Q-21 -16 -12 -16M-36 4Q-11 -9 35 0M-38 15Q-10 3 37 11',3.3,ink)
- line('M-35 6Q-13 -5 34 2M-34 16Q-8 6 32 12',1.8,cream)
- for(let i=-3;i<4;i++){
-  const x=i*10,y=x*x*.005
-  for(let j=0;j<(i===-2?3:2);j++){
-   within(x,20-y-12*j,.011*x,1-abs(i)*.09,.94)
-   draw('M-3 0L-3 -5C-3 -10 3 -10 3 -5L3 0Z',ink,null)
-   end()
-  }
- }
- draw('M-42 17L-30 20L-21 18L-10 22L-17 24Q14 19 24 24L40 19L35 26Q-4 33 -40 23Z',acid,pine,2.3)
- end()
-}
-// A stepped vimana with a domed crown, a finial, repeated cornices
-// and a small carved entrance.
-function temple(){
- within(0,-5)
- draw('M-31 30L-31 12L-24 9L-21 -4L-15 -11L-12 -20L-6 -25Q-7 -36 0 -38Q8 -35 7 -24L13 -19L17 -12L23 1L25 10L31 14L31 30Z','#ff9d32',ink,4)
- draw('M1 -23L20 10L28 13L29 30L6 30Z','#bb4520',null)
- draw('M-13 -21Q-12 -33 0 -33Q13 -33 13 -21Z',sun,ink,3.1)
- line('M-8 -25L-5 -29',2.2,cream)
- oval(0,-37,3.6,4.4,sun,ink,2.3)
- for(let k=0;k<5;k++){
-  const x=13+k*5,y=-18+k*8
-  within(0,y)
-  for(let j=-k;j<=k;j++)oval(j*5,-4,1.45,2.8,ink)
-  curve([-x,-2,-x+6,1,x-5,1,x,-2],4,ink)
-  line('M-11 2L-3 2',1.8,cream);end()
- }
- draw('M-30 31V15L-18 14V30M17 30V14H30V31ZM-10 30V17Q0 6 10 17V30Z',ink,ink,2.5)
- line('M-25 18V28M24 18V28M-5 26V19Q-2 15 1 16',3,gold)
- line('M-35 31H36M-39 36H40',3.8,ink)
- draw('M-37 33L-19 37L-5 33L7 37L29 34L35 38L-14 42L-38 39Z',acid,pine,1.6)
- line('M-18 33H30',1.9,cream);end()
-}
-function atom(){
- for(let k=0;k<3;k++){
-  within(0,0,k*PI/3+.18)
-  oval(0,0,39,14,null,ink,7)
-  oval(0,0,39,14,null,aqua,2.8)
-  end()
- }
- oval(0,0,11,11,fire,ink,3)
- oval(-2,-3,4,3,cream)
- for(const a of [.18,2.27,4.37])oval(39*cos(a),39*sin(a),4.7,4.7,cream,ink,3)
-}
-// A tiny original rockabilly player. Sunglasses, boots, a red hollow-body
-// guitar and a little bit of lightning in his hair.
-function rocker(){
- draw('M-17 9Q-24 11 -25 23L-34 28L-29 32L-14 28L-5 18L9 33L24 34L25 29L16 24L8 4Z','#227f90',ink,3.8)
- draw('M-25 21L-20 28L-32 34Q-44 31 -25 21M9 27L18 26Q35 33 24 35L11 35Z',ink,ink,2)
- draw('M-25 -5L-12 -13L5 -8L14 6L-14 18L-29 1Z',aqua,ink,3)
- draw('M-18 -8L-10 2L-9 -7L0 0L5 -5L-2 -13Z',cream,ink,2.6)
- draw('M-16 -25L4 -33L16 -24L18 -18L15 -8Q6 -3 -6 -6L-18 -13Z','#ffb36b',ink,3.4)
- draw('M-14 -11Q-16 -21 -20 -22Q-29 -31 -12 -41L-14 -35Q4 -47 15 -37Q25 -29 11 -26L-7 -25L-9 -12Z',ink,ink,2.7)
- line('M-13 -30Q-5 -39 7 -36',2.6,aqua)
- draw('M-9 -23L19 -22L17 -16L11 -15L7 -19L4 -14L-4 -15Z',ink,ink,2.2)
- line('M-3 -20L0 -18M10 -20L13 -18',1.7,aqua)
- line('M3 -11L9 -10',2.5,cream)
- within(3,7,-.54)
- line('M-4 2L32 0',7,ink)
- line('M-4 2L35 0',2.5,sun)
- draw('M-22 -12Q-9 -20 -4 -8Q0 -6 5 -8Q17 -4 6 4L-3 5Q-21 22 -27 8Q-32 0 -22 -12Z',fire,ink,3)
- oval(-9,0,5.5,5,cream,ink,2.5)
- line('M-19 -7L-19 6M-14 0H14',1.9,ink)
- oval(36,-1,6.2,3.6,sun,ink,2.5)
- oval(21,0,5,4,cream,ink,2.5)
- end()
- draw('M-27 -4Q-35 2 -22 11L-15 14L-10 9L-15 4L-19 4L-21 -4Z',aqua,ink,2.5)
- oval(-13,9,5,4,cream,ink,2.2)
- line('M24 -24V-38L33 -35',2.8)
- oval(20,-24,5,3.7,ink)
-}
-function souvenir(fn){
- const q=layer(110,110,2.5);c=q
- within(55,55);fn();end();c=ctx
- return q.canvas
-}
-// Specks under the glaze and little gas bubbles breaking the surface.
 function bubble(x,y,r){
  within(x,y,-.34,r)
  oval(0,.18,1,1,'#eaff73')
@@ -204,106 +73,7 @@ function bubble(x,y,r){
  oval(-.61,-.1,.1,.11,cream)
  end()
 }
-function glaze(i){
- const rim=[
-  'M-4 31Q7 17 18 24C29 32 27 62 39 58C51 54 33 23 58 20C89 24 94 1 134 32',
-  'M-4 29Q4 34 12 29C35 12 25 68 40 59Q48 55 46 41Q44 23 60 27M76 25Q96 40 103 27C118 10 129 38 143 28',
-  'M-8 28C16 9 5 66 23 53C31 46 15 13 61 31M74 23Q93 30 101 23C115 11 114 40 139 26',
-  'M-2 45Q13 49 14 36C14 14 31 21 34 39C39 58 50 52 47 38C42 11 79 30 91 23C118 11 114 39 138 25'
- ][i]
- for(const segment of rim.split(/(?=M)/)){
-  const left=Number.parseInt(segment.slice(1),10)
-  draw(segment+'V-16H'+left+'Z','#f6ff674d',null)
- }
- line(rim,2.2,'#a4d30a92')
- const shine=[
-  'M10 54C11 35 3 10 25 10Q38 10 45 6M55 6Q68 10 77 6',
-  'M11 38C13 23 2 11 23 10L37 7M93 31C89 5 96 6 111 6',
-  'M10 39C8 32 10 25 10 16Q8 5 21 6L30 7M86 21Q94 4 101 6L118 6',
-  'M11 28C6 8 14 6 29 8Q45 9 56 6M65 6Q73 4 81 8M64 72Q73 69 95 72M78 130L94 131'
- ][i]
- line(shine,9,'#f2ff78');line(shine,5.2,'#ffffd9')
- const air=[
-  [[29,30,9],[43,22,4],[18,74,5],[32,63,2.5],[82,14,4],[70,90,5],[38,86,4],[110,18,3]],
-  [[24,30,6],[40,22,3],[14,74,4],[23,102,2],[116,23,9],[105,36,3],[111,108,5],[103,95,2],[119,77,3]],
-  [[32,17,6],[41,25,3],[16,125,6],[30,116,3],[94,33,6],[121,16,4],[99,135,9],[111,125,4],[122,148,3],[40,129,3]],
-  [[26,24,7],[40,17,3],[64,18,4],[109,24,9],[122,15,3],[28,120,6],[62,141,5],[107,136,5]]
- ][i]
- for(const b of air)bubble(...b)
-}
-function cast(i){
- const q=layer(224,261,2);c=q
- const plate=new Path2D(letters[alphabet[i][0]])
- within(30,25)
- const coat=c.createLinearGradient(0,-6,10,160)
- coat.addColorStop(0,'#eaff66');coat.addColorStop(.27,'#cefa09')
- coat.addColorStop(.64,'#b4e408');coat.addColorStop(1,'#89c000')
- for(let j=23;j>=0;j-=2){
-  within(j*.58,j);pen(plate,ink,cream,17);end()
- }
- for(let j=23;j>=0;j-=2){
-  within(j*.58,j);pen(plate,ink,ink,12);end()
- }
- for(let j=21;j>=0;j--){
-  within(j*.58,j);pen(plate,j>16?'#1e520a':moss,null);end()
- }
- within(11,19);pen(plate,shadow);end()
- pen(plate,coat,ink,9)
- c.save();c.clip(plate,'evenodd')
- c.fillStyle=screenGreen
- for(let j=0;j<20;j++){
-  c.globalAlpha=j*.049;c.fillRect(-5,38+j*7,165,7)
- }
- c.globalAlpha=1
- within(-5,-7);pen(plate,null,'#68961091',13);end()
- within(4,5);pen(plate,null,'#f5ff7b',6.4);end()
- within(-2,-4);pen(plate,null,'#598b08',4.3);end()
- const rand=seed(773+i)
- for(let n=0;n<320;n++){
-  oval(rand()*157,rand()*175,1.4*rand(),rand()*.9,n%2?'#f6ffc574':'#24500642')
- }
- glaze(i)
- c.restore()
- end();c=ctx;return q.canvas
-}
-// A hitchhiker in the bowl of the P, drawn at the same scale as the other
-// inclusions. The lower jaw has a separate hinge so it can do a double take.
-function dinosaur(){
- // tail, striped back and a short row of orange scutes
- draw('M-21 11Q-36 25 -48 -2Q-50 26 -24 28L-7 27L-4 14Z','#139790',ink,3.6)
- draw('M-26 12L-35 3L-28 -1L-36 -12L-29 -16L-33 -26L-23 -26L-26 -36L-15 -32L-11 -41L-1 -35L8 -40L12 -29Z','#ff8020',ink,3)
- draw('M-26 28Q-24 16 -27 1Q-33 -28 -14 -32Q-8 -36 8 -32L21 -24L37 -21Q44 -20 44 -8L41 0L12 6L5 19Q-1 31 -13 31Z','#22bdbc',ink,3.6)
- draw('M-27 -10L-15 -5L-27 -2M-25 3L-15 7L-24 11M-23 15L-15 20L-23 23','#087169',null)
- draw('M-11 28Q-8 8 9 1L21 7L2 22L0 30Z','#fddd69',ink,2)
- draw('M-4 0L42 -5Q34 21 12 15Q3 11 -4 0Z',ink,ink,2.5)
- draw('M6 11Q27 13 38 5Q31 21 15 20Q7 19 6 11Z',aqua,ink,3.6)
- draw('M2 4Q17 -3 25 9Q17 15 7 11Z',fire,null)
- draw('M-1 0L7 -1L4 6ZM10 -1L19 -2L15 6ZM22 -2L29 -3L26 5ZM31 -3L39 -4L35 3Z',cream,null)
- line('M-4 0L42 -5M-7 3Q-8 -1 -4 -4',2.5)
- line('M30 10L26 7L25 10M16 12L14 9L13 12',2,cream)
- oval(6,-24,8,11,cream,ink,2.8)
- oval(-9,-23,9.6,13,cream,ink,2.8)
- oval(-5,-21,4.4,6,ink);oval(9,-22,3.6,5,ink)
- oval(-4,-23,1.5,2,cream);oval(10,-24,1.2,1.6,cream)
- line('M-19 -34Q-14 -40 -8 -40M17 -17Q29 -22 37 -17',2.4,cream)
- oval(29,-11,2.4,2.8,ink);oval(38,-12,1.6,2.7,ink)
- oval(-15,-5,2.5,2.4,'#087169');oval(-20,-11,1.7,1.8,'#087169')
- for(const k of [-22,0]){
-  within(k,27,-.13)
-  draw('M-3 3Q-3 -10 7 -8Q15 -7 14 2Z',aqua,ink,3.2)
-  draw('M-3 1L0 10L4 1L7 10L11 0L14 7L16 -1Z',cream,ink,1.7)
-  end()
- }
-}
-// Cached canvases can lose their backing stores independently of the stage.
-// Keep their construction repeatable so a restore never reuses empty artwork.
-function printPlates(){
- dots=screen('#d6342199',4,2.1);shadow=screen('#0b122775',3,1.4)
- screenGreen=screen('#39760b9e',4,1.95)
- up=slab();lower=alphabet.map((_,i)=>cast(i))
- relics=[colosseum,temple,atom,rocker].map(souvenir)
- rex=souvenir(dinosaur);bowls=alphabet.map((_,i)=>nest(i))
-}
+
 function passenger(P,A,dinner){
  const {z,t}=A
  const launch=span(z,3.74,4.4),home=span(z,4.948,5.49)
@@ -325,7 +95,7 @@ function passenger(P,A,dinner){
  const dazed=pulse(z,5.48,5.78,6.83,7.12)
  const shake=.19*sin((z-6.78)*44)*pulse(z,6.78,6.88,7,7.18)
  within(dx,dy+.9*sin(4.3*t),-.14+sin(3.2*t)*.053+.29*strain+.28*kick+lurch*.48+T*span(z,5,5.8)+shake,size,size*(1-.12*strain))
- c.drawImage(rex,-55,-55,110,110)
+ c.drawImage(art,1100,1467,275,275,-55,-55,110,110)
  // Keep the tiny claws above the strand while the rest of him hangs on.
  const grip=dinner*(1-span(z,3.67,4.19)+span(z,6,7))
  if(grip>.01){
@@ -391,48 +161,12 @@ function sauce(){
  draw('M-29 0Q-28 -13 -17 -10Q-8 -23 1 -12Q16 -14 17 -9Q25 -11 31 -5Q38 4 23 4Q13 5 15 13Q17 24 10 23Q5 22 7 12Q9 2 0 3Q-7 9 -14 3Q-21 1 -25 5Q-30 7 -29 0Z',tomato,ink,3)
  line('M-19 -5Q-11 -4 -11 -9Q-8 -13 -4 -10M10 -7L15 -6M10 14L10 18',2.6,'#ffbf73')
 }
-// Four loose tangles, tucked into one another. Each one peels away on
-// its own beat. The free strands between them are animated in stage space.
-function nest(i){
- const q=layer(244,220,1.75);c=q
- within(122,110,0,i%2?-1:1,1)
- const dye=c.createLinearGradient(0,-74,12,80)
- dye.addColorStop(0,'#ff7431');dye.addColorStop(.5,'#af230c');dye.addColorStop(1,'#72142a')
- draw('M-92 7Q-101 -33 -52 -44Q-35 -84 16 -63Q57 -74 72 -35Q109 -10 86 30Q69 79 24 63Q-17 93 -49 66Q-96 57 -92 7Z',dye,ink,7)
- const bunch=[
-  'M-90 35 C-114 -8 -64 -83 -25 -55 S61 -42 71 -8 S73 61 26 77 C-31 94 -14 24 -69 18',
-  'M-74 53C-98 6 -8 -8 -53 -39C-91 -66 -94 5 -50 -1C-7 -7 -24 -87 28 -73C68 -62 94 -7 54 17C3 48 31 -2 94 -23',
-  'M-64 40C-37 95 -2 65 15 42 C45 -3 -39 -47 17 -54 C59 -61 24 -20 65 0 S72 72 24 57',
-  'M-84 36C-52 54 -58 -3 -17 -10C27 -19 16 -74 55 -49C96 -23 14 12 49 49 C69 69 108 46 98 -2',
-  'M-96 -15 C-98 55 -16 3 -7 39 C4 80 -50 101 -83 53 C-120 -4 -4 -72 11 -24 S-4 59 58 48',
-  'M-83 -5C-81 -39 -38 -54 -29 -24C-18 14 -75 10 -48 39S45 5 64 22S73 73 26 64'
- ]
- for(let j=0;j<bunch.length;j++){
-  within((i-1.5)*sin(j)*4,sin(j*3+i*7)*7,.067*sin(j*5+i*13))
-  noodle(bunch[j],j===0?20:15+j%3*1.8,j===0||j===4)
-  end()
- }
- within(-63,12,-.61,1.21);sauce();end()
- within(20,-56,.58,.79);sauce();end()
- within(26,48,.13,1.1);sauce();end()
- within(-45,-45,.48,.84);basil();end()
- within(25,29,-.23,1.09);basil();end()
- if(i!==1){
-  within(i===3?71:-20,i===3?-30:48,-.26,1.44);meatball();end()
- }
- const rnd=seed(402+i)
- for(let j=0;j<23;j++){
-  const x=rnd()*162-81,y=rnd()*109-48
-  oval(x,y,.8+rnd()*1.5,1.1,j%4?'#541109b0':cream,null,0,rnd()*PI)
- }
- end();c=ctx
- return q.canvas
-}
+
 function serve(L,A){
  const {i,x,y,sx,sy,bank,dist}=L
  const b=sin(A.t*2.3+i*4)
  within(x,y+5*b+7,bank+b*.037+sin(PI*dist)*(.33-.22*i),sx*(1+.019*b),sy*(.97-.03*b))
- c.drawImage(bowls[i],-122,-110,244,220)
+ c.drawImage(art,i*427,1082,427,385,-122,-110,244,220)
  end()
 }
 // A pair of strands unwinds between adjacent bites. The final piece
@@ -598,42 +332,14 @@ function ragu(pieces,A){
 }
 
 let stars=[]
-function scenery(res){
- const q=layer(W,H,res);c=q
- c.fillStyle='#070e1b';c.fillRect(0,0,W,H)
+function sprinkle(){
  const rand=seed(264)
  stars=[]
- // Ragged, spotted patches of sky printed in a second ink.
- for(let x=-8;x<W;x+=6){
-  for(let y=6;y<H;y+=6){
-   const f=sin(x*.009+y*.019)+sin(x*.0192-y*.024)+sin(x*.006-y*.008)+sin((x+y)*.044)*.3
-   const a=(f-1.18+.26*rand())*clamp((y-30)/155)
-   if(a>.16)oval(x+(y%12?3:0),y,a*1.48,a*1.42,'#0c575e')
-  }
- }
- for(let i=0;i<1820;i++){
+ for(let i=0;i<53;i++){
   const x=W*rand(),y=H*rand()
-  if(y<86&&rand()<.9 || !phone&&x<637&&y>458&&rand()<.9)continue
-  if(i%34===0)stars.push([x,y,3+rand()*10,rand()*6])
-  else{
-   const r=pow(rand(),4)*1.3+.31
-   oval(x,y,r,r*(rand()*.5+.67),[cream,'#ffcd50','#3e887e','#ffffdf87','#d4d8ec6c'][i%5])
-  }
+  if(y<86||(!phone&&x<637&&y>458))continue
+  stars.push([x,y,3+rand()*10,rand()*6])
  }
- if(loaded){
-  const size=R*4.31, sheet=layer(size,size,res)
-  sheet.drawImage(disk,0,0,size,size)
-  const g=sheet.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2)
-  g.addColorStop(0,'#000');g.addColorStop(.74,'#000');g.addColorStop(1,'#0000')
-  sheet.globalCompositeOperation='destination-in';sheet.fillStyle=g;sheet.fillRect(0,0,size,size)
-  c.drawImage(sheet.canvas,X-size*.49,Y-size*.49,size,size)
-  sheet.canvas.width=0
- }
- // Shaded header with a few starlit pinholes.
- const gr=c.createLinearGradient(0,0,0,phone?131:147)
- gr.addColorStop(0,'#070e1bde');gr.addColorStop(.52,'#070e1b9e');gr.addColorStop(1,'#070e1b00')
- c.fillStyle=gr;c.fillRect(0,0,W,150)
- c=ctx;base=q.canvas
 }
 function sky(t,pull){
  for(const [x,y,r,phase] of stars){
@@ -1009,7 +715,7 @@ function inkLetter(L,A){
  if(sy<.004||sx<.003)return
  within(x,y,bank,sx,sy)
  c.transform(1,0,-.128,1,0,0);c.rotate(a);c.translate(-w,-84)
- c.drawImage(lower[i],-30,-25,224,261)
+ c.drawImage(art,i*448,560,448,522,-30,-25,224,261)
  liquid(L,A)
  end()
 }
@@ -1022,7 +728,7 @@ function title(A){
  const x=xs+25,y=ys-112+bob*.6-8*kick-10*recoil
  const a=-.066+.009*sin(.97*t)-.013*kick,s=phone?.802:.835
  within(x,y,a,s,.687)
- c.transform(1,0,-.13,1,0,0);c.drawImage(up,-110,-48,834,280);end()
+ c.transform(1,0,-.13,1,0,0);c.drawImage(art,0,0,1668,560,-110,-48,834,280);end()
  const dx=phone?-6*s:690*s,dy=phone?24:33
  looseEnd(A,x+dx*cos(a)-dy*sin(a),y+dx*sin(a)+dy*cos(a),dinner)
  within(x,y,a,s,1);crown(A);end()
@@ -1031,7 +737,7 @@ function title(A){
  for(const L of pieces){
   if(L.scale<.018)continue
   within(L.ix,L.iy,L.angle,L.scale)
-  c.drawImage(relics[L.i],-55,-55,110,110)
+  c.drawImage(art,L.i*275,1467,275,275,-55,-55,110,110)
   end()
  }
  passenger(P,A,dinner)
@@ -1316,26 +1022,29 @@ function encore(A){
  }
 }
 
-function stockEdge(res){
- const q=layer(W,110,res);c=q
- const rgb=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
- const rand=seed(23)
- const p=new Path2D();p.moveTo(-5,110)
+// Store the torn edge as paths. It follows the current paper colour
+// without retaining another canvas or masking the caption below.
+function stockEdge(){
+ const rand=seed(23),edge=new Path2D(),dots=new Path2D()
+ edge.moveTo(-5,114)
  for(let x=-5;x<W+7;x+=2+4*rand()){
   const y=56+sin(x*.01)*6-10*sin(x*.022)+4*cos(x*.05)+rand()*5+(!phone?smooth((740-x)/230)*clamp((960-innerWidth)/200)*24:0)
-  p.lineTo(x,y)
+  edge.lineTo(x,y)
  }
- p.lineTo(W+6,110);p.closePath()
- c.save();c.translate(0,-6);draw(p,'#03050a','#03050a',4);c.restore()
- draw(p,rgb,rgb,2);c.clip(p)
+ edge.lineTo(W+6,114);edge.closePath()
  for(let x=0;x<W;x+=5){
   for(let y=35;y<95;y+=5){
    const r=2.9*clamp((89-y)/40)*clamp(.1+cos(.019*x))
-   if(r>.15)oval(x+y%10*.5,y,r,r,'#b56a303b')
+   if(r>.15){const a=x+y%10*.5;dots.moveTo(a+r,y);dots.arc(a,y,r,0,T)}
   }
  }
- c=ctx;stock=q.canvas
- return p
+ return {edge,dots}
+}
+function tear(){
+ within(0,H-110)
+ within(0,-6);draw(stock.edge,'#03050a','#03050a',4);end()
+ draw(stock.edge,paper,paper,2);c.clip(stock.edge)
+ draw(stock.dots,'#b56a303b',null);end()
 }
 function rightArm(t,kick){
  const x=phone?473:1152, y=H-(phone?58:53)
@@ -1385,9 +1094,8 @@ function burp(A){
 // swallow, including the little hop on landing.
 const marker=at('lucky').querySelector('svg')
 let travel=null
-const starPath=new Path2D('M17 0h6l-1 13 8-10 5 4-10 9 13-5 2 6-13 3 13 3-2 6-13-5 10 9-5 4-8-10 1 13h-6l1-13-8 10-5-4 10-9-13 5-2-6 13-3-13-3 2-6 13 5L5 7l5-4 8 10Z')
 function resetBookmark(){
- if(travel){marker.style.visibility='';travel=null}
+ if(travel){marker.style.transform='';travel=null}
 }
 function bookmark(A){
  const {z}=A
@@ -1395,31 +1103,28 @@ function bookmark(A){
   resetBookmark();return
  }
  if(!travel){
-  const a=canvas.parentElement.getBoundingClientRect(), b=marker.getBoundingClientRect()
-  const k=W/a.width,theme=getComputedStyle(document.documentElement)
-  travel={x:(b.left+b.width/2-a.left)*k,y:(b.top+b.height/2-a.top)*k,r:b.width*k/40,
-   hue:theme.getPropertyValue('--red').trim(),shade:theme.getPropertyValue('--ink').trim()}
-  marker.style.visibility='hidden'
+  const a=canvas.parentElement.getBoundingClientRect(),b=marker.getBoundingClientRect()
+  const k=W/a.width
+  travel={x:(b.left+b.width/2-a.left)*k,y:(b.top+b.height/2-a.top)*k,k}
  }
  const v=span(z,3.47,4.31)-span(z,4.93,5.8)
- const {x,y,r,hue,shade}=travel
+ const {x,y,k}=travel
  const bounce=spring(z-5.8,11,22)
  const a=mix(x,X-57,v)-(phone?83*sin(PI*v):0)
  const b=mix(y,Y+52,v)-(z>4.7?-.025:.08)*sin(PI*v)*(X-x)-13*bounce
- const size=(1-v)**.55+.08*bounce
- if(size<.002)return
- within(a,b,(v*644-27*bounce)*PI/180,r*size)
- c.translate(-18,-18);pen(starPath,shade)
- c.translate(-2,-2);pen(starPath,hue);end()
+ const size=max(0,(1-v)**.55+.08*bounce)
+ // Move the real star. The stage used to stretch another 235 CSS pixels
+ // behind the subtitle and controls just to draw this traveller.
+ marker.style.transform='translate('+(a-x)/k+'px,'+(b-y)/k+'px) rotate('+(v*644-27*bounce)+'deg) scale('+size+')'
 }
-function scene(t){
- // A backing-store reset drops the device-pixel transform. Always draw in
- // stage coordinates, even on the first frame after a resize or tab restore.
- c=ctx;c.setTransform(scaleX,0,0,scaleY,0,0)
+function paintFrame(t){
+ // Explicitly erase even when the browser silently skips an image copy.
+ c=ctx;c.setTransform(1,0,0,1,0,0)
+ c.clearRect(0,0,canvas.width,canvas.height)
+ c.beginPath();c.setTransform(scaleX,0,0,scaleY,0,0)
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'
  c.lineJoin=c.lineCap='round'
  const A=acting(journey>0||at('punch').hidden?8:phase,t)
- if(extra>0){c.fillStyle=paper;c.fillRect(0,H-1,W,extra+3)}
- c.drawImage(base,0,0,W,H)
  sky(t,A.wind)
  // The shoulders disappear behind the rim. Keep the fork and its
  // spaghetti in front so the tines can still reach the mouth.
@@ -1439,7 +1144,7 @@ function scene(t){
  }
  if(spit)title(A)
  encore(A)
- c.drawImage(stock,0,H-110,W,110)
+ tear()
  if(journey<.25){
   within(X,Y,0,1-smooth(journey*4));c.translate(-X,-Y)
   fingers(t,A.kick);end()
@@ -1453,12 +1158,14 @@ function scene(t){
 // from the actual heading, including when its filter bar sticks to the top.
 const lucky=at('lucky'), traveller=at('traveller'), bar=lucky.closest('.toolbar')
 let journey=0, docked=false
-function portrait(t=0){
+function portrait(t=0,target=traveller){
  const wink=pulse(t,.115,.23,.435,.59)
  const tilt=.045*pulse(t,0,.11,.11,.21)-.16*pulse(t,.1,.275,.415,.67)+.055*spring(t-.61,12,28)
  const glint=pulse(t,.17,.31,.34,.57)
- const p=traveller.getContext('2d')
- p.setTransform(1,0,0,1,230,230);p.clearRect(-230,-230,460,460)
+ const p=target.getContext('2d')
+ if(!p)return
+ const k=target.width/460
+ p.setTransform(k,0,0,k,230*k,230*k);p.clearRect(-230,-230,460,460)
  p.lineJoin=p.lineCap='round';c=p
  within(0,0,-.4+tilt*.5)
  oval(0,0,185,180,gold,ink,12)
@@ -1561,7 +1268,7 @@ meal.onended=()=>{
  if(at('punch').hidden)setSound(false)
 }
 meal.onerror=()=>{if(mediaActive)setSound(false)}
-function sleeping(){return document.documentElement.classList.contains('still')}
+function sleeping(){return document.hidden||document.documentElement.classList.contains('still')}
 function syncAudio(){
  if(!audible||paused||!ready||journey||sleeping()||phase>=finish){
   stopAudio();return
@@ -1626,21 +1333,17 @@ function resizeStage(){
  phone=matchMedia('(max-width:716px)').matches
  W=phone?720:1440;H=phone?1030:685
  X=phone?415:1082;Y=phone?699:336;R=phone?149:156
- const res=min(phone?1.8:1.55,max(.82,devicePixelRatio*r.width/W))
- // The canvas reaches to the bottom of the archive star. Crossing the
- // paper seam requires no per-frame style writes or second render surface.
- extra=phone?Math.ceil(235*W/r.width):125
+ // Cap the working set on high-DPI screens. After a loss use one
+ // backing pixel per stage unit at most until the next navigation.
+ const res=min(compact?1:phone?1.5:1.4,max(.82,devicePixelRatio*r.width/W))
  paper=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
- canvas.style.height=(H+extra)/H*100+'%'
- const width=Math.round(W*res),height=Math.round((H+extra)*res)
+ const width=Math.round(W*res),height=Math.round(H*res)
  if(canvas.width!==width)canvas.width=width
  if(canvas.height!==height)canvas.height=height
- scaleX=canvas.width/W;scaleY=canvas.height/(H+extra)
- return res
+ scaleX=canvas.width/W;scaleY=canvas.height/H
+ return true
 }
-// All our drawing surfaces use round caps. A silent reset restores the
-// default butt cap, so we can notice a lost layer without reading pixels.
-function resetSurface(q){return q.lineCap!=='round'||q.isContextLost?.()}
+function resetSurface(q){return q.isContextLost?.()||q.lineCap!=='round'}
 function schedule(){
  if(!frameId&&ready&&!paused&&!journey&&!sleeping())frameId=requestAnimationFrame(tick)
 }
@@ -1652,7 +1355,7 @@ function tick(now){
  frameId=0
  if(!ready||journey||paused||sleeping())return
  if(last&&now-last<(phase>=8.3&&phase<refillStart?28:14)){schedule();return}
- if(resetSurface(ctx)||plates.some(resetSurface)){recover();return}
+ if(resetSurface(ctx)){recover();return}
  const dt=last?min(.35,max(0,now-last)*.001):0
  last=now
  clock+=dt
@@ -1691,7 +1394,10 @@ function replay(){
   dock()
  }
  // A tap while loading is already represented by phase and manual.
- if(!ready){if(loaded&&!retry)redraw();return}
+ if(!ready){
+  if(!retry){attempts=0;redraw()}
+  return
+ }
  scene(clock)
  syncAudio();schedule()
 }
@@ -1725,6 +1431,8 @@ new MutationObserver(changes=>{
 // hover lift, so it doesn't restart the scene while someone is reading.
 function tailpiece(){
  const pen=at('peek').getContext('2d')
+ if(!pen)return
+ pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,540,286)
  pen.setTransform(2,0,0,2,0,0);pen.lineJoin=pen.lineCap='round';c=pen
  within(121,137,-.19,.691)
  for(let i=0;i<4;i++){
@@ -1739,93 +1447,118 @@ function tailpiece(){
  for(const [x,y,r] of [[24,41,11],[46,16,6],[200,45,7],[246,8,5]])star(x,y,r,fire)
  c=ctx
 }
-tailpiece();portrait()
-at('reader-orb').getContext('2d').drawImage(traveller,0,0,120,120)
+function smallPrint(){
+ tailpiece();portrait();portrait(0,at('reader-orb'))
+}
+smallPrint()
+for(const target of [traveller,at('peek'),at('reader-orb')])target.addEventListener('contextrestored',smallPrint)
 new IntersectionObserver(([entry])=>{
  inSight=entry.isIntersecting
  cueWink()
 }).observe(lucky)
 window.addEventListener('scroll',()=>dock(),{passive:true})
 
-// Keep the printed cover in place until a complete frame has been painted.
-// In particular, never resize a visible canvas when the vortex finishes loading.
-let previousWidth, retry, attempts=0
-function release(pic){
- if(!pic)return
- pic.removeEventListener('contextlost',recover)
- pic.width=0
-}
-function recover(){
- if(retry)return
+// The original responsive print stays above the stage while assets load,
+// during a failed draw and throughout restoration. Never show a half-frame.
+let previousWidth,retry=0,attempts=0,compact=false,probeAt=0,stableAt=0
+function retireStage(){
  ready=false;freeze();resetBookmark()
  canvas.classList.remove('live')
- cancelAnimationFrame(frameId)
  docked=false;dock(false)
- for(const pic of [base,stock,up,rex,...(bowls||[]),...(lower||[]),...(relics||[])])release(pic)
- plates=[]
- base=stock=up=rex=lower=relics=bowls=null
  c=ctx
- if(attempts<2){
+}
+function recover(){
+ retireStage()
+ if(retry)return
+ compact=true;dots=shadow=null
+ // Drop any stale pixels, clipping stack or drawing state. A real GPU
+ // context loss may take longer than the retries. Its restore event wins.
+ if(!ctx.isContextLost?.())canvas.width=1
+ if(attempts<3&&!document.hidden){
   attempts++
-  retry=setTimeout(()=>{retry=0;redraw()},attempts*160)
+  retry=setTimeout(()=>{retry=0;redraw()},attempts*220)
  }
 }
-// The gold stem of the first E never leaves the cover. Test one pixel at
-// startup/restore only. Some engines silently drop canvas-to-canvas copies.
 function titlePrinted(){
- if(ctx.isContextLost?.())return false
+ // The first E's stem is opaque throughout every pose. With the sky
+ // outside the canvas a dropped sprite copy leaves this pixel clear.
+ const x=Math.floor((phone?138:167)*scaleX),y=Math.floor((phone?218:198)*scaleY)
+ try{return ctx.getImageData(x,y,1,1).data[3]>200}
+ catch(error){
+  // Drawing can still work in browsers that restrict pixel reads.
+  if(error.name==='SecurityError'||error.name==='NotAllowedError')return true
+  throw error
+ }
+}
+function scene(t){
+ if(!ready)return false
  try{
-  const x=(phone?138:167)*scaleX,y=(phone?218:198)*scaleY
-  const [red,green]=ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data
-  return red>100&&green>55
- }catch{
-  // Privacy settings can disable readback without affecting rendering.
+  paintFrame(t)
+  if(ctx.isContextLost?.()||(t>=probeAt&&!titlePrinted())){
+   recover();return false
+  }
+  if(t>=probeAt)probeAt=t+2
+  if(attempts&&t>=stableAt)attempts=0
   return true
+ }catch(error){
+  console.warn('Cover frame interrupted',error)
+  recover();return false
  }
 }
 function redraw(){
- if(!loaded||ctx.isContextLost?.())return
- const res=resizeStage()
- if(!res)return
- resetBookmark()
+ if(document.hidden||retry)return
+ const mobile=matchMedia('(max-width:716px)').matches
+ if(!art.complete||!art.naturalWidth||!skyImage.complete||!skyImage.naturalWidth||
+    (skyImage.naturalHeight>skyImage.naturalWidth)!==mobile){
+  retireStage();return
+ }
+ if(ctx.isContextLost?.()){recover();return}
  try{
-  const fresh=!up
-  if(fresh){
-   printPlates()
-   for(const pic of [up,rex,...bowls,...lower,...relics])pic.addEventListener('contextlost',recover)
-  }
-  // The starfield doesn't depend on the paper colour.
-  if(!base||base.width!==Math.floor(W*res)||base.height!==Math.floor(H*res)){
-   release(base);scenery(res);base.addEventListener('contextlost',recover)
-  }
-  release(stock);stockEdge(res);stock.addEventListener('contextlost',recover)
-  plates=[base,stock,up,rex,...bowls,...lower,...relics].map(pic=>pic.getContext('2d'))
+  if(!resizeStage())return
+  resetBookmark()
+  if(!dots)dots=screen('#d6342199',4,2.1)
+  if(!shadow)shadow=screen('#0b122775',3,1.4)
+  sprinkle();stock=stockEdge()
   ready=true;docked=false;dock(false)
-  scene(clock)
-  if(plates.some(resetSurface)||(fresh&&!titlePrinted())){recover();return}
+  probeAt=clock;stableAt=clock+5
+  if(!scene(clock))return
   canvas.classList.add('live')
-  clearTimeout(retry);retry=0
-  attempts=0
  }catch(error){
   console.warn('Cover redraw deferred',error)
   recover();return
  }
  run()
 }
+function resumeStage(){
+ if(document.hidden)return
+ clearTimeout(retry);retry=attempts=0
+ redraw()
+}
 canvas.addEventListener('contextlost',recover)
-canvas.addEventListener('contextrestored',()=>{
- clearTimeout(retry);retry=0;attempts=0;redraw()
-})
+canvas.addEventListener('contextrestored',resumeStage)
+window.addEventListener('pagehide',retireStage)
 window.addEventListener('pageshow',event=>{
- if(event.persisted){recover();clearTimeout(retry);retry=0;redraw()}
+ if(event.persisted){smallPrint();resumeStage()}
+})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)retireStage()
+ else resumeStage()
 })
 new ResizeObserver(([entry])=>{
  const width=entry.contentRect.width
  if(width!==previousWidth){previousWidth=width;redraw()}
 }).observe(canvas.parentElement)
-disk.onload=()=>{loaded=true;redraw()}
-// Keep the print through a transient network error instead of painting half a scene.
-disk.onerror=()=>{disk.onerror=null;setTimeout(()=>{disk.src='/art/vortex.webp'},1250)}
-disk.src='/art/vortex.webp'
+for(const image of [art,skyImage]){
+ let retries=0
+ image.addEventListener('load',redraw)
+ image.addEventListener('error',()=>{
+  retireStage()
+  if(retries++<2)setTimeout(()=>{
+   if(!image.naturalWidth)image.src=image.getAttribute('src')
+  },retries*1200)
+ })
+}
+
 previousWidth=canvas.parentElement.getBoundingClientRect().width;dock(false)
+art.src='/art/cover-ink.webp'
 })()

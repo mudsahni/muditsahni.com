@@ -10,11 +10,11 @@
 <link rel="alternate" type="application/rss+xml" title="Eat My Puke" href="/rss.xml">
 <link rel="preload" href="/art/opening-phone.webp?v=4" as="image" media="(max-width:716px)" fetchpriority="high">
 <link rel="preload" href="/art/opening-wide.webp?v=4" as="image" media="(min-width:717px)" fetchpriority="high">
-<link rel="preload" href="/art/vortex.webp" as="image">
+<link rel="preload" href="/art/cover-ink.webp" as="image">
 <link rel="preload" href="/art/receiver.webp" as="image" fetchpriority="low">
 <link rel="preload" href="/fonts/DMSans_700Bold.woff" as="font" crossorigin>
 <link rel="preload" href="/fonts/BarlowCondensed_700Bold.woff" as="font" crossorigin>
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}</script>
 <script defer src="/archive.js?v=7"></script>
 <script defer src="/arcade.js?v=9"></script>
@@ -29,7 +29,7 @@
 <script defer src="/kickers-art.js?v=1"></script>
 <script defer src="/kickers.js?v=1"></script>
 <script defer src="/app.js?v=17"></script>
-<script defer src="/cover.js?v=21"></script>
+<script defer src="/cover.js?v=22"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -77,6 +77,10 @@ main,.utilities,.seconds,#motion,.skip{display:none}
  <section class="cover" id="home" aria-labelledby="masthead">
   <h1 id="masthead" class="sr">Eat My Puke</h1>
   <div class="universe">
+   <picture class="sky" aria-hidden="true">
+    <source media="(max-width:716px)" srcset="/art/sky-phone.webp">
+    <img id="coverSky" src="/art/sky-wide.webp" alt="">
+   </picture>
    <canvas id="cosmos" role="img" aria-label="A black hole twirls spaghetti off the words EAT MY. The noodles are tangled with a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips one last meatball into the black hole’s mouth.">Eat My Puke</canvas>
    <picture class="opening" aria-hidden="true">
     <source media="(max-width:716px)" srcset="/art/opening-phone.webp?v=4">
