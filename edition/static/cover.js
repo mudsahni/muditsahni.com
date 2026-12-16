@@ -72,6 +72,33 @@ if(spots){
  spots[5].onclick=()=>at('random').click()
  guide.addEventListener('click',()=>{hint='done';guide.classList.remove('invite')})
 }
+// Reactions run on the same clock as the ink. A tap remains a normal link.
+// Touch users also get a silent glimpse of one visitor at a time at rest.
+let highlightSpot=-1, touchedAt=0
+function reactionTime(index){
+ return !journey&&!watch.hidden&&highlightSpot===index&&clock-touchedAt<=1.2?clock-touchedAt:Infinity
+}
+function greet(i,quiet=false){
+ if(paused||journey||sleeping()||watch.hidden||!ready||positions[i]?.flying)return
+ if(i===highlightSpot&&clock-touchedAt<.55)return
+ highlightSpot=i;touchedAt=clock
+ if(!quiet&&i===3&&audible)playLick()
+}
+if(spots){
+ for(let i=0;i<5;i++){
+  const el=spots[i]
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')greet(i)})
+  el.addEventListener('focus',()=>{
+   if(!el.matches(':focus-visible'))return
+   // A keyboard user must keep focus even if their link was due to fly.
+   if(phase<5.87&&!watch.hidden&&!paused){
+    freeze();resetBookmark();settle();rememberShow();scene(clock);schedule()
+   }
+   greet(i)
+  })
+  el.addEventListener('pointerdown',e=>{if(e.isPrimary)greet(i)})
+ }
+}
 function pin(i,x,y,flying=false){
  if(!spots)return
  const link=spots[i],prev=positions[i]
@@ -87,7 +114,7 @@ function pin(i,x,y,flying=false){
 function invite(z){
  if(!spots||hint==='done')return
  // One invitation on touch screens, in the quiet beat after the bite.
- const quiet=z>=8&&z<12&&!journey&&!at('punch').hidden
+ const quiet=z>=9.98&&z<13.8&&!journey&&!watch.hidden
  if(hint==='waiting'&&quiet&&phone&&touch.matches){
   hint='open'
   guide.classList.add('invite')
@@ -107,30 +134,216 @@ function bubble(x,y,r){
  end()
 }
 
-function passenger(P,A,dinner){
+// The little figures have the same 110 × 110 local stage as the souvenir
+// plates in print-cover.mjs. Only articulate the figure under the pointer.
+function printChunk(i){
+ c.drawImage(art,i*275,1467,275,275,-55,-55,110,110)
+}
+function drawIllustration(L){
+ const u=reactionTime(L.i)
+ if(!(u>=0&&u<1.2)){printChunk(L.i);return}
+ const pop=pulse(u,0,.14,.72,1.16)
+ within(0,-1.8*pop,0,1+.1*pop+.11*spring(u,7,17))
+ if(L.i===0){grandstand(u);printChunk(L.i)}
+ if(L.i===1){printChunk(L.i);gilt(u)}
+ if(L.i===2)cyclotron(u,pop)
+ if(L.i===3)riff(u,pop)
+ end()
+}
+function grandstand(u){
+ // A little wave sweeps through the seats behind the stone wall.
+ for(let j=0;j<5;j++){
+  const t=u-.045*j
+  const jump=pulse(t,0,.14,.67,.96)
+  if(jump<.01)continue
+  const x=10*j-16,y=4-jump*(30+6*sin(18*t)+abs(j-2)*2)
+  within(x,y,-.15+.26*sin(18*t),1,.53+.47*jump)
+  const shirt=[fire,aqua,cream,fire,aqua][j]
+  if(j===3){
+   within(3,0,.22*sin(15*t)-.28)
+   line('M0 0V-27',3)
+   draw('M0 -26Q7 -31 17 -23L10 -21L14 -16Q7 -20 0 -15Z',fire,ink,2.4)
+   line('M4 -23L7 -23',1.8,cream)
+   end()
+  }
+  draw('M-4 28L-4 5L-8 -2L-7 -5L0 3L7 -5L8 -2L4 5L4 29',shirt,ink,2.5)
+  oval(0,-2,4.4,5.3,cream,ink,2.6)
+  end()
+ }
+}
+function gilt(u){
+ const amount=pulse(u,0,.11,.82,1.18)
+ const sweep=mix(-62,84,span(u,0,.74))
+ c.save()
+ c.clip(new Path2D('M-32 24V10L-25 5L-21 -9L-13 -24Q-13 -39 0 -41Q13 -39 13 -24L21 -9L25 5L32 10V24Z'))
+ const glint=c.createLinearGradient(sweep-37,-34,sweep+12,-18)
+ glint.addColorStop(0,'#ffbd2400');glint.addColorStop(.33,'#ffd63299')
+ glint.addColorStop(.52,'#fffad9ef');glint.addColorStop(.64,'#ffe9549c')
+ glint.addColorStop(1,'#ffbd2400')
+ draw('M-40 -50H40V35H-40Z',glint,null)
+ end()
+ within(0,15,0,amount)
+ draw('M-7 10V0Q0 -11 7 0V10Z',gold,null)
+ draw('M-5 10V0Q0 -7 5 0V10Z',cream,null)
+ end()
+ for(const [x,y,delay] of [[-24,0,0],[1,-40,.21],[25,16,.44],[-8,12,.64]]){
+  const t=u-delay,s=pulse(t,0,.15,.15,.48)
+  if(s<=.01)continue
+  star(x,y,24*s,ink,t-.14)
+  star(x,y,21*s,gold,t-.14)
+  star(x,y,16*s,'#fffced',t-.14)
+ }
+}
+function cyclotron(u,pop){
+ // Three fast laps, exactly back to the printed electron positions.
+ const spin=3*T*span(u,0,1.16)
+ for(let k=0;k<3;k++){
+  within(0,0,k*PI/3+.18)
+  oval(0,0,39,14,null,ink,7)
+  oval(0,0,39,14,null,aqua,2.8)
+  end()
+ }
+ const s=1+.19*pop*cos(spin*2)
+ oval(0,0,11*s,11*s,fire,ink,3)
+ oval(-2,-3,4,3,cream)
+ for(let k=0;k<3;k++){
+  within(0,0,k*T/3+.18)
+  const a=spin
+  for(let j=3;j>0;j--){
+   const b=a-j*.15
+   const r=(4.8-j)*pop
+   if(r>.01)oval(39*cos(b),14*sin(b),r,r,gold)
+  }
+  oval(39*cos(a),14*sin(a),4.7+2*pop,4.7+2*pop,cream,ink,3)
+  end()
+ }
+}
+function riff(u,pop){
+ const chord=pulse(u,0,.08,.68,.93)
+ const strum=sin(27*u)*chord,head=.20*chord*sin(13.5*u-.9)
+ const sun='#ffc34a'
+ draw('M-17 9Q-24 11 -25 23L-34 28L-29 32L-14 28L-5 18L9 33L24 34L25 29L16 24L8 4Z','#227f90',ink,3.8)
+ draw('M-25 21L-20 28L-32 34Q-44 31 -25 21M9 27L18 26Q35 33 24 35L11 35Z',ink,ink,2)
+ within(-8,12,-.11*pop+.04*strum);c.translate(8,-12)
+ draw('M-25 -5L-12 -13L5 -8L14 6L-14 18L-29 1Z',aqua,ink,3)
+ draw('M-18 -8L-10 2L-9 -7L0 0L5 -5L-2 -13Z',cream,ink,2.6)
+ within(0,-9,head);c.translate(0,9)
+ draw('M-16 -25L4 -33L16 -24L18 -18L15 -8Q6 -3 -6 -6L-18 -13Z','#ffb36b',ink,3.4)
+ draw('M-14 -11Q-16 -21 -20 -22Q-29 -31 -12 -41L-14 -35Q4 -47 15 -37Q25 -29 11 -26L-7 -25L-9 -12Z',ink,ink,2.7)
+ line('M-13 -30Q-5 -39 7 -36',2.6,aqua)
+ draw('M-9 -23L19 -22L17 -16L11 -15L7 -19L4 -14L-4 -15Z',ink,ink,2.2)
+ line('M-3 -20L0 -18M10 -20L13 -18',1.7,aqua)
+ line('M3 -11L9 -10',2.5,cream)
+ end()
+ within(3,7,-.54-.18*chord+.08*strum)
+ line('M-4 2L32 0',7,ink)
+ line('M-4 2L35 0',2.5,sun)
+ draw('M-22 -12Q-9 -20 -4 -8Q0 -6 5 -8Q17 -4 6 4L-3 5Q-21 22 -27 8Q-32 0 -22 -12Z',fire,ink,3)
+ oval(-9,0,5.5,5,cream,ink,2.5)
+ line('M-19 -7L-19 6M-14 0H14',1.9,ink)
+ oval(36,-1,6.2,3.6,sun,ink,2.5)
+ oval(21,0,5,4,cream,ink,2.5)
+ end()
+ within(-24,-2,.58*strum);c.translate(24,2)
+ draw('M-27 -4Q-35 2 -22 11L-15 14L-10 9L-15 4L-19 4L-21 -4Z',aqua,ink,2.5)
+ oval(-13,9,5,4,cream,ink,2.2)
+ end();end()
+ for(let j=0;j<3;j++){
+  const parked=j===0&&u>.7
+  const t=parked?0:clamp((u-.22*j)/.67)
+  const size=sin(t*PI)
+  if(j&&size<.01)continue
+  const x=j===1?-20-18*t:23+11*t
+  const scale=1+.28*size
+  within(x,-24-6*t,.31*sin(5*t),scale)
+  c.globalAlpha*=j?size:parked?span(u,.86,1.17):1-span(t,.61,1)
+  line('M1 0V-14L10 -11',5,ink)
+  oval(-3,0,6,4.6,ink)
+  if(size>.01){
+   c.globalAlpha*=size
+   line('M1 0V-14L10 -11',2.2,gold)
+   oval(-3,0,4,2.7,gold)
+  }
+  end()
+ }
+}
+function chomp(u){
+ const springBack=spring(u-.28,8,18)+.65*spring(u-.55,9,21)
+ const open=pulse(u,0,.18,.2,.28)+.71*pulse(u,.34,.45,.49,.55)
+ const snap=pulse(u,.18,.28,.33,.43)+.83*pulse(u,.46,.55,.62,.94)
+ const bite=.51*open
+ const s=1+.14*open+.2*snap
+ within(-4*open+7*snap,-3*open-4*snap,-.16*open+.13*snap+.13*springBack,s,s-.12*springBack)
+ // Lift the fixed jaw off the plate, then hinge its lower half at the cheek.
+ c.save()
+ c.clip(new Path2D('M-56 -56H56V-6L42 -5L-4 0L5 17L8 19L18 23V56H-56Z'))
+ c.drawImage(art,1100,1467,275,275,-55,-55,110,110)
+ end()
+ within(-4,0,-.108,1,1-.57*snap)
+ c.rotate(.108);c.translate(4,0)
+ const throat=new Path2D()
+ throat.moveTo(-4,0);throat.lineTo(42,-5)
+ throat.lineTo(-4+42*cos(bite)-5*sin(bite),42*sin(bite)+5*cos(bite))
+ throat.bezierCurveTo(27,20+31*bite,9,24+12*bite,-4,0)
+ pen(throat,ink,ink,2.5)
+ within(-4,0,bite);c.translate(4,0)
+ draw('M6 11Q27 13 38 5Q31 21 15 20Q7 19 6 11Z',aqua,ink,3.6)
+ draw('M2 4Q17 -3 25 9Q17 15 7 11Z',fire,null)
+ line('M30 10L26 7L25 10M16 12L14 9L13 12',2,cream)
+ end()
+ draw('M-1 0L7 -1L4 6ZM10 -1L19 -2L15 6ZM22 -2L29 -3L26 5ZM31 -3L39 -4L35 3Z',cream,null)
+ end()
+ line('M-4 0L42 -5M-7 3Q-8 -1 -4 -4',2.5)
+ if(snap>.01){
+  c.globalAlpha*=snap
+  draw('M-18 -30L0 -21L13 -28Q10 -40 1 -33Q-11 -42 -18 -30Z','#22bdbc',ink,2.8)
+  line('M-18 -30L0 -21L13 -28',3.4)
+ }
+ end()
+ if(snap>.01){
+  within(54,-13,-.1,snap)
+  line('M6 -5L19 -15M10 2L25 2M6 9L16 17',7)
+  line('M6 -5L19 -15M10 2L25 2M6 9L16 17',3,gold)
+  end()
+ }
+}
+
+function rexPose(A,dinner){
  const {z,t}=A
- const launch=span(z,3.74,4.4),home=span(z,4.948,5.49)
+ const launch=span(z,3.81,4.38),home=span(z,4.948,5.49)
  const away=launch-home
  const px=dinner*26+(phone?94:123)+4*sin(t*1.7)+(phone?.947:1.03)*85
  const py=dinner*8+(phone?296:276)+4*sin(t*1.7)+36
- const strain=pulse(z,3,3.56,3.63,4.12)
- pin(4,px,py,away>.01||strain>.1)
- if(away>.999)return
+ const strain=pulse(z,3,3.55,3.84,4.13)
  const kick=spring(z-5.82,6.8,18)
  const lurch=sin(PI*away)
- const closeX=px+strain*(phone?-42:127)+15*kick
- const closeY=py+strain*(phone?46:-21)+11*kick
+ const stretchJerk=spring(z-3.53,5.6,24)
+ const closeX=px+strain*(phone?-42:127)+15*kick+stretchJerk*(phone?-13:27)
+ const closeY=py+strain*(phone?46:-21)+11*kick+stretchJerk*(phone?25:-6)
  const dx=phone?cubic(closeX,closeX-68,68,A.mouth[0],away):mix(closeX,A.mouth[0],away)
  const dy=phone?cubic(closeY,closeY+165,A.mouth[1],A.mouth[1],away):mix(closeY,A.mouth[1],away)+(z>4.94?31:42)*lurch
  const size=(phone?.85:.895)*(1+.35*dinner)*(1-smooth((away-.45)/.54))*(1+.32*lurch+.15*strain+.15*kick)
+ return {px,py,dx,dy,away,strain,lurch,kick,size}
+}
+function passenger(P,A,dinner){
+ const {z,t}=A
+ const {px,py,dx,dy,away,strain,lurch,kick,size}=A.rex
+ pin(4,px,py,away>.01||strain>.1)
  if(size<.01)return
- if(strain>.01&&P)twine([dx-14,dy+17],[P.x-7,P.y],t,10*strain,18)
- const dazed=pulse(z,5.48,5.78,6.83,7.12)
+ // His claws are still on the noodle after the last knot is gone.
+ const stretch=pulse(z,3.12,3.54,3.88,4.16)
+ if(stretch>0){
+  const anchor=P?[P.x-7,P.y]:A.mouth
+  twine([dx-14,dy+26],anchor,t,11*stretch,26*(1-stretch)+5)
+ }
+ const dazed=heist?pulse(z,5.48,5.78,6.23,6.55):pulse(z,5.48,5.78,6.83,7.12)
  const shake=.19*sin((z-6.78)*44)*pulse(z,6.78,6.88,7,7.18)
  within(dx,dy+.9*sin(4.3*t),-.14+sin(3.2*t)*.053+.29*strain+.28*kick+lurch*.48+T*span(z,5,5.8)+shake,size,size*(1-.12*strain))
- c.drawImage(art,1100,1467,275,275,-55,-55,110,110)
+ const u=reactionTime(4)
+ if(u>=0&&u<1.2)chomp(u)
+ else printChunk(4)
  // Keep the tiny claws above the strand while the rest of him hangs on.
- const grip=dinner*(1-span(z,3.67,4.19)+span(z,6,7))
+ const grip=dinner*(1-span(z,3.96,4.23))
  if(grip>.01){
   within(-6,32,0,grip)
   noodle('M-42 14C-14 24 -25 -9 1 -4S11 19 41 3',10)
@@ -167,6 +380,7 @@ function passenger(P,A,dinner){
  }
  end()
 }
+
 
 const pasta='#ffca49', tomato='#f04418'
 function noodle(p,w,sauced=false){
@@ -317,7 +531,7 @@ function crown(A){
 function looseEnd(A,x,y,dinner){
  const {t,z,hook}=A
  const pull=span(z,1.79,2.35)
- const f=dinner*(1-pull+span(z,5,5.4))
+ const f=dinner*(1-pull)
  const sway=sin(3.22*t-1.4),curl=sin(2.5*t+.72)
  const recoil=spring(z-2.47,4,17)+spring(z-5.65,4,14)
  const tip=phone?[x+15+17*sway,y+332+13*curl]:[x+34+10*curl,y+115+7*sway]
@@ -422,7 +636,10 @@ function acting(z,t){
  const shock=pulse(z,4.32,4.54,4.82,5.06)
  const gasp=pulse(z,4.76,5.01,5.53,5.93)
  const toss=span(z,6.34,6.58)-span(z,6.58,6.75)-.68*pulse(z,6.61,6.75,6.75,7.14)
- const snack=pulse(z,7.04,7.35,7.47,7.59),gulp=pulse(z,7.47,7.56,7.57,7.78)
+ const sniff=heist?0:pulse(z,8.5,8.72,8.97,9.11)
+ const realise=heist?pulse(z,7.13,7.32,8.48,8.93):pulse(z,8.04,8.21,8.84,9.08)
+ const snack=heist?.83*pulse(z,7.01,7.31,7.85,8.21):pulse(z,7.04,7.35,7.47,7.59)+sniff
+ const gulp=heist?.87*pulse(z,8.04,8.28,8.82,9.04):pulse(z,7.47,7.56,7.57,7.78)+pulse(z,8.98,9.09,9.11,9.27)
  const anticipation=pulse(z,1.25,1.59,1.59,1.97)
  const kick=pulse(z,4.78,5.01,5.07,5.6)
  const chew=shock*(.61+.39*cos((z-4.42)*T*3.7))
@@ -433,9 +650,9 @@ function acting(z,t){
  const lift=pulse(z,2.09,3.26,4.33,4.89)
  // The head and the mouth share one transform. Everything the character
  // eats lands at this same moving point, even while his head turns.
- const tilt=-.12+.046*sin(t*2.06)+.145*eat-.16*shock+.24*kick+.11*anticipation+.02*sin(z*17)*eat-.17*snack+.14*gulp
- const fx=-21-12*eat+9*shock+25*kick,fy=3+sin(t*2.13)*4-3*shock+6*kick-10*snack+6*gulp
- const mx=4-snack*25-eat*40+shock*5-gasp*14,my=55+2.5*chew-6*gasp
+ const tilt=-.12+.046*sin(t*2.06)+.145*eat-.16*shock+.24*kick+.11*anticipation+.02*sin(z*17)*eat-.17*snack+.14*gulp+(heist?-.21:.165)*realise-.08*sniff
+ const fx=-21-13*realise-12*eat+9*shock+25*kick,fy=3+sin(t*2.13)*4-3*shock+6*kick-10*snack+6*gulp+13*realise
+ const mx=4-snack*25+sniff*24-eat*40+shock*5-gasp*14,my=55+2.5*chew-6*gasp
  const mouth=[X+world*(fx+mx*cos(tilt)-my*sin(tilt)),Y+world*(fy+mx*sin(tilt)+my*cos(tilt))]
  const flinch=spring(z-4.99,6.6,17)
  // Aim the tines in stage space and solve back along the shaft to the wrist.
@@ -458,7 +675,7 @@ function acting(z,t){
  tipY=mix(tipY,forkY,lift)+43*toss+3*retreat+33*kick+drag*(phone?74:0)
  const handX=tipX-length*sin(angle),handY=tipY+length*cos(angle)
  const hook=[X+tipX*world,Y+tipY*world]
- return {z,t,see,reach,eat:eat+snack,shock:shock+gulp,gasp,kick,chew,wind,puff,retreat,lift,
+ return {z,t,see,reach,realise,eat:eat+snack,shock:shock+gulp,gasp,kick,chew,wind,puff,retreat,lift,
   fx,fy,mx,my,tilt,mouth,flinch,angle,length,handX,handY,hook,drag,anticipation}
 }
 function cubic(a,b,d,e,t){
@@ -634,49 +851,7 @@ function fountain(A,pieces){
   oval(-.21,-.6,.2,.35,cream);end()
  }
 }
-// Draw across a diagonal, curling edge as a new forkful winds itself up.
-// The same wipe plays at the end of an idle cycle and on a manual replay.
-function serving({z}){
- if(z>=refillStart)return span(z,refillStart,refillEnd)
- return z>4.48?0:1
-}
-function refill(A,pieces,f){
- if(f<=0||f>=1){
-  if(f===1){
-   pastaTrain(pieces,A)
-   for(const L of pieces)serve(L,A)
-  }else{
-   fountain(A,pieces)
-   for(const L of pieces)inkLetter(L,A)
-  }
-  return
- }
- const edge=mix(-117,phone?811:922,f),y=phone?357:336
- const seam=new Path2D()
- seam.moveTo(edge+40,y-236)
- seam.bezierCurveTo(edge-104,y-131,edge+139,y+9,edge-10,y+104)
- seam.bezierCurveTo(edge-71,y+149,edge+28,y+185,edge+12,y+237)
- let newDish
- for(let side=0;side<2;side++){
-  const p=new Path2D(seam),outside=side?-200:W+180
-  p.lineTo(outside,y+237);p.lineTo(outside,y-236);p.closePath()
-  c.save();c.clip(p)
-  if(side){newDish=p;pastaTrain(pieces,A)}
-  for(const L of pieces)side?serve(L,A):inkLetter(L,A)
-  c.restore()
- }
- const arc=new Path2D()
- const s=min(1,sin(PI*f)*4)
- within(edge,y-.08*(edge-360),0,s)
- arc.moveTo(9,-70)
- arc.bezierCurveTo(35,-32,38,71,-29,63)
- arc.bezierCurveTo(-63,58,-41,17,-14,51)
- arc.bezierCurveTo(11,94,-12,100,-24,102)
- noodle(arc,14)
- within(4,-63,-.39,.75);basil();end()
- end()
- return newDish
-}
+function serving({z}){return z>4.48?0:1}
 
 function place(i,A){
  const {t,z,mouth}=A
@@ -756,7 +931,7 @@ function title(A){
  const {t,z,kick}=A
  const bob=4*sin(t*1.7),xs=phone?94:123,ys=phone?296:276
  const recoil=spring(z-5.33,5.8,15)
- const letters=alphabet.map((_,i)=>place(i,A))
+ const letters=A.letters
  for(const L of letters)pin(L.i,L.ix,L.iy,L.dist>.03)
  invite(z)
  const pieces=letters.filter(l=>l.active)
@@ -769,18 +944,22 @@ function title(A){
  looseEnd(A,x+dx*cos(a)-dy*sin(a),y+dx*sin(a)+dy*cos(a),dinner)
  within(x,y,a,s,1);crown(A);end()
  accents(A,pieces)
- const newDish=refill(A,pieces,dinner)
+ if(dinner){
+  pastaTrain(pieces,A)
+  for(const L of pieces)serve(L,A)
+ }else{
+  fountain(A,pieces)
+  for(const L of pieces)inkLetter(L,A)
+ }
  for(const L of pieces){
   if(L.scale<.018)continue
   within(L.ix,L.iy,L.angle,L.scale)
-  c.drawImage(art,L.i*275,1467,275,275,-55,-55,110,110)
+  drawIllustration(L)
   end()
  }
  passenger(P,A,dinner)
  if(dinner>0){
-  c.save();if(newDish)c.clip(newDish)
   garnish(pieces,A);ragu(pieces,A)
-  c.restore()
  }
  if(!dinner)raindrop(P,A)
 }
@@ -903,6 +1082,67 @@ function lips(A){
  }
  end()
 }
+// Follow the same trajectories that put the food on the fork. Short
+// saccades shift from one ingredient to the next, then to the late T. rex.
+function gaze(A){
+ const {z,t,see,letters,rex}=A
+ let dx=lookX,dy=lookY
+ function toward(x,y,w){
+  const u=x-X+16,v=y-Y+34
+  const d=Math.hypot(u,v,32)
+  dx=mix(dx,1.05+2.22*u/d,w)
+  dy=mix(dy,1.36*v/d,w)
+ }
+ if(see>0){
+  let x=letters[3].ix,y=letters[3].iy
+  for(let i=2;i>=0;i--){
+   const s=3.08+(2-i)*.245
+   x=mix(x,letters[i].ix,span(z,s,s+.116))
+   y=mix(y,letters[i].iy,span(z,s,s+.116))
+  }
+  const watchRex=span(z,3.78,3.91)
+  toward(mix(x,rex.dx,watchRex),mix(y,rex.dy,watchRex),see)
+ }
+ if(z>=5.58&&z<8.51){
+  const follow=pulse(z,5.58,6,heist?8.22:7.45,heist?8.5:7.73)
+  const chase=heist?pulse(z,6.54,6.87,6.98,7.36):0
+  dx=mix(dx,heist?-1.16+1.9*chase:-1.04+1.92*span(z,6.86,7.42),follow)
+  dy=mix(dy,-1.12+.20*sin(6*t)+(heist?.84*span(z,7.3,8):2.39*span(z,7.09,7.43)),follow)
+ }
+ const wait=pulse(z,9.04,9.24,9.57,9.88)
+ dx=mix(dx,1.22,wait);dy=mix(dy,0,wait)
+ if(highlightSpot>=0&&positions[highlightSpot]){
+  const p=positions[highlightSpot],u=reactionTime(highlightSpot)
+  if(!p.flying&&u<1.2)toward(p.x,p.y,pulse(u,0,.15,.79,1.2))
+ }
+ return [dx,dy]
+}
+
+// Draw the last strand in mouth space. Its slack travels to the end as
+// the lips pucker, with the sauce bead lagging by a few frames.
+function stray(A){
+ const {z,mx,my}=A
+ if(heist||z<7.60||z>9.17)return
+ const unfurl=span(z,7.6,7.96),slurp=span(z,8.65,8.98)
+ const length=unfurl*(1-slurp)
+ if(length>.003){
+  const wiggle=sin(12*z)*4+spring(z-7.95,4.6,13)*12
+  const sx=mx+mix(39,0,span(z,8.49,8.78))
+  const sy=my+5
+  within(sx,sy,.14+.11*sin(7.2*z),min(1,length*3),length)
+  const p=new Path2D()
+  const tip=4+wiggle-19*slurp
+  p.moveTo(0,0)
+  p.bezierCurveTo(-12,23,23+wiggle,28,6+wiggle,51)
+  p.bezierCurveTo(-14+wiggle,76,tip-14,92,tip,92)
+  p.bezierCurveTo(tip+11,94,tip+18,84,tip+8,78)
+  noodle(p,12.5)
+  napoli(5+wiggle,56,.5,-.42)
+  end()
+ }
+ const snap=sin(PI*span(z,8.86,9.17))
+ if(snap>.01)for(const s of [-1,1])star(mx+s*49,my+18,15*snap,gold,.27)
+}
 function face(A,mini=false,wink=0){
  const {t,z,fx,fy,tilt,see,eat,shock,gasp,kick,chew,puff,anticipation}=A
  if(mini)within(0,0);else within(X,Y,0,R/155)
@@ -916,21 +1156,28 @@ function face(A,mini=false,wink=0){
  within(fx,fy,tilt)
  const blink=min(1,abs((t+1.09)%4.76-.45)*12,abs((t+1.09)%4.76-.74)*17)
  const b=sin(t*2.2)*3,wide=1+.12*shock-.14*eat
- const open=(1-gasp)*(1-pulse(z,7.43,7.51,7.54,7.66))*(1-.19*anticipation)*mix(blink,1,pulse(z,1.21,1.58,5.92,6.33))
- const follow=mini?0:pulse(z,5.68,5.96,7.43,7.58)
- const dx=mini?wink:mix(mix(lookX,-.83,see),-1+1.13*span(z,6.77,7.41),follow)
- const dy=mini?0:mix(mix(lookY,phone?-1+eat*1.82:.11+.67*eat,see),-.81+.19*sin(6*t)+1.78*span(z,7.12,7.44),follow)
- eye(-26,-34-chew*5,35,52*wide+4*wink,.21,open,shock,dx,dy)
- if(wink<.91)eye(47,-36-chew*4,37,54*wide,.22,open*(1-wink),shock,dx,dy)
+ const cross=mini||heist?0:A.realise
+ const puzzledLook=!mini&&heist?A.realise:0
+ const close=heist?pulse(z,7.32,7.39,7.41,7.5):pulse(z,7.43,7.51,7.54,7.66)+pulse(z,8.89,8.99,9.06,9.16)
+ const open=(1-gasp)*(1-close)*(1-.19*anticipation)*mix(blink,1,pulse(z,1.21,1.58,9.17,9.38))
+ const [dx,dy]=mini?[wink,0]:gaze(A)
+ const pupil=min(1,shock+.55*puzzledLook)
+ eye(-26,-34-chew*5,35,52*wide+4*wink,.21,open,pupil,mix(dx,2.94,cross),mix(dy,1.27,cross))
+ if(wink<.91)eye(47,-36-chew*4,37,54*wide,.22,open*(1-wink),pupil,mix(dx,-.85,cross),mix(dy,1.26,cross))
  else line('M17 -27Q42 -62 80 -36Q44 -47 17 -27Z',10,cream)
- within(-15,-97-b-14*shock+8*anticipation-11*wink,-.06-.38*eat-.12*wink)
+ within(-15,-97-b-14*shock+8*anticipation-11*wink-11*puzzledLook+9*cross,-.06-.38*eat-.12*wink)
  draw('M-48 20C-43 -3 -20 -20 7 5Q-28 -4 -48 20',cream,null);end()
- within(58,-101+b-12*shock+25*wink,.03+.33*eat+.26*wink)
+ within(58,-101+b-12*shock+25*wink+11*puzzledLook-8*cross,.03+.33*eat+.26*wink)
  draw('M-30 7C-3 -23 26 -7 35 18Q5 -4 -30 7',cream,null);end()
  cheek(-81-10*puff,26-7*puff,1);cheek(95+10*puff,19-6*puff,-1)
  if(puff>.002){
   for(const s of [-1,1]){
-   within(80*s,51,.14*s,puff*1.33*s,puff*(1.34+.12*chew))
+   // One cheek catches dinner first. Air shifts to the other one
+   // just before the outburst and they deflate in the same order.
+   const pressure=s<0?pulse(z,4.31,4.57,5.53,5.71):pulse(z,4.46,4.78,5.64,5.84)
+   if(pressure<.005)continue
+   const sway=s*.17*sin((z-4.61)*16)*pulse(z,4.31,4.56,4.94,5.27)
+   within(s*(80+8*sway),51-6*sway,.14*s,pressure*(1.33+sway)*s,pressure*(1.34+.11*chew+sway))
    oval(0,4,44,43,cream,ink,3)
    draw('M-40 16Q-7 51 40 -1Q45 35 9 45Q-28 52 -40 16',shadow,null)
    line('M-13 -5L-3 -16M-3 -1L7 -12M7 0L13 -8',3.2,fire)
@@ -939,6 +1186,7 @@ function face(A,mini=false,wink=0){
   }
  }
  lips(A)
+ if(!mini)stray(A)
  end();end()
 }
 
@@ -1001,13 +1249,124 @@ function forkHand(A){
  end();fist();end();end()
 }
 
+// The delinquent pigeon. The very tip of his bill is the grab point.
+function pigeon(time){
+ const a=T*3.6*time, flap=sin(a), drag=sin(a-.78)
+ const slate='#607698', pearl='#d4e5e4', grey='#9aafc4', plum='#38314b', jade='#23a6a6'
+ within(0,0,.04*sin(a-1.4))
+ // Far wing beats a fraction ahead of the visible one.
+ within(55,4,-.89-.96*sin(a+.1),.96,1.10)
+ draw('M-6 7 Q-7 -23 16 -26 Q36 -30 68 -17 C88 -8 77 3 55 -1 Q72 12 42 10 Q40 18 22 11 Q8 17 -6 7Z',slate,ink,4)
+ draw('M20 -24Q43 -25 69 -15Q43 -21 20 -19ZM45 -12L70 -7L42 -8Z',cream,null)
+ draw('M23 -24 Q34 -19 30 -7 L24 1 Q29 -16 15 -23Z',plum,null)
+ end()
+ // Fan tail, shoestring legs.
+ within(83,6,-.15+.13*drag)
+ draw('M-3 6 Q44 -22 52 -8 Q54 -2 42 0 Q60 2 42 12 Q22 21 -2 16Z',plum,ink,4)
+ draw('M5 5 Q39 -14 45 -9 L37 -2 L47 4 Q35 12 12 14Z',grey,null)
+ line('M15 7L45 -1M31 -4L34 0M34 2L39 9',3)
+ end()
+ for(const f of [-1,1]){
+  within(75+7*f,19,.28+f*.29*cos(a*.5))
+  const leg='M-1 0Q11 13 27 8 M28 8L35 0 M27 8L40 7 M27 8L35 15'
+  line(leg,9);line(leg,4.5,'#f86436')
+  if(f===1){
+   // Some people clearly have no intention of paying you back.
+   within(28,8,.44+.23*sin(a*.86))
+   draw('M0 -6 C15 -14 24 -12 42 -17 L47 6Q32 14 1 10Z','#bdec78',ink,3.5)
+   line('M9 6Q18 10 43 3L40 -12Q23 -10 7 -6',1.8,'#275249')
+   oval(25,-1,8,9,'#235a44')
+   line('M27 -5Q18 -4 25 -1T23 3M25 -7V5',2,cream)
+   end()
+   line('M27 6L34 11',7);line('M27 6L34 11',3.6,'#f86436')
+  }
+  end()
+ }
+ // Belly, iridescent collar, and swept-back crest.
+ draw('M16 -3 C10 -25 26 -38 45 -32 Q57 -43 65 -34 L55 -28 Q74 -29 60 -18 C64 -5 85 -11 105 8 Q112 19 94 22 C77 39 38 40 25 20 Q19 11 16 -3Z',grey,ink,4.6)
+ draw('M31 15Q45 39 91 21Q79 33 56 33Q34 31 31 15Z',cream,null)
+ draw('M16 -3 C10 -25 26 -38 45 -32 Q57 -43 65 -34 L55 -28 Q74 -29 60 -18 Q62 -10 73 -9 Q68 9 54 15 L56 9Q45 24 39 20L41 15L32 22Q18 14 16 -3Z',slate,ink,4)
+ draw('M24 7 Q46 15 61 -16 L66 -10 Q64 3 50 9 L53 3 Q39 21 24 7Z',jade,null)
+ draw('M39 5 Q47 3 49 -7 Q50 1 44 4 L56 -5 Q47 10 37 8Z',aqua,null)
+ draw('M36 15Q47 11 58 3Q56 9 48 13L47 10Q43 16 36 15Z','#d990be',null)
+ line('M21 -26 Q32 -36 44 -30L51 -33',2.3,cream)
+ // Two wing joints let the primaries fold and trail on the recovery.
+ within(66,1,-.35-.95*flap)
+ within(17,0,.05+.39*(flap-drag),.91+.12*cos(a),1)
+ draw('M-18 -5 C-19 -29 10 -29 24 -24 C54 -19 72 -30 69 -17 Q67 -10 51 -8 C71 -9 56 8 37 6 Q50 13 27 15 C24 23 -20 15 -18 -5Z',plum,ink,4.4)
+ draw('M17 -20Q40 -17 64 -20Q54 -12 20 -12L51 -6Q43 1 17 -3L34 7L12 8Z',slate,null)
+ line('M20 -20 Q44 -17 62 -21',2.5,cream)
+ end()
+ draw('M-8 4 C-9 -17 11 -29 31 -24 Q50 -16 31 -10 Q47 -4 31 3 Q42 13 21 13 Q3 17 -8 4Z',pearl,ink,4)
+ draw('M-2 2 Q14 -10 28 -10 Q44 -3 27 0 Q33 12 12 11 Q2 10 -2 2Z',grey,null)
+ draw('M17 -21 Q33 -10 22 11 L15 11 Q22 -8 10 -16ZM27 -22 Q43 -16 30 -10 Q41 -2 29 4 Q36 -10 23 -22Z',ink,null)
+ line('M3 -9Q12 -21 23 -21',2.5,cream)
+ end()
+ // Butter wouldn't melt.
+ oval(31,-14,15.8,16,cream,ink,3.2,.33)
+ oval(27,-12,8,10,ink)
+ oval(26,-15,3.1,3.3,cream)
+ draw('M9 -26 Q16 -27 24 -22 Q34 -35 48 -28 Q32 -26 26 -16 Q14 -18 9 -26Z',ink,null)
+ draw('M0 0 Q4 -11 21 -7 Q26 -1 34 -1 Q23 14 0 0Z','#f48126',ink,3.6)
+ draw('M0 0 Q6 -12 21 -7 Q24 -3 34 -1 Q19 4 0 0Z',gold,ink,3)
+ draw('M10 -7 Q14 -16 20 -9 Q25 -7 21 -4Z',cream,ink,2.4)
+ line('M31 -6Q38 -4 36 2',2.6)
+ end()
+}
+
+// Intercept the same tossed meatball. The beak, bill and ball share the
+// contact point even when a replay starts on a different fork swing.
+function theft(A,x,y){
+ const z=A.z
+ const entry=span(z,6.12,7.04),depart=clamp((z-7.04)/1.16)
+ const approach=clamp((z-6.12)/.92)
+ const dive=sin(PI*entry)
+ const away=depart*(.61+.39*depart)
+ const tuck=pulse(z,6.93,7.055,7.08,7.35)
+ const scale=(phone?1.14:1.01)*(1+.11*tuck)
+ const bx=mix(mix(W+20,x+19,1-(1-approach)**1.45),-224,away)
+ const by=mix(mix(phone?551:188,y,entry),phone?582:262,depart)
+   -dive*(phone?48:24)+11*sin(PI*depart*4)+16*tuck
+ const angle=.08*sin(PI*entry)-.19*sin(PI*depart)-.17*tuck
+ if(depart>0){
+  within(bx-18,by+1,angle+sin(z*19)*.18,1.28)
+  meatball();napoli(-1,-10,.53,-.19);end()
+ }
+ within(bx,by,angle,scale*(1+.07*tuck),scale*(1-.09*tuck))
+ if(approach>.2&&depart<.76){
+  const streak=pulse(z,6.31,6.54,7.62,7.91)*(1-tuck)
+  if(streak>.01){
+   within(161,5,0,streak)
+   line('M-14 -4L39 -6M2 -17L62 -18',3,cream)
+   line('M1 7L24 7',3,gold);end()
+  }
+ }
+ pigeon(z-6.06);end()
+ if(tuck>.01){
+  for(const [u,v] of [[-28,-42],[1,43],[-55,-19]]){
+   star(bx+u,by+v,tuck*17,ink,.16);star(bx+u,by+v,tuck*13,gold,.16)
+  }
+ }
+}
+function puzzled(z){
+ const doubleTake=pulse(z,7.46,7.69,8.54,8.86)
+ if(!heist||doubleTake<=0)return
+ const pop=doubleTake+.19*spring(z-7.65,8,24)
+ within(X+R*.94,Y-R*.93,.16+spring(z-7.71,6,21)*.25,pop)
+ const q='M-26 -13C-33 -56 39 -53 26 -14C21 0 3 -3 5 12L-11 13C-16 -7 9 -13 7 -23Q3 -36 -8 -22L-8 -13Z'
+ draw(q,ink,cream,10)
+ draw(q,gold,ink,5)
+ oval(-2,29,10,10,ink,cream,5)
+ oval(-2,29,8,8,gold,ink,4);end()
+}
+
 // The fork keeps a little marinara on the tines. The first meatball
 // goes down with the noodles. The last lands back on the fork, waits
 // a beat and gets a second, much smaller gulp.
 function encore(A){
  const {t,z,hook,angle,mouth}=A
  if(journey>0)return
- const ready=serving(A),feed=ready*(1-span(z,2.78,3.13)+span(z,5,5.4))
+ const ready=serving(A),feed=ready*(1-span(z,2.78,3.13))
  if(feed>0||(z>3.12&&z<3.26)){
   const swing=10*sin(t*4.1)+21*sin(PI*span(z,1.6,2.1))
   if(feed>.001){
@@ -1017,15 +1376,16 @@ function encore(A){
    noodle(q,13)
    end()
   }
-  const f=span(z,2.77,3.26)-span(z,5,5.4)
-  const r=(46+swing)*ready*R/155,h=77*ready*R/155,k=ready*(1-span(z,3.11,3.26)+span(z,5,5.4))
+  const f=span(z,2.77,3.26)
+  const r=(46+swing)*ready*R/155,h=77*ready*R/155,k=ready*(1-span(z,3.11,3.26))
   const mx=hook[0]+r*cos(angle)-h*sin(angle),my=hook[1]+r*sin(angle)+h*cos(angle)
   within(mix(mx,mouth[0],f),mix(my,mouth[1],f),angle-.23+sin(4.1*t)*.17+2*f,1.63*k)
   meatball();napoli(-1,-11,.55,-.14);end()
  }
  const ret=span(z,5.46,5.99)
- if(z<5.46||z>7.78)return
- const go=clamp((z-6.7)/.76)
+ if(z<5.46||z>(heist?8.22:7.78))return
+ const grab=heist&&z>7.04
+ const go=clamp(((grab?7.04:z)-6.7)/.76)
  const catchIt=spring(z-5.99,7,21)
  // At release the wrist stops steering the flight. Retain the pose
  // at takeoff even when the animation is scrubbed or resumed.
@@ -1034,11 +1394,12 @@ function encore(A){
  const size=span(z,5.46,5.64)*(1-span(go,.91,1))
  // The last fraction of its flight accelerates into the little round
  // mouth, keeping the ball outside the silhouette of the eyes.
- const x=mix(mix(mouth[0],sx,1-(1-ret)**2),mouth[0],.48*go+.52*go**8)
- const y=mix(mix(mouth[1],sy,ret),mouth[1],go)
-  -(phone?61:94)*sin(PI*ret)-(phone?88:99)*4*go*(1-go)
+ const target=grab?acting(7.04,t-(z-7.04)).mouth:mouth
+ const x=mix(mix(target[0],sx,1-(1-ret)**2),target[0],.48*go+.52*go**8)
+ const y=mix(mix(target[1],sy,ret),target[1],go)
+  -(phone?61:94)*sin(PI*ret)-((phone?88:99)+(heist?(phone?42:28):0))*4*go*(1-go)
  const stretch=.13*sin(PI*ret)+.18*catchIt+.16*go
- if(size>.001){
+ if(!grab&&size>.001){
   if(ret<1||go>0){
    const streak=sin(PI*(1-ret+go))
    const theta=go?Math.atan2(-.92+go*.59,-.12-go**6):Math.atan2(sy-mouth[1]-260*cos(PI*ret),sx-mouth[0])+PI
@@ -1049,6 +1410,7 @@ function encore(A){
   within(x,y,-5*(1-ret)+go*5+.07*sin(9*t),size*1.33*(1-stretch),size*1.33*(1+stretch))
   meatball();napoli(-1,-10,.53,-.19);end()
  }
+ if(heist){if(z>=6.12)theft(A,x,y);return}
  const pop=sin(PI*span(z,7.42,7.77))
  if(pop>.001){
   for(let s of [-1,1]){
@@ -1160,7 +1522,9 @@ function paintFrame(t){
  c.beginPath();c.setTransform(scaleX,0,0,scaleY,0,0)
  c.globalAlpha=1;c.globalCompositeOperation='source-over'
  c.lineJoin=c.lineCap='round'
- const A=acting(journey>0||at('punch').hidden?8:phase,t)
+ const A=acting(journey>0||watch.hidden?rest:phase,t)
+ A.letters=alphabet.map((_,i)=>place(i,A))
+ A.rex=rexPose(A,serving(A))
  sky(t,A.wind)
  // The shoulders disappear behind the rim. Keep the fork and its
  // spaghetti in front so the tines can still reach the mouth.
@@ -1180,6 +1544,7 @@ function paintFrame(t){
  }
  if(spit)title(A)
  encore(A)
+ puzzled(A.z)
  tear()
  if(journey<.25){
   within(X,Y,0,1-smooth(journey*4));c.translate(-X,-Y)
@@ -1243,8 +1608,24 @@ function beginWink(){
  winkFrame=requestAnimationFrame(step)
 }
 const meal=at('meal'), biteButton=at('bite'), watch=at('encore'), pauseButton=at('coverPause')
-const lead=1.5, firstBeat=1.12, finish=7.8, refillStart=16.65, refillEnd=18.25, cycle=18.4
+const lead=1.5, firstBeat=1.12, finish=9.82, rest=14
+const trackEnd=()=>heist?7.23:7.8
 let paused=false, manual=false, audible=false
+// The opening gets one performance in this tab, even on a reload. The
+// animation clock keeps ticking after the story clock has reached rest.
+let performed=document.documentElement.dataset?.seen==='yes', replayCount=0
+if(performed)phase=rest
+// A rare first visit, or a guarantee for anyone who plays it five times.
+let heist=!performed&&Math.random()<1/8
+function rememberShow(){
+ if(performed)return
+ performed=true
+ try{sessionStorage.setItem('empCoverPlayed','yes')}catch{}
+}
+function settle(){
+ phase=rest;heist=false;highlightSpot=-1;touchedAt=clock
+ highlight(false)
+}
 let audio, buffer, loading, voice, mediaOnly=false, mediaToken=0, mediaActive=false
 function control(button,label,icon){
  button.title=label
@@ -1260,7 +1641,78 @@ function highlight(value){
  manual=value
  watch.classList.toggle('active',value)
 }
+// Only one mix of short accents can be audible. Stop it along with
+// the narration when the cover yields to a game, a reader or another tab.
+let accent
+function hush(){
+ if(!accent)return
+ const {context,bus}=accent
+ accent=null
+ const now=context.currentTime
+ bus.gain.cancelScheduledValues(now)
+ bus.gain.setTargetAtTime(0,now,.003)
+}
+function mixer(context){
+ hush()
+ const bus=context.createGain()
+ bus.connect(context.destination)
+ accent={context,bus}
+ return bus
+}
+function releaseBus(source,bus){
+ source.onended=()=>{
+  bus.disconnect()
+  if(accent?.bus===bus)accent=null
+ }
+}
+function playLick(){
+ try{
+  const ac=window.empAudio?.context?.()||audio
+  if(ac?.state!=='running'||!ac.createOscillator)return
+  const bus=mixer(ac),now=ac.currentTime
+  // Three picked notes and a bent third. Short second partials add a
+  // bright attack while the last string keeps ringing.
+  for(const [j,hz] of [164.81,196,220].entries()){
+   const start=now+j*.22
+   for(const h of [1,2]){
+    const osc=ac.createOscillator(),env=ac.createGain()
+    osc.type=h===1?'triangle':'sine'
+    osc.frequency.setValueAtTime(hz*h*.99,start)
+    osc.frequency.exponentialRampToValueAtTime(hz*h,start+.014)
+    if(j===2)osc.frequency.exponentialRampToValueAtTime(246.94*h,start+.18)
+    const tail=h===2?.11:j===2?.58:.26
+    env.gain.setValueAtTime(0,start)
+    env.gain.linearRampToValueAtTime(h===1?.135:.046,start+.006)
+    env.gain.exponentialRampToValueAtTime(.0001,start+tail)
+    osc.connect(env).connect(bus)
+    if(j===2&&h===1)releaseBus(osc,bus)
+    osc.start(start);osc.stop(start+tail+.01)
+   }
+  }
+ }catch{hush()}
+}
+function lastSlurp(){
+ if(!audible||heist||!buffer||audio?.state!=='running'||!buffer.duration)return
+ const late=phase-8.66
+ if(late<0||late>.24)return
+ const start=audio.currentTime,end=start+.33-late
+ const node=audio.createBufferSource(),bus=mixer(audio)
+ node.buffer=buffer
+ node.playbackRate.value=1.25
+ node.connect(bus)
+ bus.gain.setValueAtTime(0,start)
+ bus.gain.linearRampToValueAtTime(.72,start+.012)
+ bus.gain.setValueAtTime(.72,end-.04)
+ bus.gain.linearRampToValueAtTime(0,end)
+ releaseBus(node,bus)
+ node.start(start,lead+3.98+late*1.25)
+ node.stop(end)
+}
 function stopAudio(){
+ hush()
+ stopTrack()
+}
+function stopTrack(){
  if(voice){
   const {source,gain}=voice
   voice=null
@@ -1274,7 +1726,7 @@ function stopAudio(){
 function setSound(value){
  audible=value
  control(biteButton,value?'Mute sound':'Turn on sound',value?'sound':'quiet')
- at('feed').disabled=at('punch').hidden&&!audible
+ at('feed').disabled=watch.hidden&&!audible
  if(!value)stopAudio()
 }
 setSound(!!window.empAudio?.enabled)
@@ -1308,8 +1760,8 @@ meal.onended=()=>{
 meal.onerror=()=>{if(mediaActive)setSound(false)}
 function sleeping(){return document.hidden||document.documentElement.classList.contains('still')}
 function syncAudio(){
- if(!audible||paused||!ready||journey||sleeping()||phase>=finish){
-  stopAudio();return
+ if(!audible||paused||!ready||journey||sleeping()||phase>=trackEnd()){
+  stopTrack();return
  }
  const offset=lead+phase
  if(mediaOnly){
@@ -1324,20 +1776,21 @@ function syncAudio(){
  source.connect(gain).connect(audio.destination)
  gain.gain.setValueAtTime(0,now)
  gain.gain.linearRampToValueAtTime(1,now+.008)
- source.start(now,offset)
+ source.start(now,offset,trackEnd()-phase)
  voice={source,gain,start:now-offset}
 }
 function dock(paint=true){
  const a=canvas.parentElement.getBoundingClientRect(),b=lucky.getBoundingClientRect()
  const start=phone?.24:.14
  let u=ready&&a.height>0?clamp((-a.top/a.height-start)/(.91-start)):0
- if(at('punch').hidden)u=u<.5?0:1
+ if(watch.hidden)u=u<.5?0:1
  if(journey===u&&docked)return
  const previous=journey
  journey=u;docked=true
  if(spots)spots[5].hidden=!!u
  if(journey&&!previous){
   freeze();resetBookmark()
+  if(!paused&&!watch.hidden){settle();rememberShow()}
  }
  cueWink()
  at('coverControls').style.visibility=u>.065?'hidden':''
@@ -1392,19 +1845,30 @@ function freeze(){
 function tick(now){
  frameId=0
  if(!ready||journey||paused||sleeping())return
- if(last&&now-last<(phase>=8.3&&phase<refillStart?28:14)){schedule();return}
+ if(last&&now-last<(phase>=finish&&clock-touchedAt>1.2?31:14)){schedule();return}
  if(resetSurface(ctx)){recover();return}
- const dt=last?min(.35,max(0,now-last)*.001):0
+ // Between the recorded track and the final grin, hold at least a
+ // couple of frames on the reaction even on a very slow device.
+ const tail=phase>=trackEnd()&&phase<finish
+ const dt=last?min(tail?.12:.35,max(0,now-last)*.001):0
  last=now
  clock+=dt
- // A slow paint must never cause a seek through the slurp or burp.
- // Sample the playing soundtrack directly until it reaches the quiet hold.
+ // A sound source can finish during a stalled frame. Its clock only
+ // owns the recorded portion, never the silent beat or the next cue.
+ const previous=phase
  if(voice&&audio.state!=='running')stopAudio()
- if(voice)phase=max(phase,min(finish,audio.currentTime-voice.start-lead))
+ if(voice)phase=max(phase,min(trackEnd(),audio.currentTime-voice.start-lead))
  else if(mediaActive&&!meal.paused&&!meal.seeking&&meal.readyState>=2)
-  phase=max(phase+dt,min(finish,meal.currentTime-lead))
- else phase=(phase+dt)%cycle
- if(manual&&phase>=finish)highlight(false)
+  phase=min(trackEnd(),max(phase+dt,meal.currentTime-lead))
+ else phase=min(rest,phase+dt)
+ if(previous<8.66&&phase>=8.66)lastSlurp()
+ if(phase>=finish){
+  if(manual)highlight(false)
+  rememberShow()
+  if(phase===rest&&spots&&touch.matches&&clock-touchedAt>8){
+   greet((highlightSpot+1)%5,true)
+  }
+ }
  syncAudio()
  const ease=1-Math.exp(-7*dt)
  lookX+=(aimX-lookX)*ease;lookY+=(aimY-lookY)*ease
@@ -1413,10 +1877,10 @@ function tick(now){
 }
 function run(){
  dock();cueWink()
- at('feed').disabled=at('punch').hidden&&!audible
+ at('feed').disabled=watch.hidden&&!audible
  if(sleeping()){
   freeze()
-  if(at('punch').hidden&&ready){highlight(false);setPaused(false);phase=8;scene(clock)}
+  if(watch.hidden&&ready){settle();setPaused(false);scene(clock)}
  }else{
   // A game or TV session may have unlocked sound while the cover slept.
   if(audible&&ready&&!journey&&!paused&&!loading&&window.empAudio?.active)unlock()
@@ -1424,12 +1888,13 @@ function run(){
  }
 }
 function replay(){
- if(at('punch').hidden){
+ if(watch.hidden){
   if(audible){stopAudio();mediaPlay(lead+firstBeat)}
   return
  }
  freeze();resetBookmark();setPaused(false)
- phase=firstBeat
+ phase=firstBeat;highlightSpot=-1;touchedAt=clock
+ heist=++replayCount%5===0
  highlight(true)
  unlock()
  if(journey){
@@ -1444,7 +1909,7 @@ function replay(){
  scene(clock)
  syncAudio();schedule()
 }
-at('punch').onclick=watch.onclick=at('feed').onclick=replay
+watch.onclick=at('feed').onclick=replay
 pauseButton.onclick=()=>{
  setPaused(!paused)
  if(paused)freeze()
@@ -1454,8 +1919,7 @@ biteButton.onclick=()=>{
  if(window.empAudio)window.empAudio.set(!audible)
  else setSound(!audible)
  if(!audible)return
- if(at('punch').hidden){mediaPlay(lead+firstBeat);return}
- if(!paused&&(journey||(phase>=finish&&phase<refillStart))){replay();return}
+ if(watch.hidden){mediaPlay(lead+firstBeat);return}
  unlock()
  syncAudio()
 }

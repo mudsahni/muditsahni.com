@@ -23,7 +23,7 @@ function setMotion(){
  root.classList.toggle('reduced',reduce);
  root.classList.toggle('paused',pause);
  root.classList.toggle('still',pause||!inView);
- $('#punch').hidden=$('#encore').hidden=reduce;
+ $('#encore').hidden=reduce;
  $('#motion').textContent=reduce?'Resume motion':'Pause motion';
 }
 preferLess.addEventListener('change',()=>{reduce=preferLess.matches;setMotion()});
@@ -181,7 +181,7 @@ function loadAsset(name){
  const css=name.endsWith('.css');
  const el=document.createElement(css?'link':'script');
  if(css){el.rel='stylesheet';el.href='/'+name+'?v=1'}
- else el.src='/'+name+'.js?v=24';
+ else el.src='/'+name+'.js?v='+(name==='cover'?25:24);
  const task=new Promise((ok,fail)=>{
   el.onload=ok;
   el.onerror=()=>{assets.delete(name);el.remove();fail(new Error('Unable to load '+name))};
@@ -213,7 +213,7 @@ function activateCover(){
  for(const el of $$('#home [data-src]'))if(!el.getAttribute('src'))el.src=el.dataset.src;
  loadAsset('cover').then(()=>root.classList.add('illustrated')).catch(()=>{
   coverStarted=false;
-  $('#encore').onclick=activateCover;$('#feed').onclick=activateCover;$('#punch').onclick=activateCover
+  $('#encore').onclick=activateCover;$('#feed').onclick=activateCover
  })
 }
 function activateIssue(){
@@ -363,6 +363,12 @@ function navigate(id,origin){
  if(location.pathname+location.hash!==href)history.pushState(state,'',href);
  else history.replaceState(state,'',href);
  route(id,state)
+ if(origin===$('#showCover')&&!reduce){
+  const key=cursor
+  assets.get('cover')?.then(()=>{
+   if(key===cursor&&!reduce)$('#encore').click()
+  },()=>{})
+ }
 }
 function dismiss(){
  if(history.state?.modal){snapshot();history.go(-(history.state.depth||1));return}

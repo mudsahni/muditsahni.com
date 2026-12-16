@@ -10,25 +10,34 @@
 <link rel="alternate" type="application/rss+xml" title="Eat My Puke" href="/rss.xml">
 <link rel="preload" href="/fonts/DMSans_700Bold.woff" as="font" crossorigin>
 <link rel="preload" href="/fonts/BarlowCondensed_700Bold.woff" as="font" crossorigin>
-<link rel="stylesheet" href="/style.css?v=19">
+<link rel="stylesheet" href="/style.css?v=20">
 <script>
-try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}
+try{
+ document.documentElement.dataset.edition=localStorage.empEdition||'day'
+ if(localStorage.empPause==='yes')document.documentElement.dataset.motionOff='yes'
+}catch{}
+try{
+ if(sessionStorage.getItem('empCoverPlayed')==='yes')document.documentElement.dataset.seen='yes'
+}catch{}
+if(document.documentElement.dataset.seen||document.documentElement.dataset.motionOff||matchMedia('(prefers-reduced-motion: reduce)').matches)
+ document.documentElement.dataset.stillCover='yes'
 if(location.pathname!=='/'||(location.hash&&location.hash!=='#cover')){
  document.documentElement.classList.add('compact')
 }else{
  const print=document.createElement('link')
  print.rel='preload';print.as='image';print.fetchPriority='high'
- print.href='/art/opening-'+(matchMedia('(max-width:716px)').matches?'phone':'wide')+'.webp?v=4'
+ const still=document.documentElement.dataset.stillCover
+ print.href='/art/'+(still?'settled-':'opening-')+(matchMedia('(max-width:716px)').matches?'phone':'wide')+'.webp?v=4'
  document.head.append(print)
 }
 </script>
 <script defer src="/archive.js?v=7"></script>
 <link rel="stylesheet" href="/riff.css?v=1">
 <link rel="stylesheet" href="/fresh.css?v=1">
-<link rel="stylesheet" href="/hotspots.css?v=1">
+<link rel="stylesheet" href="/hotspots.css?v=2">
 <script defer src="/audio-pref.js?v=1"></script>
 <script defer src="/reading.js?v=1"></script>
-<script defer src="/app.js?v=19"></script>
+<script defer src="/app.js?v=20"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -84,18 +93,23 @@ main,.utilities,.seconds,#motion,.skip{display:none}
     <source media="(max-width:716px)" data-srcset="/art/sky-phone.webp">
     <img id="coverSky" data-src="/art/sky-wide.webp" alt="">
    </picture>
-   <canvas id="cosmos" role="img" aria-label="A black hole twirls spaghetti off the words EAT MY. The noodles are tangled with a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips one last meatball into the black hole’s mouth.">Eat My Puke</canvas>
+   <canvas id="cosmos" role="img" aria-label="A black hole twirls spaghetti off the words EAT MY. The noodles are tangled with a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips a last meatball into the air. Watch out for pigeons.">Eat My Puke</canvas>
    <picture class="opening" aria-hidden="true">
     <source media="(max-width:716px)" data-srcset="/art/opening-phone.webp?v=4">
     <img data-src="/art/opening-wide.webp?v=4" alt="" fetchpriority="high">
    </picture>
    <script>
+   if(document.documentElement.dataset.stillCover){
+    const picture=document.querySelector('.opening')
+    const source=picture.querySelector('source'),print=picture.querySelector('img')
+    source.dataset.srcset=source.dataset.srcset.replace('opening-','settled-')
+    print.dataset.src=print.dataset.src.replace('opening-','settled-')
+   }
    if(!document.documentElement.classList.contains('compact')){
     for(const el of document.querySelectorAll('#home [data-srcset]'))el.srcset=el.dataset.srcset
     for(const el of document.querySelectorAll('#home [data-src]'))el.src=el.dataset.src
    }
    </script>
-   <button id="punch" aria-label="Replay the title"></button>
    <div id="coverMap" role="group" aria-label="Explore the cover">
     <a href="/topics/history/" aria-label="Colosseum, explore history" data-label="History"></a>
     <a href="/topics/" aria-label="Temple, browse all topics" data-label="All topics"></a>

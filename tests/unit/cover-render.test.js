@@ -9,7 +9,7 @@ import { test } from 'vitest'
 const script = readFileSync('edition/static/cover.js','utf8')
 function cover() {
   const elements = {}, frames = new Map(), timers = new Map()
-  let token=0, now=1, printed=false, checks=0, clears=0, art, size=393, resize
+  let green=0, pasta=0, token=0, now=1, printed=false, checks=0, clears=0, art, size=393, resize
   const faults={blank:false,lost:false,denied:false}
   class Events {
     events={}
@@ -34,11 +34,13 @@ function cover() {
     ...pen,
     clearRect(x,y,w,h){
       assert.deepEqual([x,y,w,h],[0,0,stage.width,stage.height])
-      printed=false;clears++
+      printed=false;green=pasta=0;clears++
     },
     isContextLost(){return faults.lost},
     drawImage(source,sx,sy,w,h){
       assert.equal(source,art,'the frame must not depend on copying detached canvases')
+      if(sy===560&&w===448)green++
+      if(sy===1082&&w===427)pasta++
       if(sx===0 && sy===0 && w===1668 && h===560 && !faults.blank) printed=true
     },
     getImageData(){
@@ -83,7 +85,7 @@ function cover() {
   const live=()=>stage.classList.contains('live')
   function advance(n){for(let i=0;i<n;i++)pop(frames)}
   return {el,stage,sky,window,document,live,frames,timers,faults,advance,retry:()=>pop(timers),
-    stats:()=>({checks,clears}),resize(w){size=w;resize([{contentRect:{width:size}}])}}
+    stats:()=>({checks,clears,green,pasta}),resize(w){size=w;resize([{contentRect:{width:size}}])}}
 }
 
 test('every frame clears the entire foreground and keeps it above the caption',()=>{
@@ -98,7 +100,26 @@ test('every frame clears the entire foreground and keeps it above the caption',(
   assert.equal(c.timers.size,0)
 })
 
-test('silent loss during a refill shows the print, then restores one animation loop',()=>{
+test('the bite runs once and all four letters remain on stage until an explicit replay',()=>{
+  const c=cover()
+  assert.equal(c.stats().pasta,4)
+  c.advance(105)
+  for(let i=0;i<430;i++){
+    c.advance(1)
+    assert(c.live())
+    assert.equal(c.stats().green,4)
+    assert.equal(c.stats().pasta,0)
+  }
+  for(let i=0;i<5;i++){
+    c.el('encore').onclick()
+    assert.equal(c.stats().pasta,4)
+    c.advance(102)
+    assert(c.live())
+    assert.equal(c.stats().green,4)
+  }
+})
+
+test('silent loss during the settled title shows the print, then restores one animation loop',()=>{
   const c=cover()
   c.advance(168)
   c.faults.blank=true

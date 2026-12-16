@@ -6,7 +6,7 @@ import { test } from 'vitest'
 // Exercise the shipped event handlers with a controllable media element.
 // Replace only the drawing and layout work, keeping the real frame scheduler.
 const source = readFileSync('edition/static/cover.js', 'utf8')
-function playback(decoded=false,enabled=false) {
+function playback(decoded=false,enabled=false,seen=false) {
   const buttons = {}
   const at = id => buttons[id] ??= {
     classList: { toggle() {} }, setAttribute() {}, querySelector() { return this }
@@ -45,19 +45,20 @@ function playback(decoded=false,enabled=false) {
   const api = runInNewContext(`
     let ready=true, journey=0, clock=0, phase=0, last=0, frameId=0
     let aimX=0, aimY=0, lookX=0, lookY=0, plates=[], ctx={lineCap:'round'}
+    let highlightSpot=-1, touchedAt=-10, spots=null
     function scene() {}
     function resetBookmark() {}
     ${source.slice(source.indexOf('const meal='),source.indexOf('function dock('))}
     ${source.slice(source.indexOf('function resetSurface('),source.indexOf("window.addEventListener('pointermove'"))}
     if(decoded){audio=new window.AudioContext();buffer={};loading=true}
     schedule()
-    ;({get phase(){return phase},get active(){return manual},
+    ;({get phase(){return phase},get clock(){return clock},get heist(){return heist},get active(){return manual},
        get enabled(){return audible}, get paused(){return paused},get stops(){return countStops()}})
   `, {
     decoded, window:{AudioContext:decoded?AudioContext:undefined,empAudio}, countStops:()=>stops,
     cancelAnimationFrame() { next=null },
     at, min: Math.min, max: Math.max,
-    document: { documentElement: { classList: { contains: () => false } } },
+    document: { documentElement: { dataset:{seen:seen?'yes':''}, classList: { contains: () => false } } },
     requestAnimationFrame(fn) { assert.ok(!next, 'duplicate frame loop'); next=fn; return 1 }
   })
   function frames(n, ms=20) {
@@ -102,9 +103,9 @@ test('replay interrupts slurp, burp, pause and rapid repeats immediately', () =>
   pause()
   for (let i=0; i<40; i++) replay()
   assert.equal(api.paused, false)
-  frames(329)
+  frames(430)
   assert.ok(api.active)
-  frames(10)
+  frames(14)
   assert.equal(api.active, false)
 })
 
@@ -117,6 +118,21 @@ test('a slow paint catches up without restarting the soundtrack', () => {
   assert.equal(starts.length, 1)
   frames(300)
   assert.equal(api.stops, 1)
+})
+
+test('a stalled frame can finish the recording without skipping the visual punchline', () => {
+  const {api, replay, frames, starts}=playback(true,true)
+  replay()
+  frames(1)
+  frames(1,18000)
+  assert.equal(api.phase,7.8)
+  assert.equal(api.stops,1)
+  assert.ok(api.active)
+  frames(1,600)
+  assert.ok(api.phase>7.8&&api.phase<8)
+  frames(140)
+  assert.ok(!api.active)
+  assert.equal(starts.length,1)
 })
 
 test('mute survives replay and changing sound while paused does not move the frame', () => {
@@ -145,13 +161,44 @@ test('mute survives replay and changing sound while paused does not move the fra
   assert.equal(starts[2], api.phase+1.5)
 })
 
-test('enabling sound during the quiet hold starts a fresh bite', () => {
-  const { api, frames, sound } = playback(true)
-  frames(500)
-  assert.ok(api.phase>8)
+test('the finished cover stays readable through idle, sound and a same-tab reload', () => {
+  const { api, frames, sound, starts } = playback(true)
+  frames(900)
+  const pose=api.phase, clock=api.clock
+  assert.ok(pose>9.8)
   sound()
-  assert.equal(api.phase, 1.12)
+  assert.equal(api.phase,pose)
   assert.ok(api.enabled)
+  frames(6000)
+  assert.equal(api.phase,pose)
+  assert.equal(starts.length,0)
+  assert.ok(api.clock>clock+110,'the sky keeps moving')
+  const tab=playback(true,true,true)
+  assert.equal(tab.api.phase,pose)
+  tab.frames(500)
+  assert.equal(tab.starts.length,0)
+  tab.replay()
+  tab.frames(2)
+  assert.ok(tab.api.phase<2)
+  assert.equal(tab.starts.length,1)
+})
+
+test('the fifth replay swaps endings and never steals the next performance', () => {
+  const {api,frames,replay,pause,starts}=playback(true,true)
+  for(let i=1;i<=6;i++){
+    replay()
+    frames(300)
+    assert.equal(api.heist,i===5)
+    assert.ok(api.active)
+    const held=api.phase
+    pause();frames(20)
+    assert.equal(api.phase,held)
+    pause()
+    frames(180)
+    assert(!api.active)
+    assert.ok(api.phase>9.8)
+  }
+  assert.equal(starts.length,12)
 })
 
 test('late fallback failures cannot silence a newer play', () => {
@@ -164,7 +211,7 @@ test('late fallback failures cannot silence a newer play', () => {
   assert.equal(audio.paused, false)
 })
 
-test('blocked media leaves the visual loop running', () => {
+test('blocked media leaves the visual performance running', () => {
   const { frames, replay, audio, api, failures } = playback(false,true)
   audio.readyState=0
   replay()

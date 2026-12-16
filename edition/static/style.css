@@ -416,7 +416,6 @@ nav a:is(:hover,[aria-current]):after{transform:scaleX(1) skew(-30deg) rotate(-4
 #cosmos{opacity:0}
 #cosmos.live{opacity:1}
 #cosmos.live+.opening{visibility:hidden}
-#punch{position:absolute;inset:14% 3% 29% 4%;border-radius:21%;outline-offset:4px}
 .caption-box{position:absolute;inset:71.1% 0 auto;color:var(--milk);pointer-events:none}
 .caption-box :is(a,button){pointer-events:auto}
 .tagline{font:700 clamp(.78rem,1.285vw,1.32rem)/1.38 DM,sans-serif;letter-spacing:-.02em;transform:skewX(-7deg)}
@@ -484,7 +483,6 @@ footer :is(a,button):hover,.panelbar button:hover{color:var(--gold)}
  .toolbar:before{display:none}
  .views{top:19px}
  .filters{justify-content:space-between;width:100%}
- #punch{inset:13% 3% 14%}
 }
 @media(max-width:368px){
  .button#startLink{padding:0 11px}
@@ -515,7 +513,6 @@ footer :is(a,button):hover,.panelbar button:hover{color:var(--gold)}
 @media(min-width:717px) and (max-width:980px){.tagline .biteRow{font-size:1em;letter-spacing:.01em}}
 .toolbar h2{z-index:2;pointer-events:none}
 .toolbar h2 svg{transform-origin:center}
-#punch{touch-action:pan-y}
 @media(min-width:717px) and (max-width:865px){
  .caption-box{top:calc(65px + 27.7vw)}
  .cover .actions{margin-top:8px}
