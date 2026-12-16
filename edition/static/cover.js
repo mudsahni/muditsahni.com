@@ -61,7 +61,7 @@ const alphabet=[
  ['P',0,1,-4,65,24,117,.97,.05],
  ['U',144,5,-1,68,70,122,1.04,.08],
  ['K',295,5,1,74,35,74,.91,-.14],
- ['B',452,1,3,66,43,82,1.14,.06]
+ ['E',452,1,3,66,43,82,1.14,.06]
 ]
 // Keep the tap targets in the same coordinate system as the ink. Ignore
 // small idle oscillations and never make a reader chase a flying link.
@@ -312,17 +312,16 @@ function rexPose(A,dinner){
  const {z,t}=A
  const launch=span(z,3.81,4.38),home=span(z,4.948,5.49)
  const away=launch-home
- const px=dinner*26+(phone?94:123)+4*sin(t*1.7)+(phone?.947:1.03)*85
- const py=dinner*8+(phone?296:276)+4*sin(t*1.7)+36
+ const [px,py]=dinner?A.letters[0].base(85,49):[(phone?94:123)+4*sin(t*1.7)+(phone?.947:1.03)*85,(phone?296:276)+4*sin(t*1.7)+36]
  const strain=pulse(z,3,3.55,3.84,4.13)
  const kick=spring(z-5.82,6.8,18)
  const lurch=sin(PI*away)
  const stretchJerk=spring(z-3.53,5.6,24)
- const closeX=px+strain*(phone?-42:127)+15*kick+stretchJerk*(phone?-13:27)
- const closeY=py+strain*(phone?46:-21)+11*kick+stretchJerk*(phone?25:-6)
+ const closeX=px+strain*(phone?-27:127)+15*kick+stretchJerk*(phone?-13:27)
+ const closeY=py+strain*(phone?54:-21)+11*kick+stretchJerk*(phone?25:-6)
  const dx=phone?cubic(closeX,closeX-68,68,A.mouth[0],away):mix(closeX,A.mouth[0],away)
  const dy=phone?cubic(closeY,closeY+165,A.mouth[1],A.mouth[1],away):mix(closeY,A.mouth[1],away)+(z>4.94?31:42)*lurch
- const size=(phone?.85:.895)*(1+.35*dinner)*(1-smooth((away-.45)/.54))*(1+.32*lurch+.15*strain+.15*kick)
+ const size=(phone?.85:.895)*(1+.044*dinner)*(1-smooth((away-.45)/.54))*(1+.32*lurch+.15*strain+.15*kick)
  return {px,py,dx,dy,away,strain,lurch,kick,size}
 }
 function passenger(P,A,dinner){
@@ -331,10 +330,10 @@ function passenger(P,A,dinner){
  pin(4,px,py,away>.01||strain>.1)
  if(size<.01)return
  // His claws are still on the noodle after the last knot is gone.
- const stretch=pulse(z,3.12,3.54,3.88,4.16)
+ const stretch=pulse(z,3.12,3.54,4,4.24)
  if(stretch>0){
   const anchor=P?[P.x-7,P.y]:A.mouth
-  twine([dx-14,dy+26],anchor,t,11*stretch,26*(1-stretch)+5)
+  twine([dx-9*size,dy+31*size],anchor,t,12*stretch,27*(1-stretch)+9+6*sin(z*17))
  }
  const dazed=heist?pulse(z,5.48,5.78,6.23,6.55):pulse(z,5.48,5.78,6.83,7.12)
  const shake=.19*sin((z-6.78)*44)*pulse(z,6.78,6.88,7,7.18)
@@ -409,20 +408,218 @@ function sauce(){
  line('M-19 -5Q-11 -4 -11 -9Q-8 -13 -4 -10M10 -7L15 -6M10 14L10 18',2.6,'#ffbf73')
 }
 
-function serve(L,A){
- const {i,x,y,sx,sy,bank,dist}=L
- const b=sin(A.t*2.3+i*4)
- within(x,y+5*b+7,bank+b*.037+sin(PI*dist)*(.33-.22*i),sx*(1+.019*b),sy*(.97-.03*b))
- c.drawImage(art,i*427,1082,427,385,-122,-110,244,220)
+// Each cubic runs from the loose end to the last bend on the page.
+// Keep the lettering as real lengths of pasta. The long strokes and
+// overpasses peel at slightly different times to open up the braids.
+const recipes=[
+ [ // P
+  [19, 41,157, 6,186,8,118,14,88, 17,55,-2,12,55,12, 98,12,133,4,133,55, 133,116,66,94,23,106],
+  [17, 25,158, 59,142,21,103,38,89, 50,79,86,92,109,80, 129,70,114,28,96,29, 66,31,47,14,34,44, 20,82,63,96,44,120],
+  [17, 48,157, 55,124,18,111,23,87, 26,61,55,69,47,35, 39,5,83,17,106,21],
+  [14, 124,42, 137,89,88,71,67,90, 48,108,3,93,17,62]
+ ],
+ [ // U
+  [19, 111,15, 143,-1,123,69,132,96, 146,172,89,159,55,159, -9,157,22,69,13,32, 6,5,37,3,39,23],
+  [18, 92,16, 82,50,120,67,112,104, 109,134,104,151,64,142, 20,133,27,113,34,79, 41,50,9,40,27,14],
+  [16, 114,12, 96,40,137,56,111,79, 79,108,115,138,66,126, 25,116,66,93,49,57, 40,36,60,29,45,12],
+  [16, 125,47, 121,20,85,34,94,71, 108,122,148,151,78,157, 48,160,33,127,14,109],
+  [14, 17,96, 33,74,57,44,32,27]
+ ],
+ [ // K
+  [19, 119,13, 100,-1,94,25,75,39, 54,54,44,78,27,87, 64,86,90,168,118,157],
+  [19, 116,147, 108,105,81,106,71,79, 93,64,109,34,130,27],
+  [16, 132,132, 117,113,66,81,55,87, 69,59,102,66,113,32, 120,18,124,18,126,17],
+  [16, 129,145, 87,163,108,97,51,102, 35,54,94,65,87,29],
+  [19, 31,15, 69,-4,44,48,48,83, 53,127,64,175,20,155, -4,142,25,102,14,67, 5,37,12,11,33,13],
+  [16, 43,148, 14,115,51,89,34,62, 26,49,17,24,42,20],
+  [15, 18,141, 7,94,62,96,44,56, 39,41,22,36,22,19]
+ ],
+ [ // E
+  [19, 123,40, 138,5,119,8,89,12, 65,17,21,-2,17,36, 7,87,30,96,14,137, 6,176,95,148,115,159, 130,164,140,139,124,132],
+  [18, 111,18, 93,54,43,2,35,41, 27,81,62,60,105,67, 133,72,124,102,97,96, 54,86,24,103,33,126, 42,156,108,129,111,151],
+  [16, 130,141, 93,162,73,119,40,136, 34,105,65,111,48,77, 18,15,99,59,121,29],
+  [15, 112,82, 80,69,58,115,25,83, 6,62,61,31,30,20],
+  [14, 104,136, 79,145,52,159,39,146, 15,119,4,111,32,75, 41,62,80,89,91,82]
+ ]
+]
+// Sample once by length so a bend feeds the fork at the same speed
+// as a straight run. Avoid allocating a cache entry per animated path.
+function tracePasta([width,x,y,...knots]){
+ const points=[[x,y,0]]
+ let length=0
+ for(let i=0;i<knots.length;i+=6){
+  const [ax,ay,bx,by,cx,cy]=knots.slice(i,i+6)
+  const n=Math.max(15,Math.ceil((Math.hypot(x-ax,y-ay)+Math.hypot(bx-ax,by-ay)+Math.hypot(cx-bx,cy-by))/4))
+  for(let j=1;j<=n;j++){
+   const u=cubic(x,ax,bx,cx,j/n),v=cubic(y,ay,by,cy,j/n)
+   const prev=points[points.length-1]
+   length+=Math.hypot(u-prev[0],v-prev[1])
+   points.push([u,v,length])
+  }
+  x=cx;y=cy
+ }
+ for(const p of points)p[2]/=length
+ // Only two resting outlines per strand, one for each layout.
+ const still=[false,true].map(narrow=>{
+  const path=new Path2D()
+  const mark=(a,b)=>[(a-.106*b)*(narrow?.953:1.02),b*(narrow?.961:.942)-.068*a]
+  path.moveTo(...mark(points[0][0],points[0][1]))
+  for(let j=0;j<knots.length;j+=6){
+   path.bezierCurveTo(...mark(knots[j],knots[j+1]),...mark(knots[j+2],knots[j+3]),...mark(knots[j+4],knots[j+5]))
+  }
+  return path
+ })
+ return {width,points,still}
+}
+const bundles=recipes.map(rows=>rows.map(tracePasta))
+// Each strand takes a different turn at the front of the queue.
+// Small screens start at the foot of the E, large ones at its crown.
+const stagger=(i,k)=>.213*k/(bundles[i].length-1)
+const peel=(i,k,d)=>stagger(i,k)+.327*(phone&&i===3&&k===0?1-d:d)
+
+// Local coordinates include the black outline and shiny, uneven ends.
+// The top of each letter follows the slope of the gold type.
+function typeset(i,A){
+ const {t,z}=A
+ const slant=-.068
+ const x=(phone?80:116)+[0,151,307,461][i]*(phone?.966:1.03)+3*sin(t*1.7)
+ const y=(phone?292:278)-[0,10,20,31][i]+3*sin(t*1.7)
+ const sx=phone?.953:1.02,sy=phone?.961:.942
+ const base=(a,b)=>[x+sx*(a-.106*b),y+sy*b+slant*a]
+ // E, K, U, P in overlapping waves. Release fills the first 54%
+ // of each wave, leaving 46% for the very last point to reach the lips.
+ const start=2.035+(3-i)*.363
+ const age=(z-start)/1.192
+ // The final tuck runs from the rotating fork to the moving mouth.
+ const catchUp=span(z,2.78,3.24)
+ const ex=mix(A.hook[0],A.mouth[0],catchUp),ey=mix(A.hook[1],A.mouth[1],catchUp)
+ const strain=pulse(age,-.14,.02,.02,.27)
+ const [midX,midY]=base(71,91)
+ const travel=(a,b,delay,k=0)=>{
+  const [u,v]=base(a,b)
+  const q=clamp((age-delay)/.46)
+  const x=u-(phone?2:7)*strain,y=v+(phone?-6:3)*strain
+  if(!q)return [x,y,q]
+  if(q===1)return [ex,ey,q]
+  // The bends draw together as the wave travels toward the tines.
+  const f=q*q*(2.25-1.25*q)
+  const gather=span(f,0,.68)
+  const X=mix(x,midX,gather),Y=mix(y,midY,gather)
+  const spread=(k-(bundles[i].length-1)*.5)
+  const bow=sin(PI*f)
+  const wave=bow*(25*sin(10.8*f-13.8*z+i*.8)+11*sin(16*f-18*z+1.18*k)+spread*10)
+  const flick=sin(1.43*k-19*z+f*14)*pulse(q,.01,.18,.2,.47)
+  if(phone){
+   const bend=span(i,1,3)
+   return [cubic(X,X*.65+14,28,ex,f)+wave+18*flick+140*bend*f*(1-f)**3,
+    cubic(Y,Y+175,ey+18,ey,f)+wave*.44+135*bend*f*(1-f)**3,q]
+  }
+  return [mix(X,ex,f)+wave*.18,mix(Y,ey,f)+wave+bow*24+25*flick,q]
+ }
+ const [ix,iy,q]=travel(...[[29,110],[73,99],[35,79],[55,85]][i],.283,i===2?3:2)
+ const [ax,ay]=travel(78,89,.266,1)
+ const scale=[.81,.83,.92,.94][i]*(1+.23*sin(PI*q))*(1-span(q,.46,1))
+ return {i,base,travel,age,ix,iy,x:ax,y:ay,scale,angle:slant+.042*sin(t*2+i*3)+(i%2?-1:1)*q*1.67,
+   bend:0,dist:clamp(age),active:age<1}
+}
+// On a phone the twirl begins below the word. The curled end of
+// the E hangs from the lower stroke to the fork. The fork draws the loop
+// taut, and the rest of the letter comes after it.
+function firstLoop(L,A){
+ const {t,hook:[x,y]}=A
+ const unravel=span(L.age,.01,.51)
+ const size=1-span(L.age,.376,.51)
+ if(size<.01)return
+ if(!phone){
+  const [a,b]=L.travel(123,40,0)
+  twine([a,b],[x,y],t,13*size,13*(1-unravel))
+  return
+ }
+ const [a,b]=L.travel(14,137,.097)
+ const slack=1-unravel
+ const wave=slack*(13*sin(t*3.8)+16)
+ const p=new Path2D()
+ p.moveTo(a,b)
+ const u=mix(a,x,.45),v=mix(b,y,.51)-19*slack
+ p.bezierCurveTo(a-13*slack,b+114*slack,u+73*slack,v-49*slack+wave,u,v)
+ p.bezierCurveTo(u-88*slack,v+54*slack-wave,x+76*slack,y-73*slack,x,y)
+ noodle(p,12.5*size)
+}
+// Little flecks of sauce spin off at the instant a bend comes free.
+function whip(L){
+ const {i,age}=L
+ const f=span(age,.206,.62)
+ if(f<=0||f>=1)return
+ const [x,y]=L.travel(68,85,.18,2)
+ const side=i%2?1:-1
+ const size=sin(PI*f)
+ within(x,y,phone?1.98:.14,size,size*side)
+ curve([-55,56,-29,71,-3,69,17,62],3.2,cream)
+ curve([-80,45,-67,53,-60,56,-50,58],2.6,gold)
+ flake(-39,87,.64,-1.3+.64*f)
+ oval(-59,80,4,3,tomato,ink,1)
+ star(-20,-64,13,cream,f)
  end()
 }
-// A pair of strands unwinds between adjacent bites. The final piece
-// links to the tines and then directly to the moving lips.
-function twine(a,b,t,w,sag,turn=0){
+
+function braid(L){
+ const rows=bundles[L.i]
+ const strokes=[]
+ const anchored=L.age<=0
+ if(anchored){
+  const [x,y]=L.travel(0,0,0)
+  within(x,y)
+ }
+ for(let k=0;k<rows.length;k++){
+  const {points,width,still}=rows[k]
+  if(anchored){strokes.push({path:still[+phone],width});continue}
+  const delay=stagger(L.i,k)
+  const size=1-span(L.age-delay,.728,.787)
+  if(size<.02)continue
+  // Draw a smooth curve through a sparse set of samples. A taut
+  // length needs fewer points than the original tight loops.
+  const pts=[]
+  const stride=3
+  for(let j=0;j<points.length-1+stride;j+=stride){
+   const [u,v,d]=points[min(j,points.length-1)]
+   const p=L.travel(u,v,peel(L.i,k,d),k)
+   if(p[2]!==1||!pts.length||pts[pts.length-1][2]!==1)pts.push(p)
+  }
+  if(pts.length<2)continue
+  const path=new Path2D()
+  path.moveTo(pts[0][0],pts[0][1])
+  for(let j=1;j<pts.length;j++){
+   const a=pts[j-2]||pts[0],b=pts[j-1],d=pts[j],e=pts[j+1]||d
+   path.bezierCurveTo(b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6,
+    d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6,d[0],d[1])
+  }
+  strokes.push({path,width:width*size*(1-.44*span(L.age-delay,0,.41))})
+ }
+ // The contact shadow unifies the strokes. Highlights stay on the
+ // upper edge of every individual strand, even as its tangent rotates.
+ const drop=1-span(L.age,.016,.246)
+ if(drop>.015){
+  within(0,6*drop)
+  for(const {path,width} of strokes)line(path,width+6.5,ink)
+  for(const {path,width} of strokes)line(path,width+1,'#84240d')
+  end()
+ }
+ for(const {path,width} of strokes){
+  line(path,width+5.5,ink);line(path,width,'#d5570a')
+  within(-.65,-.14*width)
+  line(path,width*.68,'#ffcd42')
+  c.translate(0,-.156*width);line(path,width*.19,'#fff5b8')
+  end()
+ }
+ if(anchored)end()
+}
+
+// The fork and the dinosaur each pull a loose end of the braid.
+function twine(a,b,t,w,sag){
  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
  if(w<.5||len<2)return
  const dir=dx<0?-1:1
- const curl=sin(t*7.2+turn)*min(17,len*.12)
+ const curl=sin(t*7.2)*min(17,len*.12)
  within(a[0],a[1],Math.atan2(dy,dx))
  const p=new Path2D()
  p.moveTo(0,0)
@@ -431,38 +628,38 @@ function twine(a,b,t,w,sag,turn=0){
  noodle(p,w)
  end()
 }
-function pastaTrain(pieces,A){
- const {hook,mouth,t,z}=A
- const snag=pulse(z,2.08,2.3,4.1,4.36)
- for(let j=0;j<pieces.length;j++){
-  const L=pieces[j],next=pieces[j+1],pull=next?1:snag
-  if(!pull)continue
-  const to=next?next.mid:hook
-  for(let k=0;k<2;k++){
-   const f=next?1-next.dist:snag
-   const sag=(k?1:-1)*(26+45*f+7*sin(t*4+L.i))*(phone&&!next?.54:1)
-   twine(L.mid,to,t+k,13*pull,sag,j*4+k)
+// Each topping has a home on a bend in the type.
+const ingredients=[
+ [['leaf',23,42,.77,-.48],['ball',24,75,.95,.08],['red',27,162,.78,.2],['drop',34,190,.53,-.2],['red',95,12,.73,.22],['red',86,90,.57,-.18]],
+ [['red',31,13,.83,.06],['ball',112,65,.89,.2],['leaf',32,136,.86,.7],['leaf',108,140,.75,-.36],['ball',71,154,1.02,-.09],['red',114,20,.5,.17]],
+ [['red',27,48,.7,.12],['leaf',91,41,.64,-.74],['red',118,21,.8,-.41],['red',25,155,.83,-.12],['drop',36,182,.54,-.11],['leaf',94,136,.89,.51],['ball',119,146,.91,.1]],
+ [['red',112,13,.86,.23],['leaf',47,24,.88,-.6],['red',110,83,.58,.24],['leaf',83,143,.82,.49],['ball',39,140,.89,.12],['red',103,156,.75,-.26]]
+].map((items,i)=>items.map(item=>{
+ // Pin the garnish to a material point on the closest noodle.
+ const [,a,b]=item
+ let near=Infinity,knot=0,layer=0
+ const rows=bundles[i]
+ for(let k=0;k<rows.length;k++){
+  for(const [u,v,d] of rows[k].points){
+   const dist=(a-u)**2+(b-v)**2
+   if(dist>=near)continue
+   near=dist
+   knot=d
+   layer=k
   }
  }
- const sip=pulse(z,2.98,3.25,4.21,4.39)
- if(sip>0)twine(hook,mouth,t,12*sip,10*sin(t*20))
-}
-function garnish(pieces,A){
- const {t}=A
- for(let j=0;j<pieces.length;j++){
-  const L=pieces[j],next=pieces[j+1]
-  const f=1-span(next?next.dist:L.dist,.002,.38)
-  if(f<.01)continue
-  const y=L.y+L.sy*(51+5*cos(t*3+j)),x=L.x
-  const to=next?[next.x-14,next.y+44*next.sy]:[x+L.sx*62,L.y+5]
-  twine([x-36,y],to,t+j*.31,15*f,34+6*sin(t*3+j*4))
-  if(next){
-   within((x+next.x)/2,y+16,.15*sin(t*4+j),f)
-   if(j===1)basil()
-   if(j===0||j===2)meatball()
-   else sauce()
-   end()
-  }
+ return [...item,knot,layer]
+}))
+function dress(L,A){
+ for(const [kind,a,b,size,rot,knot,k] of ingredients[L.i]){
+  const [x,y,q]=L.travel(a,b,peel(L.i,k,knot),k)
+  if(q>.97)continue
+  within(x,y,rot+.053*sin(A.t*3+a)+q*(a%2?3:-3),size*(1-span(q,.26,.98)))
+  if(kind==='leaf')basil()
+  else if(kind==='ball'){meatball();napoli(-1,-11,.54,-.12)}
+  else if(kind==='drop')flake(0,4*sin(A.t*4),1,0)
+  else napoli(0,0,1,0)
+  end()
  }
 }
 
@@ -559,23 +756,6 @@ function looseEnd(A,x,y,dinner){
   napoli(x-48,y+78,.61,-.8)
   flake(x-73,y+110+4*curl,.64,.28)
  }else napoli(x+45,y+41,.56,.56)
-}
-// Sauce stretches over the front row of pasta. Each bead clings to its
-// own strand, then goes with it as the noodle unwinds.
-function ragu(pieces,A){
- for(const L of pieces){
-  const i=L.i,phase=A.t*3.6+3*i
-  const s=1-span(L.dist,0,.26)
-  if(s<.01)continue
-  const x=L.x+[-34,29,19,47][i]*L.sx
-  const y=L.y+[66,78,59,58][i]*L.sy+5*sin(phase)
-  napoli(x,y,s*[.84,.79,.77,.88][i],.22*cos(phase))
-  if(i===1||i===3){
-   within(x-22,y-6,-.44+sin(phase)*.15,.93*s)
-   basil();end()
-  }
-  if(i===0||i===2)flake(x+12,y+32+4*sin(phase),.54*s,.2*cos(phase))
- }
 }
 
 let stars=[]
@@ -853,19 +1033,15 @@ function fountain(A,pieces){
 }
 function serving({z}){return z>4.48?0:1}
 
+// The green letters take a separate, springy flight back into print.
 function place(i,A){
- const {t,z,mouth}=A
- const [_,offset,slope,tilt,w,px,py,k,da]=alphabet[i]
+ if(serving(A))return typeset(i,A)
+ const {t,z}=A
+ const [,offset,slope,tilt,w,px,py,k,da]=alphabet[i]
  const order=3-i
- // The rightmost knot lifts first. The farthest letter launches first on the return.
- const start=2.11+order*.297,stop=3.34+order*.307
  const launch=phone?5.067+i*.102:4.907+.103*i,land=5.414+.088*i
- const returnTrip=z>=4.86
- const f=clamp((z-start)/(stop-start))
  const out=clamp((z-launch)/(land-launch))
- const dist=returnTrip?1-smooth(out):f*f*(2-f)
- const pull=returnTrip?0:sin(PI*f)
- const delay=returnTrip?0:pulse(z,start-.19,start+.05,start+.05,start+.38)
+ const dist=1-smooth(out)
  const jump=spring(z-land,7.5,16)
  const idle=4*sin(t*1.7)
  const scaleX=phone?.947:1.03
@@ -875,49 +1051,33 @@ function place(i,A){
  const bx=(u-.128*v)*scaleX,by=v*.94
  const hx=(phone?94:123)+idle+bx*cos(bank)-by*sin(bank)
  const hy=(phone?296:276)+idle+bx*sin(bank)+by*cos(bank)
- const [ex,ey]=mouth
- // Position the mass of the letter on a curve, then rotate and stretch it
- // along the direction of travel. The return is a separate, springy throw.
- let x,y,turn
- if(returnTrip){
-  if(phone){
-   // A single high crest rolls left to right. The letters unfurl
-   // just behind the crest, like four impacts from one splash.
-   const v=1-dist
-   x=cubic(118+i*68,60+i*130,hx-21,hx,v)
-   y=cubic(643-i*44,520-i*21,hy+29,hy,v)
-  }else{
-   ;[x,y]=splashPath(A,hx,hy,1-dist)
-  }
-  turn=sin(PI*dist)*(-.29+.126*i)
- }else if(phone){
-  x=cubic(hx,hx-28,84,ex,dist)-sin(PI*dist)*(i*18+3)
-  y=cubic(hy,hy+165,ey+10,ey,dist)
-  turn=sin(PI*dist)*(.43+i*.11)
+ let x,y
+ if(phone){
+  // A single high crest rolls left to right. The letters unfurl
+  // just behind the crest, like four impacts from one splash.
+  x=cubic(118+i*68,60+i*130,hx-21,hx,1-dist)
+  y=cubic(643-i*44,520-i*21,hy+29,hy,1-dist)
  }else{
-  x=mix(hx,ex,dist)
-  y=mix(hy,ey,dist)+sin(PI*dist)*(-3+14*sin(i*1.72+t*5))
-  turn=sin(PI*dist)*(-.13+i*.117)
+  ;[x,y]=splashPath(A,hx,hy,1-dist)
  }
- const snap=sin(PI*out)*(returnTrip?1:0)
- x+=-delay*12-24*jump
- y+=delay*7+17*jump
+ const turn=sin(PI*dist)*(-.29+.126*i)
+ const snap=sin(PI*out)
+ x-=24*jump
+ y+=17*jump
  const wobble=jump*.14+sin(t*1.9+i*1.6)*.007
- const squash=1-.088*delay+.14*jump
- const wgt=returnTrip?smooth(clamp((out-.12)*1.25)):pow(1-dist,1.04)
- const sx=scaleX*(wgt+pull*(phone?.03:.44)+.18*snap)*squash
- const sy=.94*(wgt+pull*(phone?.08:-.04)+.025*snap)*(1+.14*delay-.16*jump)
- const scale=returnTrip?smooth(out*1.22):1-smooth((dist-.21)/.77)
+ const wgt=smooth((out-.12)*1.25)
+ const sx=scaleX*(wgt+.18*snap)*(1+.14*jump)
+ const sy=.94*(wgt+.025*snap)*(1-.16*jump)
+ const scale=smooth(out*1.22)
  const iconLean=bank+a+da+.14*jump+sin(t*1.83+order*2)*.045
- const food=serving(A)*(1-span(dist,0,.72))
- const ly=py-84+[-16,-32,-8,0][i]*food,lx=px-w+[4,0,9,10][i]*food
- const loose=returnTrip?snap:sin(PI*dist)
- const ix=x+(lx-.128*ly)*scaleX*scale+loose*(phone?-22:9)
- const iy=y+(ly+lx*bank)*scale-((returnTrip?27:19)+order*4)*loose
- const angle=iconLean+loose*(i%2?-.58:.44)
- return {i,w,x,y,sx,sy,a,bank:bank+turn+wobble,ix,iy,angle,scale:k*scale*(1+.33*loose+food*[.26,.29,.33,.22][i]),dist,
-  active:dist<.9999,bend:loose,mid:[x,y]}
+ const ly=py-84,lx=px-w
+ const ix=x+(lx-.128*ly)*scaleX*scale+snap*(phone?-22:9)
+ const iy=y+(ly+lx*bank)*scale-(27+order*4)*snap
+ const angle=iconLean+snap*(i%2?-.58:.44)
+ return {i,w,x,y,sx,sy,a,bank:bank+turn+wobble,ix,iy,angle,scale:k*scale*(1+.33*snap),dist,
+  active:dist<.9999,bend:snap}
 }
+
 function inkLetter(L,A){
  const {x,y,i,sx,sy,bank,a,w}=L
  if(sy<.004||sx<.003)return
@@ -945,8 +1105,10 @@ function title(A){
  within(x,y,a,s,1);crown(A);end()
  accents(A,pieces)
  if(dinner){
-  pastaTrain(pieces,A)
-  for(const L of pieces)serve(L,A)
+  if(letters[3].active)firstLoop(letters[3],A)
+  for(const L of pieces)whip(L)
+  for(const L of pieces)braid(L)
+  for(const L of pieces)dress(L,A)
  }else{
   fountain(A,pieces)
   for(const L of pieces)inkLetter(L,A)
@@ -958,30 +1120,26 @@ function title(A){
   end()
  }
  passenger(P,A,dinner)
- if(dinner>0){
-  garnish(pieces,A);ragu(pieces,A)
- }
  if(!dinner)raindrop(P,A)
 }
 
 // The wet highlights are tied to distance, not frame number. Two short
-// arcs give each letter a painted smear just as the fork takes its weight.
+// arcs give each green letter a painted smear on its way back.
 function accents(A,pieces){
  const {t,z,hook}=A
  for(const L of pieces){
   const n=L.bend
   if(n<.24)continue
-  const dir=z>4.9?-1:1
-  const angle=phone?1.31-.52*L.dist:0
-  within(L.x,L.y,angle,dir,1)
+ const angle=phone?1.31-.52*L.dist:0
+  within(L.x,L.y,angle,-1,1)
   const reach=38+49*L.sx
   const width=span(n,.24,.89)
   for(let i=0;i<2;i++){
    const h=(i?1:-1)*(42*L.sy+9),d=reach+width*39+i*8
-   curve([-d,h,-d+13,h+2,-reach+3,h-13,-reach+16,h-4],width*2.6,i?cream:z<4.5?gold:pear)
+   curve([-d,h,-d+13,h+2,-reach+3,h-13,-reach+16,h-4],width*2.6,i?cream:pear)
    if(n>.48){
     const x=-d-12-9*i
-    oval(x,h-6*sin(t*12+L.i+3*i),6*width,3.4*width,z<4.5?tomato:acid,ink,1.6)
+    oval(x,h-6*sin(t*12+L.i+3*i),6*width,3.4*width,acid,ink,1.6)
    }
   }
   end()
@@ -1096,11 +1254,11 @@ function gaze(A){
  if(see>0){
   let x=letters[3].ix,y=letters[3].iy
   for(let i=2;i>=0;i--){
-   const s=3.08+(2-i)*.245
+   const s=2.79+(2-i)*.363
    x=mix(x,letters[i].ix,span(z,s,s+.116))
    y=mix(y,letters[i].iy,span(z,s,s+.116))
   }
-  const watchRex=span(z,3.78,3.91)
+  const watchRex=span(z,3.69,3.82)
   toward(mix(x,rex.dx,watchRex),mix(y,rex.dy,watchRex),see)
  }
  if(z>=5.58&&z<8.51){

@@ -181,7 +181,7 @@ function loadAsset(name){
  const css=name.endsWith('.css');
  const el=document.createElement(css?'link':'script');
  if(css){el.rel='stylesheet';el.href='/'+name+'?v=1'}
- else el.src='/'+name+'.js?v='+(name==='cover'?25:24);
+ else el.src='/'+name+'.js?v='+(name==='cover'?26:24);
  const task=new Promise((ok,fail)=>{
   el.onload=ok;
   el.onerror=()=>{assets.delete(name);el.remove();fail(new Error('Unable to load '+name))};

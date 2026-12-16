@@ -9,7 +9,7 @@ import { test } from 'vitest'
 const script = readFileSync('edition/static/cover.js','utf8')
 function cover() {
   const elements = {}, frames = new Map(), timers = new Map()
-  let green=0, pasta=0, token=0, now=1, printed=false, checks=0, clears=0, art, size=393, resize
+  let green=0, pasta=0, longest=0, token=0, now=1, printed=false, checks=0, clears=0, art, size=393, resize
   const faults={blank:false,lost:false,denied:false}
   class Events {
     events={}
@@ -22,7 +22,11 @@ function cover() {
     complete=true
   }
   class Path2D {
-    moveTo(){} lineTo(){} bezierCurveTo(){} closePath(){} arc(){} ellipse(){}
+    xs=[]
+    ys=[]
+    moveTo(x,y){this.xs.push(x);this.ys.push(y)}
+    lineTo(x,y){this.moveTo(x,y)}
+    bezierCurveTo(a,b,c,d,x,y){this.moveTo(x,y)} closePath(){} arc(){} ellipse(){}
   }
   const pen={
     beginPath(){}, save(){}, restore(){}, scale(){}, translate(){}, rotate(){},
@@ -32,15 +36,24 @@ function cover() {
   }
   const ctx={
     ...pen,
+    stroke(p){
+      // One golden undercoat per distinct pasta stroke.
+      if(this.strokeStyle!=='#d5570a')return
+      pasta++
+      const range=values=>Math.max(...values)-Math.min(...values)
+      const span=Math.max(range(p.xs),range(p.ys))
+      assert(Number.isFinite(span))
+      longest=Math.max(longest,span)
+    },
     clearRect(x,y,w,h){
       assert.deepEqual([x,y,w,h],[0,0,stage.width,stage.height])
-      printed=false;green=pasta=0;clears++
+      printed=false;green=pasta=longest=0;clears++
     },
     isContextLost(){return faults.lost},
     drawImage(source,sx,sy,w,h){
       assert.equal(source,art,'the frame must not depend on copying detached canvases')
       if(sy===560&&w===448)green++
-      if(sy===1082&&w===427)pasta++
+      assert(!(sy===1082&&w===427),'the old pasta bundle must not be stamped over the lettering')
       if(sx===0 && sy===0 && w===1668 && h===560 && !faults.blank) printed=true
     },
     getImageData(){
@@ -85,7 +98,7 @@ function cover() {
   const live=()=>stage.classList.contains('live')
   function advance(n){for(let i=0;i<n;i++)pop(frames)}
   return {el,stage,sky,window,document,live,frames,timers,faults,advance,retry:()=>pop(timers),
-    stats:()=>({checks,clears,green,pasta}),resize(w){size=w;resize([{contentRect:{width:size}}])}}
+    stats:()=>({checks,clears,green,pasta,longest}),resize(w){size=w;resize([{contentRect:{width:size}}])}}
 }
 
 test('every frame clears the entire foreground and keeps it above the caption',()=>{
@@ -102,7 +115,7 @@ test('every frame clears the entire foreground and keeps it above the caption',(
 
 test('the bite runs once and all four letters remain on stage until an explicit replay',()=>{
   const c=cover()
-  assert.equal(c.stats().pasta,4)
+  assert.equal(c.stats().pasta,21)
   c.advance(105)
   for(let i=0;i<430;i++){
     c.advance(1)
@@ -112,10 +125,33 @@ test('the bite runs once and all four letters remain on stage until an explicit 
   }
   for(let i=0;i<5;i++){
     c.el('encore').onclick()
-    assert.equal(c.stats().pasta,4)
+    assert.equal(c.stats().pasta,21)
     c.advance(102)
     assert(c.live())
     assert.equal(c.stats().green,4)
+  }
+})
+
+test('the lettering unwinds into long strands before the green splash on both layouts',()=>{
+  for(const width of [393,1280]){
+    const c=cover()
+    if(width>716){
+      c.resize(width)
+      Object.assign(c.sky,{naturalWidth:2016,naturalHeight:959})
+      c.sky.emit('load')
+    }
+    assert(c.stats().longest<180)
+    c.advance(34)
+    const bite=c.stats()
+    assert(bite.pasta>0 && bite.pasta<21)
+    assert(bite.longest>300)
+    assert.equal(bite.green,0)
+    c.advance(12)
+    assert.equal(c.stats().pasta,0)
+    assert.equal(c.stats().green,0)
+    c.advance(15)
+    assert.equal(c.stats().green,4)
+    assert(c.live())
   }
 })
 

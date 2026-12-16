@@ -27,7 +27,7 @@ if(location.pathname!=='/'||(location.hash&&location.hash!=='#cover')){
  const print=document.createElement('link')
  print.rel='preload';print.as='image';print.fetchPriority='high'
  const still=document.documentElement.dataset.stillCover
- print.href='/art/'+(still?'settled-':'opening-')+(matchMedia('(max-width:716px)').matches?'phone':'wide')+'.webp?v=4'
+ print.href='/art/'+(still?'settled-':'opening-')+(matchMedia('(max-width:716px)').matches?'phone':'wide')+'.webp?v=5'
  document.head.append(print)
 }
 </script>
@@ -37,7 +37,7 @@ if(location.pathname!=='/'||(location.hash&&location.hash!=='#cover')){
 <link rel="stylesheet" href="/hotspots.css?v=2">
 <script defer src="/audio-pref.js?v=1"></script>
 <script defer src="/reading.js?v=1"></script>
-<script defer src="/app.js?v=20"></script>
+<script defer src="/app.js?v=21"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -93,10 +93,10 @@ main,.utilities,.seconds,#motion,.skip{display:none}
     <source media="(max-width:716px)" data-srcset="/art/sky-phone.webp">
     <img id="coverSky" data-src="/art/sky-wide.webp" alt="">
    </picture>
-   <canvas id="cosmos" role="img" aria-label="A black hole twirls spaghetti off the words EAT MY. The noodles are tangled with a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips a last meatball into the air. Watch out for pigeons.">Eat My Puke</canvas>
+   <canvas id="cosmos" role="img" aria-label="Under EAT MY, spaghetti spells PUKE. A black hole twirls the letters onto a fork, one strand at a time, swallowing a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips a last meatball into the air. Watch out for pigeons.">Eat My Puke</canvas>
    <picture class="opening" aria-hidden="true">
-    <source media="(max-width:716px)" data-srcset="/art/opening-phone.webp?v=4">
-    <img data-src="/art/opening-wide.webp?v=4" alt="" fetchpriority="high">
+    <source media="(max-width:716px)" data-srcset="/art/opening-phone.webp?v=5">
+    <img data-src="/art/opening-wide.webp?v=5" alt="" fetchpriority="high">
    </picture>
    <script>
    if(document.documentElement.dataset.stillCover){
