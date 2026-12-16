@@ -4,25 +4,38 @@ const television=(()=>{
  const tv=by('tv'),movie=by('movie'),scope=by('scope'),g=scope.getContext('2d'),screen=by('screen');
  const dial=by('dial'),vol=by('volume'),power=by('power'),soundBtn=by('tvSound'),play=by('tvPlay');
  const programs=[
-  {name:'Last Light',film:'Last-Light',info:'A paper history of Earth · 45 sec'},
-  {name:'Event Horizon',film:'Horizon',info:'A study of light around a black hole'},
-  {name:'Atomic Time',draw:clockFace,info:'Local time in New Delhi'},
-  {name:'Midnight FM',draw:record,info:'An original nocturne for synthesizer'}
+  {id:'last-light-tv',name:'Last Light',film:'Last-Light',info:'A paper history of Earth · 45 sec'},
+  {id:'event-horizon',name:'Event Horizon',film:'Horizon',info:'A study of light around a black hole'},
+  {id:'atomic-time',name:'Atomic Time',draw:clockFace,info:'Local time in New Delhi'},
+  {id:'midnight-fm',name:'Midnight FM',draw:record,info:'An original nocturne for synthesizer'}
  ];
  const homeChannel=programs.findIndex(program=>program.film==='Horizon');
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
- let ch=homeChannel,tick=0,anim,last=0,paused=false,muted=true,audio=null,bus=null,timer,step=0,stable=false,quiet=false;
+ let request=0,ch=homeChannel,tick=0,anim,last=0,paused=false,muted=true,audio=null,bus=null,timer,step=0,quiet=false;
  let grain=by('static'),noise=grain.getContext('2d');
  const picture=noise.createImageData(200,130);
  for(let i=0;i<picture.data.length;i+=4){
    let n=Math.random()*255;picture.data[i]=picture.data[i+1]=picture.data[i+2]=n;picture.data[i+3]=255
  }
  noise.putImageData(picture,0,0);
+ // Dispose just this channel’s mixer. Scheduled tones must never reappear
+ // after a rapid mute, channel change or close/reopen.
+ function silence(){
+  clearTimeout(timer);
+  audio?.removeEventListener('statechange',bar);
+  if(bus){
+   const previous=bus;bus=null;
+   previous.gain.setTargetAtTime(0,audio.currentTime,.004);
+   setTimeout(()=>previous.disconnect(),45)
+  }
+ }
  function audioStart(){
+  if(programs[ch].film==='Last-Light'||muted||paused||document.hidden)return;
   try{
-   if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();bus=audio.createGain();bus.gain.value=.45;bus.connect(audio.destination)}
-   audio.resume();
-  }catch{muted=true}
+   audio=window.empAudio.context();
+   bus=audio.createGain();bus.gain.value=.52;bus.connect(audio.destination);
+   bar()
+  }catch{silence();muted=true}
  }
  function note(m,dur,level,delay=0,type='sine'){
   if(!audio||muted||paused)return;
@@ -32,7 +45,10 @@ const television=(()=>{
   a.connect(v).connect(bus);a.start(when);a.stop(when+dur+.015)
  }
  function bar(){
-  if(!tv.open||muted||paused)return;
+  if(!tv.open||!bus||muted||paused||document.hidden)return;
+  // A suspended WebKit context has a stationary clock. Do not stack
+  // delayed voices while waiting for the user's next gesture.
+  if(audio.state!=='running'){audio.addEventListener('statechange',bar,{once:true});return}
   if(programs[ch].draw===record){
    let chords=[[48,55,62,63,67],[44,51,55,60,63],[41,48,55,56,60],[43,50,55,59,65],[48,55,60,63,67],[46,53,56,62,65],[44,51,55,60,67],[43,50,55,59,62]];
    let chord=chords[Math.floor(step/12)%8],beat=step%12;
@@ -43,29 +59,45 @@ const television=(()=>{
   else if(programs[ch].draw===clockFace){note(82,.055,.064);timer=setTimeout(bar,1000)}
  }
  function controls(){
-  clearTimeout(timer);
+  silence();audioStart();
   movie.muted=muted;
-  if(audio){
-    bus.gain.setTargetAtTime(muted||paused?0:.52,audio.currentTime,.012);
-    if(!muted&&!paused)bar()
-  }
   soundBtn.textContent=muted?'Sound off':'Sound on';
-  vol.title=vol.ariaLabel=muted?'Turn sound on':'Turn sound off';
+  soundBtn.setAttribute('aria-pressed',String(!muted));
+  vol.title=vol.ariaLabel=muted?'Turn on sound':'Mute sound';
   vol.classList.toggle('on',!muted);
   play.textContent=paused?'Play':'Pause';
   screen.classList.toggle('paused',paused)
  }
- function stop(){cancelAnimationFrame(anim);clearTimeout(timer);movie.pause();movie.removeAttribute('src');movie.load();if(audio){audio.close();audio=bus=null}}
- function setPause(value){
-  paused=value;
-  if(programs[ch].film){if(paused)movie.pause();else movie.play().catch(()=>{if(!movie.paused||!programs[ch].film)return;paused=true;controls()})}
-  controls()
+ function stop(){
+  request++;cancelAnimationFrame(anim);silence();
+  movie.pause();movie.removeAttribute('src');movie.load()
  }
- function toggleSound(){muted=!muted;if(!muted)audioStart();controls()}
- function tune(n){
+ function setPause(value){
+  const token=++request;
+  paused=value;controls();
+  cancelAnimationFrame(anim);
+  if(programs[ch].film){
+   if(paused)movie.pause();
+   else movie.play().catch(()=>{
+    // A pending play() is also rejected by a later channel switch.
+    if(token===request&&tv.open&&movie.paused){paused=true;controls()}
+   })
+  }else if(!paused){
+   last=performance.now();anim=requestAnimationFrame(draw)
+  }
+ }
+ window.empAudio?.subscribe(on=>{
+  if(!tv.open)return;
+  muted=!on;controls()
+ });
+ function toggleSound(){window.empAudio.set(muted)}
+ function station(id){
+  const channel=programs.findIndex(program=>program.id===id);
+  return channel<0?homeChannel:channel
+ }
+ function tune(n,manual=false){
   stop();ch=(n+programs.length)%programs.length;tick=step=0;last=performance.now();
   const program=programs[ch];
-  if(!muted)audioStart();
   dial.style.setProperty('--rotation',(ch*90-135)+'deg');
   dial.title=dial.ariaLabel='Channel '+(ch+1)+'. Tune to '+programs[(ch+1)%programs.length].name;
   by('station').textContent='CH 0'+(ch+1);
@@ -76,9 +108,13 @@ const television=(()=>{
   if(program.film){
     movie.poster='/art/'+program.film+'.webp';movie.src='/films/'+program.film+'.mp4';movie.loop=true;
   }else{
-    stable=false;draw(last)
+    program.draw()
   }
-  setPause(quiet);
+  // A deep link cannot automatically start an audible track on iOS.
+  const needsGesture=!manual&&!muted&&!window.empAudio?.active&&!navigator.userActivation?.hasBeenActive;
+  setPause(quiet||needsGesture||document.hidden);
+  tv.dispatchEvent(new CustomEvent('emp:channel',{detail:{id:program.id,film:program.film,name:program.name}}));
+  if(manual)window.onStationChange?.(program.id)
  }
  function clockFace(){
    g.fillStyle='#041b17';g.fillRect(0,0,900,592);
@@ -112,24 +148,29 @@ const television=(()=>{
    g.translate(-148,316);g.rotate(.73);g.fillStyle='#181818';g.fillRect(-21,-46,42,92);g.fillStyle='#c5b47a';g.fillRect(-17,-32,34,59);g.restore()
  }
  function draw(now){
-  if(!stable||(!paused&&now-last>=32)){
-    if(stable)tick+=Math.min(.1,(now-last)*.001);
-    last=now;stable=true;programs[ch].draw()
+  if(paused||!tv.open||!programs[ch].draw)return;
+  if(now-last>=32){
+    tick+=Math.min(.1,(now-last)*.001);
+    last=now;programs[ch].draw()
   }
   anim=requestAnimationFrame(draw)
  }
- dial.onclick=()=>tune(ch+1);vol.onclick=soundBtn.onclick=toggleSound;
- power.onclick=dismissTV;
- function dismissTV(){dismiss()}
+ dial.onclick=()=>tune(ch+1,true);vol.onclick=soundBtn.onclick=toggleSound;
+ power.onclick=()=>dismiss();
  movie.onclick=scope.onclick=play.onclick=()=>setPause(!paused);
  programs.forEach(({name},i)=>{
-  let btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>tune(i);by('stations').append(btn)
+  const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>tune(i,true);by('stations').append(btn)
  });
- document.addEventListener('keydown',e=>{
-  if(!tv.open)return;
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tune(ch+(e.key==='ArrowRight'?1:-1))}
-  if(e.key==='m'||e.key==='M')toggleSound()
+ tv.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tune(ch+(e.key==='ArrowRight'?1:-1),true)}
+  if(!e.repeat&&(e.key==='m'||e.key==='M'))toggleSound()
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&tv.open)setPause(true)});
- return {launch(r){muted=true;quiet=r;tune(homeChannel)},destroy:stop}
+ return {
+  launch(r,id){muted=!window.empAudio?.enabled;quiet=r;tune(station(id))},
+  tune(id){const next=station(id);if(next!==ch&&tv.open)tune(next)},
+  play(on){if(tv.open&&paused===on)setPause(!on)},
+  destroy:stop
+ }
 })();

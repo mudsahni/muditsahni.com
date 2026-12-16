@@ -6,7 +6,7 @@ import { test } from 'vitest'
 // Exercise the shipped event handlers with a controllable media element.
 // Replace only the drawing and layout work, keeping the real frame scheduler.
 const source = readFileSync('edition/static/cover.js', 'utf8')
-function playback(decoded=false) {
+function playback(decoded=false,enabled=false) {
   const buttons = {}
   const at = id => buttons[id] ??= {
     classList: { toggle() {} }, setAttribute() {}, querySelector() { return this }
@@ -37,6 +37,11 @@ function playback(decoded=false) {
       } }
     }
   }
+  const empAudio={
+    enabled,
+    subscribe(fn){this.listener=fn},
+    set(value){this.enabled=value;this.listener(value)}
+  }
   const api = runInNewContext(`
     let ready=true, journey=0, clock=0, phase=0, last=0, frameId=0
     let aimX=0, aimY=0, lookX=0, lookY=0, plates=[], ctx={lineCap:'round'}
@@ -49,7 +54,7 @@ function playback(decoded=false) {
     ;({get phase(){return phase},get active(){return manual},
        get enabled(){return audible}, get paused(){return paused},get stops(){return countStops()}})
   `, {
-    decoded, window:decoded?{AudioContext}:{}, countStops:()=>stops,
+    decoded, window:{AudioContext:decoded?AudioContext:undefined,empAudio}, countStops:()=>stops,
     cancelAnimationFrame() { next=null },
     at, min: Math.min, max: Math.max,
     document: { documentElement: { classList: { contains: () => false } } },
@@ -63,9 +68,26 @@ function playback(decoded=false) {
       fn?.(now)
     }
   }
-  return { api, audio, failures, frames, starts, pause: at('coverPause').onclick,
+  return { api, audio, failures, frames, starts, empAudio, pause: at('coverPause').onclick,
     replay: at('encore').onclick, sound: at('bite').onclick }
 }
+
+test('replay stays silent by default and follows the shared sound preference', () => {
+  const {api, replay, frames, starts, empAudio, sound}=playback(true)
+  replay()
+  frames(20)
+  assert.equal(api.enabled,false)
+  assert.equal(starts.length,0)
+  sound()
+  assert.equal(empAudio.enabled,true)
+  frames(20)
+  assert.equal(starts.length,1)
+  empAudio.set(false)
+  assert.equal(api.stops,1)
+  replay()
+  frames(20)
+  assert.equal(starts.length,1)
+})
 
 test('replay interrupts slurp, burp, pause and rapid repeats immediately', () => {
   const { api, replay, frames, pause } = playback(true)
@@ -87,7 +109,7 @@ test('replay interrupts slurp, burp, pause and rapid repeats immediately', () =>
 })
 
 test('a slow paint catches up without restarting the soundtrack', () => {
-  const { api, replay, frames, starts } = playback(true)
+  const { api, replay, frames, starts } = playback(true,true)
   replay()
   frames(1)
   frames(1, 1100)
@@ -98,7 +120,7 @@ test('a slow paint catches up without restarting the soundtrack', () => {
 })
 
 test('mute survives replay and changing sound while paused does not move the frame', () => {
-  const { api, replay, sound, pause, frames, starts } = playback(true)
+  const { api, replay, sound, pause, frames, starts } = playback(true,true)
   replay()
   frames(100)
   sound()
@@ -133,7 +155,7 @@ test('enabling sound during the quiet hold starts a fresh bite', () => {
 })
 
 test('late fallback failures cannot silence a newer play', () => {
-  const { audio, frames, replay, failures } = playback()
+  const { audio, frames, replay, failures } = playback(false,true)
   replay()
   frames(50)
   replay()
@@ -143,7 +165,7 @@ test('late fallback failures cannot silence a newer play', () => {
 })
 
 test('blocked media leaves the visual loop running', () => {
-  const { frames, replay, audio, api, failures } = playback()
+  const { frames, replay, audio, api, failures } = playback(false,true)
   audio.readyState=0
   replay()
   failures[0]()

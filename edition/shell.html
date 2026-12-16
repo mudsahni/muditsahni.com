@@ -8,30 +8,27 @@
 <meta name="theme-color" content="#071021">
 <link rel="icon" href="/art/planet.svg">
 <link rel="alternate" type="application/rss+xml" title="Eat My Puke" href="/rss.xml">
-<link rel="preload" href="/art/opening-phone.webp?v=4" as="image" media="(max-width:716px)" fetchpriority="high">
-<link rel="preload" href="/art/opening-wide.webp?v=4" as="image" media="(min-width:717px)" fetchpriority="high">
-<link rel="preload" href="/art/cover-ink.webp" as="image">
-<link rel="preload" href="/art/receiver.webp" as="image" fetchpriority="low">
 <link rel="preload" href="/fonts/DMSans_700Bold.woff" as="font" crossorigin>
 <link rel="preload" href="/fonts/BarlowCondensed_700Bold.woff" as="font" crossorigin>
 <link rel="stylesheet" href="/style.css?v=19">
-<script>try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}</script>
+<script>
+try{document.documentElement.dataset.edition=localStorage.empEdition||'day'}catch{}
+if(location.pathname!=='/'||(location.hash&&location.hash!=='#cover')){
+ document.documentElement.classList.add('compact')
+}else{
+ const print=document.createElement('link')
+ print.rel='preload';print.as='image';print.fetchPriority='high'
+ print.href='/art/opening-'+(matchMedia('(max-width:716px)').matches?'phone':'wide')+'.webp?v=4'
+ document.head.append(print)
+}
+</script>
 <script defer src="/archive.js?v=7"></script>
-<script defer src="/arcade.js?v=9"></script>
-<script defer src="/television.js?v=3"></script>
 <link rel="stylesheet" href="/riff.css?v=1">
-<script defer src="/riff.js?v=3"></script>
-<link rel="stylesheet" href="/abbey.css?v=1">
-<script defer src="/abbey.js?v=1"></script>
-<link rel="stylesheet" href="/wurst.css?v=1">
-<script defer src="/wurst.js?v=1"></script>
-<link rel="stylesheet" href="/kickers.css?v=1">
-<script defer src="/kickers-art.js?v=1"></script>
-<script defer src="/kickers.js?v=1"></script>
-<link rel="stylesheet" href="/double.css?v=1">
-<script defer src="/double.js?v=1"></script>
-<script defer src="/app.js?v=18"></script>
-<script defer src="/cover.js?v=22"></script>
+<link rel="stylesheet" href="/fresh.css?v=1">
+<link rel="stylesheet" href="/hotspots.css?v=1">
+<script defer src="/audio-pref.js?v=1"></script>
+<script defer src="/reading.js?v=1"></script>
+<script defer src="/app.js?v=19"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -41,6 +38,10 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" class="sprite" aria-hidden="true">
+ <symbol id="ar" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15"/></symbol>
  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.6 5.6"/></symbol>
  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14A9.4 9.4 0 0 1 10 3.1 9.1 9.1 0 1 0 20.7 14Z"/><path d="m17 2 .9 2.7 2.6.8-2.6.9L17 9l-.9-2.6-2.6-.9 2.6-.8Z" fill="currentColor" stroke-width="1"/></symbol>
  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.5 2.5m11 11L20 20M4 20l2.5-2.5m11-11L20 4"/></symbol>
@@ -61,12 +62,12 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 <a href="/#archive" class="skip">Skip to the archive</a>
 <header id="top">
  <div class="wrap bar">
-  <a href="/" class="logo" aria-label="Eat My Puke home">
+  <a href="/#cover" class="logo" aria-label="Eat My Puke home">
    <img width="58" height="46" alt="" src="/art/planet.svg">
    <svg width="76" height="34" viewBox="0 0 83 32" aria-hidden="true" fill="currentColor"><g transform="translate(5 1) skewX(-9)"><path d="M0 0h21v7H9v4.5h10v6.8H9V23h12v7H0ZM23 0h12l4 17 4-17h12v30h-8V12l-4.5 18h-7L31 12v18h-8ZM58 0h11c7 0 11 3 11 10s-4 11-11 11h-2v9h-9ZM67 7v7h2q3 0 3-3.5T69 7Z" fill-rule="evenodd"/></g></svg>
   </a>
   <nav aria-label="Main navigation" id="nav">
-   <a href="/" aria-current="page">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/projects/">Projects</a><a href="/about/">About</a>
+   <a href="/" aria-current="page">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/projects/">Projects</a><a href="/about/">About</a><a class="mobile-only" href="/#quick-reads">30-sec reads</a><a class="mobile-only" href="/#saved">Saved</a><a class="mobile-only" href="/#games">Arcade</a>
   </nav>
   <div class="utilities"><a href="/#emp-tv" id="tune"><svg><use href="#tvicon"/></svg>EMP TV</a><span class="divider"></span>
     <button class="iconbtn" id="openSearch" aria-label="Search archive" title="Search archive (/)"><svg><use href="#search"/></svg></button>
@@ -80,15 +81,29 @@ main,.utilities,.seconds,#motion,.skip{display:none}
   <h1 id="masthead" class="sr">Eat My Puke</h1>
   <div class="universe">
    <picture class="sky" aria-hidden="true">
-    <source media="(max-width:716px)" srcset="/art/sky-phone.webp">
-    <img id="coverSky" src="/art/sky-wide.webp" alt="">
+    <source media="(max-width:716px)" data-srcset="/art/sky-phone.webp">
+    <img id="coverSky" data-src="/art/sky-wide.webp" alt="">
    </picture>
    <canvas id="cosmos" role="img" aria-label="A black hole twirls spaghetti off the words EAT MY. The noodles are tangled with a T. rex, the Colosseum, an Indian temple, an atom and a guitarist. A burp splashes them into the green letters of PUKE. The fork flips one last meatball into the black hole’s mouth.">Eat My Puke</canvas>
    <picture class="opening" aria-hidden="true">
-    <source media="(max-width:716px)" srcset="/art/opening-phone.webp?v=4">
-    <img src="/art/opening-wide.webp?v=4" alt="" fetchpriority="high">
+    <source media="(max-width:716px)" data-srcset="/art/opening-phone.webp?v=4">
+    <img data-src="/art/opening-wide.webp?v=4" alt="" fetchpriority="high">
    </picture>
+   <script>
+   if(!document.documentElement.classList.contains('compact')){
+    for(const el of document.querySelectorAll('#home [data-srcset]'))el.srcset=el.dataset.srcset
+    for(const el of document.querySelectorAll('#home [data-src]'))el.src=el.dataset.src
+   }
+   </script>
    <button id="punch" aria-label="Replay the title"></button>
+   <div id="coverMap" role="group" aria-label="Explore the cover">
+    <a href="/topics/history/" aria-label="Colosseum, explore history" data-label="History"></a>
+    <a href="/topics/" aria-label="Temple, browse all topics" data-label="All topics"></a>
+    <a href="/#atomic-time" aria-label="Atom, watch Atomic Time" data-label="Atomic Time"></a>
+    <a href="/#riff-mortis" aria-label="Guitarist, play Riff Mortis" data-label="Riff Mortis"></a>
+    <a href="/#meteor-dash" aria-label="Dinosaur, play Meteor Dash" data-label="Meteor Dash"></a>
+    <button type="button" aria-label="Black hole, pick a random post" data-label="Surprise me!"></button>
+   </div>
    <div id="coverControls" role="group" aria-label="Title animation">
     <button id="encore" aria-label="Replay animation" title="Replay animation">
      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5.3 7.7A8.1 8.1 0 1 1 4.1 14" stroke-width="2.8"/><path d="M2.2 2.2v8.5h8.5z" fill="currentColor" stroke="none"/></svg>
@@ -100,16 +115,26 @@ main,.utilities,.seconds,#motion,.skip{display:none}
    <p class="tagline">This is the <em>black hole<svg aria-hidden="true" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M1 10Q32 0 111 4Q30 5 1 12ZM35 11Q71 5 101 8Q64 8 35 11ZM111 0Q111 6 119 6Q112 6 110 14Q110 7 103 7Q109 6 111 0Z"/></svg></em> <span>I puke my thoughts into.</span> <span class="biteRow"><button id="feed">Eat it! Eat the puke!</button><button id="bite" aria-label="Turn on sound" title="Turn on sound"><svg aria-hidden="true"><use href="#quiet"/></svg></button></span></p>
    <audio id="meal" src="/art/bite.mp3?v=2" preload="none"></audio>
    <div class="actions">
-    <a href="/#games" class="button" id="startLink"><svg><use href="#game"/></svg> Play arcade</a>
-    <button class="random" id="random"><svg><use href="#dice"/></svg>Random post</button>
+    <a href="/#fresh" class="button" id="startLink"><svg><use href="#book"/></svg>Read</a>
+    <a href="/#games" class="random" id="playShelf"><svg><use href="#game"/></svg>Arcade</a>
+    <button class="random" id="random"><svg><use href="#dice"/></svg>Shuffle</button>
    </div>
   </div>
  </section>
- <section id="archive" class="wrap" aria-labelledby="archive-title">
+ <section id="fresh" class="wrap" tabindex="-1" aria-labelledby="fresh-title">
+  <div class="fresh-top">
+   <div class="fresh-name"><button id="lucky" aria-label="Pick a random post"><svg aria-hidden="true"><use href="#star"/></svg><canvas width="460" height="460" id="traveller" aria-hidden="true"></canvas></button><h2 id="fresh-title">Fresh Puke</h2></div>
+   <div class="rule"></div>
+   <div class="fresh-links"><a href="/#quick-reads">30-sec reads</a><a href="/#saved">Saved <span data-saved-count></span></a><a href="/#archive">Archive <svg aria-hidden="true"><use href="#ar"/></svg></a></div>
+  </div>
+  <div class="issue-meta"><a id="showCover" hidden href="/#cover"><svg aria-hidden="true"><use href="#play"/></svg>Play the cover</a>
+  <div id="welcome" hidden></div></div>
+  <div id="issue"></div>
+ </section>
+ <section id="archive" tabindex="-1" class="wrap" aria-labelledby="archive-title">
   <div class="toolbar">
    <div class="archive-heading">
-    <button id="lucky" aria-label="Pick a random post"><svg aria-hidden="true"><use href="#star"/></svg><canvas width="460" height="460" id="traveller" aria-hidden="true"></canvas></button>
-    <h2 id="archive-title">The archive</h2>
+    <h2 id="archive-title"><svg aria-hidden="true"><use href="#star"/></svg>The archive</h2>
    </div>
    <div class="tools">
     <div class="filters" role="group" aria-label="Filter the archive">
@@ -132,15 +157,16 @@ main,.utilities,.seconds,#motion,.skip{display:none}
 </main>
 <!-- Reading copy -->
 <footer>
- <a href="/" class="seconds" aria-label="Back to the top" title="Back to the top">
+ <button class="seconds" aria-label="Seconds? Surprise me with another thought" title="Another thought">
    <canvas width="540" height="286" id="peek" aria-hidden="true"></canvas>
    <svg class="balloon" viewBox="0 0 138 67" aria-hidden="true">
     <path d="M35 45C14 41 3 34 3 26C3 11 30 3 69 3C107 3 135 11 135 26C135 41 104 49 69 49C63 49 58 49 53 48Q44 59 23 64Q34 54 35 45Z"/>
     <text x="69" y="35" text-anchor="middle">SECONDS?</text>
    </svg>
- </a>
- <div class="wrap"><a class="wordmark" href="/">Eat My Puke</a><div class="footer-links"><a href="/topics/">Topics</a><a href="/about/">About</a><a href="/rss.xml"><svg><use href="#rss"/></svg> RSS feed</a></div><button id="motion">Pause motion</button></div></footer>
-<dialog id="panel" aria-labelledby="panelTitle"><div class="inner"><div class="panelbar"><span id="context"></span><div class="reading-line" aria-hidden="true"><i></i><canvas id="reader-orb" width="120" height="120"></canvas></div><button id="readerTheme" class="iconbtn" aria-label="Switch edition"><svg><use href="#moon"/></svg></button><button class="iconbtn exit" title="Close (Esc)" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="content"></div></div></dialog>
+ </button>
+ <div class="wrap"><a class="wordmark" href="/">Eat My Puke</a><div class="footer-links"><a href="/#saved">Saved</a><a href="/topics/">Topics</a><a href="/about/">About</a><a href="/rss.xml"><svg><use href="#rss"/></svg> RSS feed</a></div><button id="motion">Pause motion</button></div></footer>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="inner"><div class="panelbar"><span id="context"></span><div class="reading-line" aria-hidden="true"><i></i><canvas id="reader-orb" width="120" height="120"></canvas></div><button id="keep" class="iconbtn" aria-label="Save for later" hidden><svg aria-hidden="true"><use href="#bookmark"/></svg></button><button id="readerTheme" class="iconbtn" aria-label="Switch edition"><svg><use href="#moon"/></svg></button><button class="iconbtn exit" title="Close (Esc)" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="content"></div></div></dialog>
+<dialog id="pending" aria-labelledby="pendingLabel"><p id="pendingLabel" role="status"></p><button type="button" id="retryAsset" hidden>Try again</button><button type="button" class="exit iconbtn" aria-label="Close"><svg><use href="#close"/></svg></button></dialog>
 <dialog id="games" aria-label="EMP Arcade">
  <div class="gamebar"><strong><svg><use href="#game"/></svg> EMP Arcade</strong><button class="exit iconbtn" aria-label="Close arcade"><svg><use href="#close"/></svg></button></div>
  <div class="shelf">

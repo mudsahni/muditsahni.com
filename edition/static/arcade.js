@@ -3,8 +3,7 @@ const arcadeGame=(()=>{
  const el=id=>document.getElementById(id), canvas=el('flight'), ctx=canvas.getContext('2d');
  const field=el('playfield'), overlay=el('overlay'), action=el('startGame'), pause=el('pauseGame'), sound=el('soundToggle');
  let frame=0,time=0,last=0,held=false,mode='off',lives,score,bonus,stars=0,hurt,run,runningTime,Y,V,objects,parts,next,wave,reduced;
- let best=0,sfx=true,audio=null,W=450,H=240,X=90;
- try{sfx=localStorage.empArcadeMuted!=='yes'}catch{}
+ let best=0,sfx=false,audio=null,W=450,H=240,X=90;
  const cream='#fff2ca',gold='#ffce49',flame='#fa5327',black='#100e20';
  // The head has its own pivot. The mouth anchor is shared by both the art
  // and emission, so the trail stays attached through a change of direction.
@@ -366,8 +365,7 @@ const arcadeGame=(()=>{
  function enableAudio(){
   if(!sfx)return;
   try{
-   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
-   if(audio.state!=='running')audio.resume().catch(()=>{silence();sfx=false;labelAudio()})
+   audio=window.empAudio.context()
   }catch{sfx=false;labelAudio()}
  }
  function playCue(cue,pitch=1){
@@ -798,11 +796,14 @@ const arcadeGame=(()=>{
  }
  canvas.tabIndex=-1;
  action.onclick=start;pause.onclick=toggle;
+ window.empAudio?.subscribe(on=>{
+  if(mode==='off')return;
+  sfx=on;labelAudio();
+  if(!on)silence();else if(!document.hidden)enableAudio()
+ });
  sound.onclick=()=>{
-  sfx=!sfx;
-  if(sfx){enableAudio();playCue('ready')}else silence();
-  try{localStorage.empArcadeMuted=sfx?'no':'yes'}catch{}
-  labelAudio();
+  window.empAudio.set(!sfx);
+  if(sfx)playCue('ready');
   if(mode==='running')canvas.focus({preventScroll:true})
  };
  canvas.onpointerdown=e=>{if(mode==='running'){e.preventDefault();canvas.setPointerCapture(e.pointerId);held=true}};
@@ -819,5 +820,5 @@ const arcadeGame=(()=>{
  function suspend(){if(mode==='running')show('paused');else silence()}
  window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
  new ResizeObserver(()=>{if(mode!=='off'){resize();paint()}}).observe(field);
- return {launch(r){labelAudio();reduced=r;try{best=Number(localStorage.empBest)||0}catch{}resize();fresh();show('ready');for(let i=0;i<34;i++){fire(.007,true,true);drift(.007)}paint();last=performance.now();frame=requestAnimationFrame(loop)},destroy(){silence();cancelAnimationFrame(frame);mode='off';held=false}}
+ return {launch(r){sfx=!!window.empAudio?.enabled;labelAudio();reduced=r;try{best=Number(localStorage.empBest)||0}catch{}resize();fresh();show('ready');for(let i=0;i<34;i++){fire(.007,true,true);drift(.007)}paint();last=performance.now();frame=requestAnimationFrame(loop)},destroy(){silence();cancelAnimationFrame(frame);mode='off';held=false}}
 })();

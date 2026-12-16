@@ -442,7 +442,7 @@ for(const [act,[,pattern,gap]] of sides.entries()){
 }
 const lastNote=score.at(-1).due
 let mode='off',run=0,points,best=0,lives,streak,cleared,steps,rocks,travel,flash,notice,
-    sparks,muted=false,reduced=false,raf=0,last,remaining,index,hitAt,drum,finishAt
+    sparks,muted=true,reduced=false,raf=0,last,remaining,index,hitAt,drum,finishAt
 function lag(act){return .265-act*.022}
 function stride(){return portrait?89:106}
 function front(){return (portrait?69:99)+3*stride()}
@@ -664,14 +664,13 @@ function quiet(){
 function wake(){
  if(muted)return
  try{
-  if(!audio){
-   audio=new (window.AudioContext||window.webkitAudioContext)()
+  audio=window.empAudio.context()
+  if(!hiss){
    const n=floor(audio.sampleRate*.16)
    hiss=audio.createBuffer(1,n,audio.sampleRate)
    const data=hiss.getChannelData(0)
    for(let i=0;i<n;i++)data[i]=Math.random()*2-1
   }
-  if(audio.state!=='running')audio.resume().catch(()=>{})
   if(!bus){bus=audio.createGain();bus.gain.value=.6;bus.connect(audio.destination)}
  }catch{muted=true;soundLabel()}
 }
@@ -756,7 +755,8 @@ function pause(){
 function suspend(){if(mode==='play')pause();else quiet()}
 function launch(r){
  reduced=r;run=.75
- try{best=Number(localStorage.empAbbeyBest)||0;muted=localStorage.empAbbeyMute==='yes'}catch{}
+ try{best=Number(localStorage.empAbbeyBest)||0}catch{}
+ muted=!window.empAudio?.enabled
  soundLabel();show('intro');resize();paint();last=performance.now();schedule()
 }
 function destroy(){
@@ -765,12 +765,15 @@ function destroy(){
 }
 start.onclick=go
 $('aPause').onclick=pause
-$('aMute').onclick=()=>{
- muted=!muted
- try{localStorage.empAbbeyMute=muted?'yes':'no'}catch{}
- soundLabel()
+window.empAudio?.subscribe(on=>{
+ if(mode==='off')return
+ muted=!on;soundLabel()
  if(muted)quiet()
- else if(mode==='play'){wake();fx('coin')}
+ else if(mode==='play')wake()
+})
+$('aMute').onclick=()=>{
+ window.empAudio.set(muted)
+ if(!muted&&mode==='play')fx('coin')
  if(mode==='play')stage.focus({preventScroll:true})
 }
 for(const id of ['aDuck','aJump']){

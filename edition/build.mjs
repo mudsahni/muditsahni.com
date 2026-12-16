@@ -84,7 +84,11 @@ assert.equal(createHash('sha256').update(film).digest('hex'),'919c30cfbd01482f13
 write('films/Last-Light.mp4',film)
 write('archive.js',archive)
 const version=createHash('sha256').update(archive).digest('hex').slice(0,12)
-const shell=read('edition/shell.html').replace(/archive\.js\?v=\w+/,'archive.js?v='+version)
+// If the last history post is unpublished, keep the Colosseum useful.
+const shell=read('edition/shell.html')
+  .replace('href="/topics/history/" aria-label="Colosseum, explore history" data-label="History"',
+    match=>topics.includes('History')?match:'href="/topics/" aria-label="Colosseum, browse topics" data-label="All topics"')
+  .replace(/archive\.js\?v=\w+/,'archive.js?v='+version)
 const links='<div class="links"><a href="/">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
 const link=(id,title)=>'<a href="'+hrefFor(id)+'">'+esc(title)+'</a>'
 const paragraph=s=>s?'<p>'+esc(s)+'</p>':''

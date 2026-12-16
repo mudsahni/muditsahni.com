@@ -193,7 +193,7 @@ const {start,end,p,e,grad,rect,gleam,line,fighter}=A
 const superBtn=box.querySelector('[data-k=super]'),stick=el('Stick'),pad=el('Pad')
 const key={},padKeys={jab:'j',heavy:'k',guard:'l',super:'i'}
 const coarse=matchMedia('(pointer:coarse)')
-let W,H,narrow,mode='off',clock=0,age=0,raf=0,last=0,lag=0,low=false,muted=false
+let W,H,narrow,mode='off',clock=0,age=0,raf=0,last=0,lag=0,low=false,muted=true
 let duel,player,progress,selected=0,f,paused=false,home,spots=[],rival,chosenSpot,plate,scene,world,found=false,fx=[],splash=null,shake=0,stickID=null,axis=[0,0],goTo,leap=false,menuAction,otherAction
 const info=['Stuns the rival','Hits like a wave','Pulls rivals close','Refills 45% power','Slows the rival','Launches sky high','Heals 16 HP','Recovers instantly','Drains rival power','Deals extra damage']
 function read(k){try{return JSON.parse(localStorage.getItem('empGK'+k))}catch{return null}}
@@ -735,8 +735,7 @@ function silence(){if(bus){bus.disconnect();bus=null}metronome=0}
 function unlock(){
  if(muted)return
  try{
-  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()
-  if(ac.state!=='running')ac.resume().catch(()=>{})
+  ac=window.empAudio.context()
   if(!bus){bus=ac.createGain();bus.gain.value=.32;bus.connect(ac.destination)}
  }catch{muted=true;soundLabel()}
 }
@@ -851,9 +850,14 @@ el('Go').onclick=()=>{unlock();sound('menu');menuAction?.()}
 el('Alt').onclick=()=>{unlock();otherAction?.()}
 el('Team').onclick=picker
 el('Pause').onclick=()=>{unlock();pause()}
+window.empAudio?.subscribe(on=>{
+ if(mode==='off')return
+ muted=!on;soundLabel()
+ if(muted)silence();else if(!document.hidden)unlock()
+})
 el('Sound').onclick=()=>{
- muted=!muted;saveData('Mute',muted);soundLabel()
- if(muted)silence();else{unlock();sound('menu')}
+ window.empAudio.set(muted)
+ if(!muted)sound('menu')
 }
 function hide(){
  if(mode==='off')return
@@ -879,7 +883,7 @@ function frame(time){
  raf=requestAnimationFrame(frame)
 }
 function launch(reduce){
- low=reduce;progress=loadProgress(read('V1'));muted=read('Mute')===true
+ low=reduce;progress=loadProgress(read('V1'));muted=!window.empAudio?.enabled
  soundLabel()
  scene=0;plate=A.vista(0);A.target(c)
  duel=parseDuel(new URLSearchParams(location.search).get('duel'))

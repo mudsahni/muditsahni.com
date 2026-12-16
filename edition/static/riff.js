@@ -715,13 +715,14 @@ function paint(){
 // Audio engine. Procedural plucked strings feed a soft-clipping amp and
 // short slapback delay. The 12-bar backing band shares the game clock.
 const bpm=132, beat=60/bpm
-let ac,bus,echo,muted=false,cache=new Map()
+let ac,bus,echo,muted=true,cache=new Map()
 const progression=[0,0,0,0,5,5,0,0,7,5,0,7]
 function warm(){
  if(muted)return
  try{
-  if(!ac){
-   ac=new (window.AudioContext||window.webkitAudioContext)()
+  const context=window.empAudio.context()
+  if(ac!==context){
+   ac=context
    bus=ac.createGain();bus.gain.value=.46
    const limit=ac.createDynamicsCompressor()
    limit.threshold.value=-12;limit.ratio.value=5;limit.attack.value=.003;limit.release.value=.1
@@ -729,7 +730,6 @@ function warm(){
    echo=ac.createDelay();echo.delayTime.value=.118
    const tail=ac.createGain();tail.gain.value=.17;echo.connect(tail).connect(bus)
   }
-  if(ac.state!=='running')ac.resume().catch(()=>{})
   volume(.46)
  }catch{ac=null}
 }
@@ -792,7 +792,7 @@ function riff(side,strong){
  if(strong)sound('pick',f+16,.18,.026)
 }
 function soundLabel(){
- setLabel(el('rMute'),muted?'quiet':'sound',muted?'Turn sound on':'Mute sound')
+ setLabel(el('rMute'),muted?'quiet':'sound',muted?'Turn on sound':'Mute sound')
 }
 const bossHP=18
 const sets=['llrrlLrrlrlR','rlLrRl>lrrL<rLlR','R<rLl>Rl<r>LrLlR><lr','Bl<rL>lRllrL<r>R']
@@ -958,16 +958,21 @@ function loop(now){
 function suspend(){if(mode==='play')pause();else volume(0)}
 function launch(r){
  reduced=r;t=0;last=performance.now();stepper=0
- try{best=Number(localStorage.empRiffBest)||0;muted=localStorage.empRiffMuted==='yes'}catch{}
+ try{best=Number(localStorage.empRiffBest)||0}catch{}
+ muted=!window.empAudio?.enabled
  soundLabel();show('ready');resize();paint();frame=requestAnimationFrame(loop)
 }
 function destroy(){jam=echoShot=null;backup=0;dance=null;mode='off';volume(0);cancelAnimationFrame(frame);bg=fg=null;canvas.width=canvas.height=1}
 start.onclick=go;el('rPause').onclick=pause
-el('rMute').onclick=()=>{
- muted=!muted
- try{localStorage.empRiffMuted=muted?'yes':'no'}catch{}
+window.empAudio?.subscribe(on=>{
+ if(mode==='off')return
+ muted=!on
  if(muted)volume(0);else if(mode==='play')warm()
- soundLabel();if(mode==='play')canvas.focus({preventScroll:true})
+ soundLabel()
+})
+el('rMute').onclick=()=>{
+ window.empAudio.set(muted)
+ if(mode==='play')canvas.focus({preventScroll:true})
 }
 for(const [id,fn] of [['rLeft',()=>strum(-1)],['rRight',()=>strum(1)],['rSolo',unleash]]){
  const b=el(id)

@@ -84,7 +84,7 @@ const el=id=>document.getElementById('ds'+id)
 const canvas=el('View'),c=canvas.getContext('2d'),go=el('Go'),pause=el('Pause'),sound=el('Sound')
 const keys=Array.from(el('Keys').children)
 const gold='#ffcb42',cream='#fff4d6',ink='#140c1c',hot='#ff393e',teal='#73ffe3'
-let W,H,phone,mode='off',g,art,session=0,frameId=0,prev=0,lag=0,clock=0,low=false,best=0,muted=false
+let W,H,phone,mode='off',g,art,session=0,frameId=0,prev=0,lag=0,clock=0,low=false,best=0,muted=true
 let lastKeys='',pulse=0,beat=0,compact=false,sample=0,frames=0
 const floorY=()=>H*(phone?.702:.744), high=()=>H*(phone?.375:.49)
 const xOf=lane=>W*(.5+(lane-1)*(phone?.312:.267))
@@ -454,15 +454,14 @@ function quiet(){
 function unlock(){
  if(muted)return
  try{
-  audio??=new (window.AudioContext||window.webkitAudioContext)()
-  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
+  audio=window.empAudio.context()
   if(!bus){bus=audio.createGain();bus.gain.value=.39;bus.connect(audio.destination)}
   if(!hiss){
    hiss=audio.createBuffer(1,round(audio.sampleRate*.5),audio.sampleRate)
    const samples=hiss.getChannelData(0)
    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
   }
- }catch{quiet()}
+ }catch{quiet();muted=true;soundLabel()}
 }
 function note(a,b,d,v,type='sine',delay=0){
  if(!bus||muted)return
@@ -553,7 +552,7 @@ function resize(){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  paint()
 }
-function soundLabel(){setLabel(sound,muted?'quiet':'sound',muted?'Unmute game':'Mute game')}
+function soundLabel(){setLabel(sound,muted?'quiet':'sound',muted?'Turn on sound':'Mute sound')}
 function updateKeys(){
  const active=g.phase==='fly'||g.phase==='warn'
  const state=g.lane+'-'+(active?g.targets.join(''):'')
@@ -666,10 +665,14 @@ keys.forEach((b,i)=>{
  b.onclick=e=>{if(!e.detail)choose(i)}
 })
 go.onclick=start;pause.onclick=freeze
+window.empAudio?.subscribe(on=>{
+ if(mode==='off')return
+ muted=!on;soundLabel()
+ if(muted)quiet();else if(!document.hidden)unlock()
+})
 sound.onclick=()=>{
- muted=!muted;write('Mute',muted?'1':'0');soundLabel()
- if(muted)quiet()
- else{unlock();note(880,1320,.21,.2)}
+ window.empAudio.set(muted)
+ if(!muted)note(880,1320,.21,.2)
 }
 function hide(){
  if(mode==='play')freeze()
@@ -699,7 +702,7 @@ async function load(){
 }
 function launch(reduce){
  low=reduce;clock=frames=sample=0;compact=false;g=null
- best=max(0,parseInt(read('Best'),10)||0);muted=read('Mute')==='1';soundLabel()
+ best=max(0,parseInt(read('Best'),10)||0);muted=!window.empAudio?.enabled;soundLabel()
  mode='loading';resize()
  window.addEventListener('resize',resize);window.addEventListener('blur',hide);window.addEventListener('focus',show)
  window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show)

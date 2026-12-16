@@ -63,6 +63,39 @@ const alphabet=[
  ['K',295,5,1,74,35,74,.91,-.14],
  ['B',452,1,3,66,43,82,1.14,.06]
 ]
+// Keep the tap targets in the same coordinate system as the ink. Ignore
+// small idle oscillations and never make a reader chase a flying link.
+const guide=at('coverMap'), spots=guide?.children?.length===6?guide.children:null, positions=[]
+const touch=matchMedia('(hover:none)')
+let hint='waiting'
+if(spots){
+ spots[5].onclick=()=>at('random').click()
+ guide.addEventListener('click',()=>{hint='done';guide.classList.remove('invite')})
+}
+function pin(i,x,y,flying=false){
+ if(!spots)return
+ const link=spots[i],prev=positions[i]
+ if(prev?.flying!==flying)link.classList.toggle('flying',flying)
+ if(prev&&(flying||(abs(prev.x-x)<6&&abs(prev.y-y)<6))){
+  prev.flying=flying
+  return
+ }
+ positions[i]={x,y,flying}
+ link.style.left=(100*x/W).toFixed(2)+'%'
+ link.style.top=(100*y/H).toFixed(2)+'%'
+}
+function invite(z){
+ if(!spots||hint==='done')return
+ // One invitation on touch screens, in the quiet beat after the bite.
+ const quiet=z>=8&&z<12&&!journey&&!at('punch').hidden
+ if(hint==='waiting'&&quiet&&phone&&touch.matches){
+  hint='open'
+  guide.classList.add('invite')
+ }else if(hint==='open'&&(!quiet||!phone)){
+  hint='done'
+  guide.classList.remove('invite')
+ }
+}
 function bubble(x,y,r){
  within(x,y,-.34,r)
  oval(0,.18,1,1,'#eaff73')
@@ -78,11 +111,11 @@ function passenger(P,A,dinner){
  const {z,t}=A
  const launch=span(z,3.74,4.4),home=span(z,4.948,5.49)
  const away=launch-home
- if(away>.999)return
- const atHome=1-away
  const px=dinner*26+(phone?94:123)+4*sin(t*1.7)+(phone?.947:1.03)*85
  const py=dinner*8+(phone?296:276)+4*sin(t*1.7)+36
  const strain=pulse(z,3,3.56,3.63,4.12)
+ pin(4,px,py,away>.01||strain>.1)
+ if(away>.999)return
  const kick=spring(z-5.82,6.8,18)
  const lurch=sin(PI*away)
  const closeX=px+strain*(phone?-42:127)+15*kick
@@ -723,7 +756,10 @@ function title(A){
  const {t,z,kick}=A
  const bob=4*sin(t*1.7),xs=phone?94:123,ys=phone?296:276
  const recoil=spring(z-5.33,5.8,15)
- const pieces=alphabet.map((_,i)=>place(i,A)).filter(l=>l.active)
+ const letters=alphabet.map((_,i)=>place(i,A))
+ for(const L of letters)pin(L.i,L.ix,L.iy,L.dist>.03)
+ invite(z)
+ const pieces=letters.filter(l=>l.active)
  const P=pieces.find(L=>L.i===0),dinner=serving(A)
  const x=xs+25,y=ys-112+bob*.6-8*kick-10*recoil
  const a=-.066+.009*sin(.97*t)-.013*kick,s=phone?.802:.835
@@ -1156,7 +1192,7 @@ function paintFrame(t){
 // A separate drawing surface lets the character leave the stage, roll
 // along the paper seam and dock in the button. All positions are measured
 // from the actual heading, including when its filter bar sticks to the top.
-const lucky=at('lucky'), traveller=at('traveller'), bar=lucky.closest('.toolbar')
+const lucky=at('lucky'), traveller=at('traveller')
 let journey=0, docked=false
 function portrait(t=0,target=traveller){
  const wink=pulse(t,.115,.23,.435,.59)
@@ -1208,7 +1244,7 @@ function beginWink(){
 }
 const meal=at('meal'), biteButton=at('bite'), watch=at('encore'), pauseButton=at('coverPause')
 const lead=1.5, firstBeat=1.12, finish=7.8, refillStart=16.65, refillEnd=18.25, cycle=18.4
-let paused=false, manual=false, audible=false, mutedByUser=false
+let paused=false, manual=false, audible=false
 let audio, buffer, loading, voice, mediaOnly=false, mediaToken=0, mediaActive=false
 function control(button,label,icon){
  button.title=label
@@ -1238,14 +1274,17 @@ function stopAudio(){
 function setSound(value){
  audible=value
  control(biteButton,value?'Mute sound':'Turn on sound',value?'sound':'quiet')
+ at('feed').disabled=at('punch').hidden&&!audible
  if(!value)stopAudio()
 }
+setSound(!!window.empAudio?.enabled)
+window.empAudio?.subscribe(setSound)
 // Decode once. A late decode never starts a stale play request. Only the
 // current visible frame can start a source, at its own soundtrack offset.
 function unlock(){
  if(!audible||mediaOnly)return
  try{
-  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)()
+  if(!audio||audio.state==='closed')audio=window.empAudio?.context?.()||new (window.AudioContext||window.webkitAudioContext)()
   if(audio.state!=='running')audio.resume().catch(()=>{if(audio.state!=='running')mediaOnly=true})
   if(!loading)loading=fetch(meal.src).then(r=>r.arrayBuffer())
    .then(bytes=>audio.decodeAudioData(bytes))
@@ -1265,7 +1304,6 @@ function mediaPlay(offset){
 meal.onended=()=>{
  if(!meal.ended)return
  mediaActive=false
- if(at('punch').hidden)setSound(false)
 }
 meal.onerror=()=>{if(mediaActive)setSound(false)}
 function sleeping(){return document.hidden||document.documentElement.classList.contains('still')}
@@ -1294,12 +1332,10 @@ function dock(paint=true){
  const start=phone?.24:.14
  let u=ready&&a.height>0?clamp((-a.top/a.height-start)/(.91-start)):0
  if(at('punch').hidden)u=u<.5?0:1
- const archiveTop=at('archive').getBoundingClientRect().top
- bar.classList.toggle('pinned',archiveTop<1)
- bar.classList.toggle('raised',archiveTop< -3)
  if(journey===u&&docked)return
  const previous=journey
  journey=u;docked=true
+ if(spots)spots[5].hidden=!!u
  if(journey&&!previous){
   freeze();resetBookmark()
  }
@@ -1333,6 +1369,8 @@ function resizeStage(){
  phone=matchMedia('(max-width:716px)').matches
  W=phone?720:1440;H=phone?1030:685
  X=phone?415:1082;Y=phone?699:336;R=phone?149:156
+ positions.length=0
+ pin(5,X,Y)
  // Cap the working set on high-DPI screens. After a loss use one
  // backing pixel per stage unit at most until the next navigation.
  const res=min(compact?1:phone?1.5:1.4,max(.82,devicePixelRatio*r.width/W))
@@ -1375,19 +1413,24 @@ function tick(now){
 }
 function run(){
  dock();cueWink()
+ at('feed').disabled=at('punch').hidden&&!audible
  if(sleeping()){
   freeze()
   if(at('punch').hidden&&ready){highlight(false);setPaused(false);phase=8;scene(clock)}
- }else schedule()
+ }else{
+  // A game or TV session may have unlocked sound while the cover slept.
+  if(audible&&ready&&!journey&&!paused&&!loading&&window.empAudio?.active)unlock()
+  schedule()
+ }
 }
 function replay(){
  if(at('punch').hidden){
-  stopAudio();setSound(true);mediaPlay(lead+firstBeat);return
+  if(audible){stopAudio();mediaPlay(lead+firstBeat)}
+  return
  }
  freeze();resetBookmark();setPaused(false)
  phase=firstBeat
  highlight(true)
- setSound(!mutedByUser)
  unlock()
  if(journey){
   window.scrollTo({top:0,behavior:'instant'})
@@ -1408,8 +1451,8 @@ pauseButton.onclick=()=>{
  else{unlock();syncAudio();schedule()}
 }
 biteButton.onclick=()=>{
- mutedByUser=audible
- setSound(!audible)
+ if(window.empAudio)window.empAudio.set(!audible)
+ else setSound(!audible)
  if(!audible)return
  if(at('punch').hidden){mediaPlay(lead+firstBeat);return}
  if(!paused&&(journey||(phase>=finish&&phase<refillStart))){replay();return}

@@ -367,7 +367,7 @@ function poster(t){
  }
 }
 // Board UI
-let game,page='off',dirty=true,muted=false,reduced=false
+let game,page='off',dirty=true,muted=true,reduced=false
 let backing,w,h,wide,raf=0,last=0,emotion='',since=0
 const read=(key,def)=>{try{return JSON.parse(localStorage.getItem('empWurst'+key))??def}catch{return def}}
 const store=(key,val)=>{try{localStorage.setItem('empWurst'+key,JSON.stringify(val))}catch{}}
@@ -563,8 +563,7 @@ function quiet(){
 function chime(which){
  if(muted||document.hidden)return
  try{
-  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()
-  if(ac.state!=='running')ac.resume().catch(()=>{})
+  ac=window.empAudio.context()
   if(!master){master=ac.createGain();master.gain.value=.13;master.connect(ac.destination)}
   const pitches={select:[74],right:[67,76],miss:[46,41],deal:[55,64,67,72],finish:[48,60,64,67,60,67,72]}[which]
   pitches.forEach((pitch,i)=>{
@@ -581,9 +580,14 @@ function chime(which){
  }catch{muted=true;soundLabel()}
 }
 function soundLabel(){setLabel($('wSound'),muted?'quiet':'sound',muted?'Turn on sound':'Mute sound')}
+window.empAudio?.subscribe(on=>{
+ if(page==='off')return
+ muted=!on;soundLabel()
+ if(muted)quiet()
+})
 $('wSound').onclick=()=>{
- muted=!muted;store('Mute',muted);soundLabel()
- if(muted)quiet();else chime('right')
+ window.empAudio.set(muted)
+ if(!muted)chime('right')
 }
 $('wMild').onclick=()=>taste(false)
 $('wDirty').onclick=()=>taste(true)
@@ -600,7 +604,7 @@ document.addEventListener('keydown',e=>{
 new ResizeObserver(printArt).observe($('wArt'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else schedule()})
 function launch(r){
- reduced=r;dirty=read('Dirty',true)!==false;muted=read('Mute',false)===true
+ reduced=r;dirty=read('Dirty',true)!==false;muted=!window.empAudio?.enabled
  soundLabel();intro()
 }
 function destroy(){

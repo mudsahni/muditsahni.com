@@ -1,0 +1,69 @@
+/* EMP TV • transport and cinema view */
+html:has(#tv[open]){scrollbar-gutter:auto}
+#tv{width:min(97vw,max(490px,calc(162svh - 312px)),1050px)}
+#tv .tuning{gap:10px;min-height:44px}
+#tv .tuning .exit{margin-left:0;min-width:42px}
+#tvCopy,#tvCinema{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;white-space:nowrap}
+#tvCopy{margin-left:auto;padding:0 6px;font:700 .94rem DM,sans-serif}
+#tvCopy svg,#tvCinema svg{width:20px;height:20px}
+#tvCopy:hover,#tv .exit:hover{color:var(--gold)}
+#tv .tvcontrols{padding:0 0 10px;gap:18px}
+#tv .tvcontrols button{min-height:44px;white-space:nowrap}
+#tv .tvcontrols #tvCinema{color:var(--gold)}
+#tv .tvcontrols #tvCinema:hover{color:white}
+#tvTrack{width:95%;margin:auto;display:flex;gap:14px;align-items:center;font:.875rem Mono,monospace;color:var(--milk)}
+#tvSeek{min-width:0;flex:1;margin:0;height:42px;appearance:none;-webkit-appearance:none;cursor:pointer;background:linear-gradient(to right,#ff7546 var(--elapsed),#fff4df5e var(--elapsed)) center/100% 4px no-repeat}
+#tvSeek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--milk);width:15px;height:15px;border:1px solid #2b1e14;border-radius:50%}
+#tvSeek::-moz-range-thumb{background:var(--milk);width:15px;height:15px;border:1px solid #2b1e14;border-radius:50%}
+#tvSeek::-moz-range-track{background:transparent}
+@media(max-width:716px){
+ #tvCopy span{display:none}
+ #tv .tvcontrols{gap:0 6vw;justify-content:center}
+ #tv #programInfo{margin:0;flex-basis:100%;text-align:center}
+ #tv .tuning{gap:6px}
+ #tvTrack{gap:10px;font-size:.8rem}
+}
+@media(max-width:358px){
+ #tv .tvcontrols{font-size:.9rem;column-gap:4.5vw}
+ #tv .tuning{font-size:.95rem;gap:3px}
+}
+/* Keep the channel buttons beside the receiver on phones in landscape. */
+@media(orientation:landscape) and (max-height:594px){
+ #tv{width:min(96vw,calc(162svh - 40px),952px)}
+ #tv .broadcast{display:grid;align-items:center;column-gap:8px;grid-template-columns:minmax(0,1fr) clamp(128px,21vw,176px)}
+ #tv #programInfo{display:none}
+ #tv .tvcontrols{justify-content:center;gap:5vw;grid-column:1/-1;padding:0}
+ #tv #stations{grid-area:2/2/4/3;display:grid;grid-template-columns:1fr;width:100%}
+ #tv #stations button{padding:10px 4px;font-size:.91rem}
+ #tv .set{max-width:calc(162svh - 213px);margin:auto}
+ #tv #tvTrack,#tv #tvSeek{height:38px}
+ #tv .tuning{grid-column:1/-1;font-size:1rem;min-height:40px}
+ #tv .tvcontrols button,#tvCopy{min-height:40px}
+}
+#tv.cinema{background:#080706;border-radius:0;width:100%;height:100%;max-height:100dvh}
+#tv.cinema::backdrop{background:#080706}
+#tv.cinema .broadcast{
+ position:relative;background:#080706;display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+#tv.cinema .set{max-width:none;flex:0 1 auto;min-height:0;aspect-ratio:var(--film-ratio,16/9);filter:none;margin:0}
+#tv.cinema .set:has(#movie[hidden]){aspect-ratio:900/592}
+#tv.cinema #screen{inset:0;width:100%;height:100%;border-radius:0}
+#tv.cinema #screen:before,#tv.cinema #screen:after,#tv.cinema .case,#tv.cinema #dial,#tv.cinema #volume,#tv.cinema #power{display:none}
+#tv.cinema :is(.tuning,#tvTrack,.tvcontrols,#stations){margin:0 auto;flex-shrink:0;max-width:1280px}
+#tv.cinema .tuning{margin-bottom:8px}
+#tv.cinema .tvcontrols{margin-top:5px}
+#tv.cinema #stations{padding-bottom:12px}
+@media(min-aspect-ratio:1/1), (max-height:550px){
+ #tv.cinema .set{height:100%}
+ #tv.cinema :is(.tuning,#tvTrack,.tvcontrols){
+  position:absolute;left:0;right:0;max-width:none;width:100%;margin:0;z-index:1;transition:opacity .18s;
+  padding-inline:max(3vw,env(safe-area-inset-left)) max(3vw,env(safe-area-inset-right))
+ }
+ #tv.cinema .tuning{top:0;padding-top:env(safe-area-inset-top);height:auto;background:linear-gradient(#000e,transparent);padding-bottom:20px}
+ #tv.cinema .tvcontrols{bottom:0;padding-bottom:env(safe-area-inset-bottom);background:#000b;justify-content:center;gap:6vw}
+ #tv.cinema .tvcontrols button{min-height:44px}
+ #tv.cinema #tvTrack{bottom:calc(44px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000b)}
+ #tv.cinema #programInfo,#tv.cinema #stations{display:none}
+ #tv.cinema.dim:not(:has(#screen.paused,:focus-visible)) :is(.tuning,#tvTrack,.tvcontrols){opacity:0;pointer-events:none}
+}
