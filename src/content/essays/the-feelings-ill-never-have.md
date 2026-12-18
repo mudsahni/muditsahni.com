@@ -13,6 +13,14 @@ Eating a piece of chocolate cake, listening to an Elvis song, watching a Spielbe
 
 But I don’t think what I feel on each of these occasions is the same emotion in varying quantities. I suspect we’ve taken one thing these feelings have in common, the pleasure they give us, and mistaken it for the feeling itself.[^happy]
 
+Suppose the person you’re madly in love with asks you to marry them. What does that feel more like? Eating a piece of chocolate cake or having the very same person ask you for a divorce ten years later?
+
+Let’s assume you’re delighted by the proposal and devastated by the divorce. If I’m sorting these experiences according to whether they’re pleasant or unpleasant, the proposal goes with the cake. Change the axis to intensity and the proposal and the divorce might well be sitting right next to each other.
+
+“Yes, but apart from the intensity, what on earth have those two feelings got in common?”
+
+Well, apart from the pleasure, what’s the proposal got in common with the cake?
+
 “Happy” is a perfectly good answer if you’re enquiring after my welfare. It’s a lousy one if you want to know what it was like to be me for those few minutes.
 
 Take the friend. Suppose we’re at somebody’s wedding. We’ve met for the first time in ten years and have already exhausted the fairly limited conversation available to two people who know absolutely everything about each other up to the age of nineteen.
