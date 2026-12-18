@@ -33,6 +33,28 @@ He’s already looking at me.
 
 Try describing how that feels without telling the story.
 
+And how much of the story can you leave out?
+
+For a start, I’ve been assuming I could at least rely on the cake to make me feel the same way twice.
+
+“How are you feeling?”
+
+“I’m feeling the way you feel when you’ve stubbed your toe first thing in the morning, it’s raining outside, you’re bloody hungry and you’ve just discovered, quite by accident, that there’s a piece of chocolate cake in the fridge.”
+
+On another morning I wake up feeling wonderfully light and refreshed, have an excellent breakfast and make precisely the same discovery. I eat the cake on both occasions. On one of them I could kiss whoever left it there.
+
+Was the hunger simply the reason I enjoyed the cake so much? Or was the very pleasant business of ceasing to be hungry part of the feeling I’m trying to describe?
+
+If I answered you in this fashion every morning, you’d very soon stop asking. So I say “happy”. I wonder how often, having given you the short answer because you’re in a hurry, I go on to give myself the same answer when I’ve got all the time in the world.
+
+We can be extraordinarily precise, though, when we want the feeling back. I keep coming across music compilations on YouTube with titles that read very much like my answer about the cake. There’s [a three-hour one](https://www.youtube.com/watch?v=GWi5AZ94xRU) in which old songs are playing in another room and it’s raining outside. Whoever put it together has even specified that there’s no thunder.
+
+Give me the same ten songs in the same order, beautifully recorded, and you’ve rather spoilt it. I wanted the wall.
+
+I wonder whether part of the pleasure of hearing music coming from another room is the suggestion that there’s somebody else at home. You might listen to exactly the same thing and miss the person who used to be in that room.
+
+I could specify the songs, the weather, even the thickness of the wall, and I’d still have left out the listener. You and I have each brought along our own peculiar biology and, rather inconveniently, a lifetime’s worth of things that happened before we pressed play.[^order]
+
 There are any number of feelings I’d recognise immediately and couldn’t name. The reverse strikes me as odder still. I can know the name of a feeling, understand the definition perfectly and have absolutely no idea how it feels.
 
 Take the *overview effect*, the change in perspective some astronauts describe after seeing the Earth from space. On her first trip to the International Space Station, Nicole Stott was keen to see her home state of Florida. She still wanted to see it later on, but by then something odd had happened. Home had come to mean the whole planet. Florida was a favourite bit of it.[^earth]
@@ -63,6 +85,10 @@ My first thought was that there might be neural pathways in my brain that would 
 
 Besides, I may be giving the circumstances too much credit. What if I first felt the joy of a reunion in a cinema, watching two complete strangers, years before I’d known anybody long enough to miss them for a decade?[^moved]
 
+Is any of this of the slightest practical use? I’m not sure. I suppose if I wanted to know what made me happy that morning, I’d start the enquiry a little earlier than the first mouthful of cake.
+
+I could make a list of all the things that have ever made me happy and spend the rest of my life diligently doing them. I’d probably have a lovely time. But the list would have one fairly obvious omission. Everything I’ve never tried. I rather like the idea of occasionally doing something simply because I haven’t the faintest idea how it’ll make me feel.
+
 Let me change one small detail about the wedding.
 
 Suppose my friend and I had gone on meeting for lunch every Sunday for the last ten years. Same wedding, same interminable speech. I turn to look at him and he’s already looking at me.
@@ -78,6 +104,8 @@ I wouldn’t give up ten years of Sunday lunches for the pleasure of that *still
 I wonder how many feelings I’ve missed out on by being lucky.
 
 [^happy]: When [Alan Cowen and Dacher Keltner](https://pmc.ncbi.nlm.nih.gov/articles/PMC5617253/) studied people’s responses to 2,185 short videos, they found 27 distinguishable varieties of reported experience, many shading into one another. That figure tells us about the responses to those clips. I doubt we’ve exhausted the possibilities.
+
+[^order]: [Matthew Sachs and colleagues](https://scan.psych.columbia.edu/papers/Sachs_et_al_2025.pdf) had composers rearrange the same passages of music. Listeners who heard the same lead-in to a passage gave slightly more similar accounts of how it made them feel than listeners who heard it after different music.
 
 [^earth]: [Nicole Stott and other astronauts on seeing the Earth from orbit](https://www.nasa.gov/centers-and-facilities/johnson/the-overview-effect-astronaut-perspectives-from-25-years-in-low-earth-orbit/), NASA.
 
