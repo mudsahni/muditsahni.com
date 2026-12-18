@@ -7,9 +7,9 @@ topic: ideas
 
 Depending on the friend, I’m quite willing to concede that I might be happier with the cake.
 
-What I can’t work out is how much better the cake would have to get before it began to feel like a reunion.
+What I can’t work out is how much better the cake would have to get before it began to feel like a reunion with a long lost best friend.
 
-Eating a piece of chocolate cake, listening to a beautiful song, watching a film, meeting an old friend, getting married. I could probably arrange these in order of how happy they’d make me. I’d have some explaining to do if I got the order wrong.
+Eating a piece of chocolate cake, listening to an Elvis song, watching a Spielberg movie, meeting an old friend, falling in love. I could probably arrange these in order of how happy they’d make me. I’d have some explaining to do if I got the order wrong.
 
 But I don’t think what I feel on each of these occasions is the same emotion in varying quantities. I suspect we’ve taken one thing these feelings have in common, the pleasure they give us, and mistaken it for the feeling itself.[^happy]
 
