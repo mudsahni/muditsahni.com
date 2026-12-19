@@ -17,7 +17,7 @@ const { Content } = await render(essay);
 
 <Base title={entry.title} description={entry.dek}>
   <main id="main">
-    <article class="essay">
+    <article class="essay" data-book={essay.data.book} data-author={essay.data.author} data-project={essay.data.project}>
       <div class="grid essay-head">
         <div class="side">
           <a class="topic" href={url(`topics/${entry.topic}/`)}>{topicLabel(entry.topic)}</a>

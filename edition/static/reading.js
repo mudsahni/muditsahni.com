@@ -6,7 +6,7 @@ const reading=(()=>{
  const posts=entries.filter(e=>e.kind!=='Project');
  const games=entries.filter(e=>e.topic==='Arcade');
  const channelNames={'event-horizon':'Event Horizon','atomic-time':'Atomic Time','midnight-fm':'Midnight FM','last-light-tv':'Last Light'};
- const channels=Object.entries(channelNames).filter(([id])=>id!=='last-light-tv').map(([id,title])=>({id,title,kind:'EMP TV',topic:'Channel'}));
+ const channels=Object.entries(channelNames).filter(([id])=>id!=='last-light-tv'&&!byId.has(id)).map(([id,title])=>({id,title,kind:'EMP TV',topic:'Channel'}));
  const tags={
   'meteor-dash':'dino dinosaur dinosaurs t rex trex puking puke flight asteroid space',
   'abbey-roadkill':'the beatles fab four rolling stones music',
@@ -79,13 +79,7 @@ const reading=(()=>{
   if(id==='why-empires'&&proseText(item).includes(quote))return '“'+quote+'”';
   return item.subtitle||item.date
  }
- function art(e){
-  if(e.kind==='Essay'&&e.art==null){
-   const plates={History:0,World:7,Ideas:5,Technology:4,Cinema:3,Books:8,Science:6,Nonsense:2};
-   return media({...e,art:plates[e.topic]??1},true)
-  }
-  return media(e,true)||''
- }
+ function art(e){return media(e,e.kind!=='Essay')||''}
  const featured=new Set();
  function rest(all){return [...all.filter(e=>!featured.has(e.id)),...all.filter(e=>featured.has(e.id))]}
  function fresh(){
@@ -95,21 +89,21 @@ const reading=(()=>{
   const arrow=icon('ar'),burst=icon('star');
   const leadHtml=lead?'<article class="lead"><div class="kicker"><b>'+esc(lead.topic)+'</b>'+burst+(isShort(lead)?'30-sec read':(lead.minutes||1)+' min read')+burst+'By Mudit</div>'+
     '<a class="headline" href="'+hrefFor(lead.id)+'"><h3>'+esc(lead.title)+'</h3>'+art(lead)+'</a>'+
-    '<div class="end"><blockquote>'+esc(extract(lead.id))+'</blockquote><a class="redlink" href="'+hrefFor(lead.id)+'">Read essay '+arrow+'</a></div></article>':'';
+    '<div class="end"><blockquote>'+esc(extract(lead.id))+'</blockquote><a class="redlink" href="'+hrefFor(lead.id)+'">'+(lead.project?'View project':lead.book?'Read review':'Read article')+' '+arrow+'</a></div></article>':'';
   let side='';
   if(note){
    const pigeon=note.id==='2026-11-21',to=byId.get(note.related)||note;
-   const label=pigeon&&to!==note?'My official statement':to!==note?'The follow-up':'Read note';
+   const label=pigeon&&to!==note?'My official statement':to!==note?'The follow-up':'Read thought';
    const full=proseText(note);
    const quote=full.length<=190?full:full.slice(0,186).replace(/\s+\S*$/,'')+'…';
-   side='<article class="quick-note"><a class="bird" href="'+hrefFor(note.id)+'"><span class="flag">A quick note</span>'+art(note)+'</a>'+
+   side='<article class="quick-note"><a class="bird" href="'+hrefFor(note.id)+'"><span class="flag">A quick thought</span>'+art(note)+'</a>'+
     '<div class="words"><blockquote>'+esc(quote).replace(/owes you money\.$/,'<em>owes you money.</em>')+'</blockquote><a class="follow" href="'+hrefFor(to.id)+'">'+label+' '+arrow+'</a></div></article>'
   }
   if(game)side+='<section class="pick"><div class="ticker"><h3>In the arcade</h3><a href="/#games">All '+games.length+' games '+arrow+'</a></div>'+
    '<a class="play-pick" aria-label="Play '+esc(game.title)+'" href="'+hrefFor(game.id)+'">'+art(game)+'</a></section>';
   let html='<div class="spread">'+leadHtml+(side?'<aside>'+side+'</aside>':'')+'</div>';
   if(long&&short)html+='<div class="ticketname">'+burst+'<h3>Double feature</h3><div class="rule"></div></div>'+
-   '<div class="pass"><a href="'+hrefFor(long.id)+'">'+art(long)+'<div><span>Read the essay</span><h4>'+esc(long.title)+'</h4></div></a>'+
+   '<div class="pass"><a href="'+hrefFor(long.id)+'">'+art(long)+'<div><span>Read the article</span><h4>'+esc(long.title)+'</h4></div></a>'+
    '<div class="split"></div><a href="'+hrefFor(short.id)+'">'+art(short)+'<div><span>Only got 45 seconds?</span><h4>Watch '+esc(short.title)+' '+icon('up')+'</h4></div></a></div>';
   return html
  }
@@ -123,7 +117,7 @@ const reading=(()=>{
     const html=body.replace(/\bid="([^"]+)"/g,'id="quick-'+e.id+'-$1"').replace(/href="#([^"]+)"/g,'href="'+hrefFor(e.id).split('#')[0]+'#$1"');
     return '<article class="brief" data-brief="'+e.id+'"><div class="eyebrow">'+topicLink(e.topic)+'<span>'+e.date+'</span></div>'+
       (e.kind==='Essay'?'<h3><a href="'+hrefFor(e.id)+'">'+esc(e.title)+'</a></h3>':'')+
-      '<div class="prose">'+html+'</div><div class="brief-end"><a href="'+hrefFor(e.id)+'">Open '+e.kind.toLowerCase()+' '+icon('up')+'</a>'+
+      '<div class="prose">'+html+'</div><div class="brief-end"><a href="'+hrefFor(e.id)+'">Open '+labelFor(e).toLowerCase()+' '+icon('up')+'</a>'+
       '<button data-keep="'+e.id+'">'+icon('bookmark')+'<span>Save</span></button></div></article>'
    }).join('')+'<div class="next"><a href="/#archive">Browse the archive '+icon('ar')+'</a></div>'
  }
@@ -132,23 +126,26 @@ const reading=(()=>{
   const title=id==='saved'?'Saved':'New since your last visit';
   const intro=id==='saved'?(collection.length?'Saved on this device.':'Tap the bookmark in a piece to keep it on this device.'):collection.length?'':'You’re all caught up.';
   return '<h2 id="panelTitle">'+title+'</h2><p class="stream-intro">'+intro+'</p>'+collection.map(e=>
-   '<div class="saved-row"><a href="'+hrefFor(e.id)+'"><small>'+e.kind+' / '+e.topic+'</small>'+esc(e.title)+'</a>'+
+   '<div class="saved-row"><a href="'+hrefFor(e.id)+'"><small>'+labelFor(e)+' / '+esc(detailFor(e)||e.topic)+'</small>'+esc(e.title)+'</a>'+
    (id==='saved'?'<button class="iconbtn" data-keep="'+e.id+'">'+icon('bookmark')+'</button>':'')+'</div>').join('')+
    '<div class="links"><a href="/#quick-reads">30-sec reads</a><a href="/#archive">Full archive</a></div>'
  }
  function next(e){
   const pairs={'why-empires':'every-map','every-map':'why-empires','three-hour-films':'last-light','last-light':'three-hour-films','dark-sky':'event-horizon','stoics-notifications':'printing-press-ai','printing-press-ai':'stoics-notifications','middlemarch':'2026-09-05','2026-09-05':'middlemarch'};
   const other=posts.filter(p=>p.id!==e.id);
+  const section=sectionOf(e);
+  const browse='<a href="'+hrefFor(section)+'">'+collectionLabels[section]+'</a>';
   const match=byId.get(e.related)||byId.get(pairs[e.id])||channels.find(c=>c.id===pairs[e.id])||other.find(p=>p.topic===e.topic)||other.find(p=>p.kind===e.kind)||other[0];
-  const label=match?.id==='last-light'?'Only got 45 seconds?':match?.id==='event-horizon'?'Switch on EMP TV':e.related?(e.id.endsWith('-2')?'First note':'Follow-up'):'Read next';
+  const label=match?.id==='last-light'?'Only got 45 seconds?':match?.id==='event-horizon'?'Switch on EMP TV':e.related?(e.id.endsWith('-2')?'First thought':'Follow-up'):'Read next';
   return '<div class="next">'+(match?'<span>'+label+'</span><a href="'+hrefFor(match.id)+'">'+esc(match.title)+' '+icon('ar')+'</a>':'')+
-    '<div class="links"><a href="/#quick-reads">30-sec reads</a><a href="/#saved">Saved</a><a href="/#archive">Archive</a></div></div>'
+    '<div class="links">'+browse+'<a href="/#quick-reads">30-sec reads</a><a href="/#saved">Saved</a><a href="/#archive">Archive</a></div></div>'
  }
  const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  let index;
  function search(raw){
   if(!index)index=entries.concat(channels).map(e=>({
-   e,title:norm(e.title),tags:norm(tags[e.id]||''),meta:norm(e.topic+' '+e.kind),
+   e,title:norm(e.title),tags:norm(tags[e.id]||''),meta:norm([e.topic,e.kind==='Project'?'':e.kind,labelFor(e),
+     e.kind==='EMP TV'?'':collectionLabels[sectionOf(e)],detailFor(e)].join(' ')),
    body:norm((e.subtitle||'')+' '+proseText(e))
   }));
   const q=norm(raw),terms=q.split(' ');

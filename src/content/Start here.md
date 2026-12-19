@@ -1,19 +1,28 @@
 # Start here
 
-This vault is the website. Whatever sits in `essays/` and `notes/` is live on eatmypuke.com; nothing else here is published.
+Start in `drafts/`. Obsidian syncs your work to the public GitHub repository a few minutes after you stop typing. Drafts stay off eatmypuke.com.
 
-**Write** in `drafts/`. New files land there. Obsidian saves your work to GitHub on its own a few minutes after you stop typing, so drafts are backed up, but they are never put on the site.
+## Choose a template
 
-**A new essay:** create a file (Ctrl+N), name it with the title (the name becomes the web address), then run *Templates: Insert template* → Essay and fill in the title, dek and topic.
+Create a file with Ctrl+N, name it and run *Templates: Insert template*. For an article, review or project, fill in `title` (your headline), `dek` (a one-sentence introduction) and `topic`.
 
-**A new note:** run *Unique note creator* (or click its ribbon icon). It makes a dated file in `drafts/` with the Note template. Fill in the topic and write.
+| To publish in | Template | What to fill in | Move to |
+| --- | --- | --- | --- |
+| Read · Articles | Essay | Headline, introduction and topic | `essays/` |
+| Read · Thoughts | Note | Just the topic and your thought | `notes/` |
+| Read · Book reviews | Book review | Add the book’s title in `book` and the writer’s name in `author` | `essays/` |
+| Experience · Projects | Project | Set `project` to `In progress`, `Released` or `On hold` | `essays/` |
 
-**Topics:** history, world, ideas, science, technology, cinema, books, nonsense.
+For a thought, *Unique note creator* makes a dated file with the Note template. For a review or project, keep only the fields from its own template.
 
-**Publish:** move the file into `essays/` or `notes/` (right-click → Move file to…). It goes live a few minutes later. Move it back to `drafts/` to take it down.
+Choose any topic from history, world, ideas, science, technology, cinema, books or nonsense. The `books` topic alone leaves an essay in Articles.
 
-**Images:** paste them in. They're saved in an `attachments` folder next to the file.
+## Publish
 
-**Footnotes:** `[^1]` in the text and `[^1]: the note` at the end. They show in the margin on wide screens.
+Right-click the file, choose *Move file to…* and select the folder above. The site updates in a few minutes. The filename becomes part of the address, so keep it when you edit. To take a post down, move it back to `drafts/`.
+
+Paste **images** into the text. They're saved in an `attachments` folder next to the file.
+
+For **footnotes**, add `[^1]` in the text and `[^1]: the note` at the end. They show in the margin on wide screens.
 
 If something you publish has a missing title or a topic typo, the site keeps its last good version and GitHub emails you the error. Fix it and it publishes on the next save.

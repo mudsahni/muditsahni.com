@@ -8,19 +8,27 @@ Live at https://eatmypuke.com
 
 `src/content` is an Obsidian vault. Obsidian writes from its own copy of the repo at `~/Documents/Eat My Puke` (a sparse checkout of just `src/content`, so it never commits site code), and the Obsidian Git plugin commits and pushes a few minutes after you stop typing.
 
-- Write in `drafts/`, which the site never reads. Moving a file into `essays/` or `notes/` publishes it; moving it back takes it down.
-- Templates for an essay and a note live in `templates/`. The *Unique note creator* makes a dated note file in `drafts/` with the note template.
+- Write in `drafts/`. The site skips that folder, but Git syncs it to the public repository.
+- Choose **Essay**, **Book review** or **Project** in the template picker. Move the finished file into `essays/`.
+- For a short thought, use *Unique note creator* to create a dated **Note** in `drafts/`. Move it into `notes/` to publish.
+- Move a post back to `drafts/` to take it off the site.
 - `Start here.md` in the vault is the short version of this.
 - Pasted images are saved in an `attachments/` folder next to the file and work as they are.
 - Pushes go over SSH: the Flatpak's sandbox can use the SSH agent but not the `gh` credential helper.
 
 To set it up on another machine: clone with `git clone --sparse git@github.com:mudsahni/muditsahni.com.git` and `git sparse-checkout set src/content`, open `src/content` as a vault, turn on community plugins and install **Git** (by Vinzent).
 
+## Where posts appear
+
+**Read** groups Articles (`/essays/`), Thoughts (`/notes/`) and Book reviews (`/book-reviews/`). **Experience** groups Games (`/games/`), Videos (`/videos/`) and Projects (`/projects/`).
+
+Articles, book reviews and project updates share the same file format and permanent address, `/essays/<slug>/`. To recategorise an article, edit its front matter and keep the filename. Any topic works in any section.
+
 ## Writing by hand
 
 Add one Markdown file and push. The site rebuilds and goes live in about two minutes. You can do this from GitHub's web editor too.
 
-**An essay** goes in `src/content/essays/<slug>.md`. The filename becomes the URL (`/essays/<slug>/`).
+**An article** goes in `src/content/essays/<slug>.md`. The filename becomes the URL (`/essays/<slug>/`).
 
 ```markdown
 ---
@@ -37,7 +45,16 @@ Footnotes work like this.[^1] Click the number to jump to the note and the retur
 [^1]: And at the end of the essay on phones.
 ```
 
-**A note** goes in `src/content/notes/<yyyy-mm-dd>.md` (add `-2`, `-3`, or a time like `-1432`, for more than one on the same day). Notes have no title and are printed in full. A note without a `date` takes it from its filename.
+**A book review** adds both `book` and `author` to the article fields. Use `title` for your headline and `dek` for a one-sentence introduction. Selecting the `books` topic alone keeps the piece in Articles.
+
+```yaml
+book: Middlemarch
+author: George Eliot
+```
+
+**A project update** adds `project: In progress` to the article fields. Change the status to `Released` or `On hold` as needed. Keep the book and author fields out of project updates.
+
+**A thought** goes in `src/content/notes/<yyyy-mm-dd>.md` (add `-2`, `-3`, or a time like `-1432`, for more than one on the same day). Notes have no title and are printed in full. A note without a `date` takes it from its filename.
 
 ```markdown
 ---

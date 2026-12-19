@@ -35,9 +35,10 @@ if(location.pathname!=='/'||(location.hash&&location.hash!=='#cover')){
 <link rel="stylesheet" href="/riff.css?v=1">
 <link rel="stylesheet" href="/fresh.css?v=1">
 <link rel="stylesheet" href="/hotspots.css?v=2">
+<link rel="stylesheet" href="/sections.css?v=1">
 <script defer src="/audio-pref.js?v=1"></script>
-<script defer src="/reading.js?v=1"></script>
-<script defer src="/app.js?v=22"></script>
+<script defer src="/reading.js?v=2"></script>
+<script defer src="/app.js?v=23"></script>
 <noscript><style>
 header{position:relative;background:var(--space)}
 main,.utilities,.seconds,#motion,.skip{display:none}
@@ -76,7 +77,7 @@ main,.utilities,.seconds,#motion,.skip{display:none}
    <svg width="76" height="34" viewBox="0 0 83 32" aria-hidden="true" fill="currentColor"><g transform="translate(5 1) skewX(-9)"><path d="M0 0h21v7H9v4.5h10v6.8H9V23h12v7H0ZM23 0h12l4 17 4-17h12v30h-8V12l-4.5 18h-7L31 12v18h-8ZM58 0h11c7 0 11 3 11 10s-4 11-11 11h-2v9h-9ZM67 7v7h2q3 0 3-3.5T69 7Z" fill-rule="evenodd"/></g></svg>
   </a>
   <nav aria-label="Main navigation" id="nav">
-   <a href="/" aria-current="page">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/projects/">Projects</a><a href="/about/">About</a><a class="mobile-only" href="/#quick-reads">30-sec reads</a><a class="mobile-only" href="/#saved">Saved</a><a class="mobile-only" href="/#games">Arcade</a>
+   <a href="/">Home</a><!-- Collections --><a href="/topics/">Topics</a><a href="/about/">About</a><a class="mobile-only" href="/#quick-reads">30-sec reads</a><a class="mobile-only" href="/#saved">Saved</a>
   </nav>
   <div class="utilities"><a href="/#emp-tv" id="tune"><svg><use href="#tvicon"/></svg>EMP TV</a><span class="divider"></span>
     <button class="iconbtn" id="openSearch" aria-label="Search archive" title="Search archive (/)"><svg><use href="#search"/></svg></button>
@@ -148,14 +149,13 @@ main,.utilities,.seconds,#motion,.skip{display:none}
  <section id="archive" tabindex="-1" class="wrap" aria-labelledby="archive-title">
   <div class="toolbar">
    <div class="archive-heading">
-    <h2 id="archive-title"><svg aria-hidden="true"><use href="#star"/></svg>The archive</h2>
+    <h2 id="archive-title"><svg aria-hidden="true"><use href="#star"/></svg><span id="archive-label">The archive</span></h2>
    </div>
    <div class="tools">
     <div class="filters" role="group" aria-label="Filter the archive">
       <button data-filter="all" aria-pressed="true">All</button>
-      <button data-filter="essays" aria-pressed="false">Essays</button>
-      <button data-filter="notes" aria-pressed="false">Notes</button>
-      <button data-filter="projects" aria-pressed="false">Projects</button>
+      <button data-filter="read" aria-pressed="false">Read</button>
+      <button data-filter="experience" aria-pressed="false">Experience</button>
     </div>
     <span class="divider"></span>
     <div class="views" role="group" aria-label="Archive view">
@@ -164,6 +164,7 @@ main,.utilities,.seconds,#motion,.skip{display:none}
     </div>
    </div>
   </div>
+  <div id="shelves" role="navigation" aria-label="Collections" hidden></div>
   <div id="topicbar" hidden></div>
   <div id="entries" class="cards"></div>
   <button id="more" class="more">Show more</button>

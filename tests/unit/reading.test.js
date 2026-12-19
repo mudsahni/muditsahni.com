@@ -63,3 +63,14 @@ test('an unpinned note includes more than its first sentence and the lead is fre
   expect(spread).toContain('New feature')
   expect(spread).not.toContain('three-hour-films')
 })
+
+test('search finds book titles and authors, and lists each film only once',()=>{
+  const review={...post('review','A second reading'),book:'Middlemarch',author:'George Eliot'}
+  const {reading}=issue([review])
+  for(const query of ['middlemarch','george eliot','book reviews']){
+    expect(reading.search(query).map(e=>e.id)).toEqual(['review'])
+  }
+  expect(reading.search('event horizon').map(e=>e.id)).toEqual(['event-horizon'])
+  expect(reading.search('project').map(e=>e.id)).toEqual(['emp-tv'])
+  expect(reading.next(review)).toContain('/book-reviews/')
+})

@@ -14,7 +14,13 @@ const common = {
 
 const essays = defineCollection({
   loader: glob({ pattern: '**/*.md', base: `${root}/essays` }),
-  schema: z.object({ title: z.string().min(1), dek: z.string().min(1), ...common }),
+  schema: z.object({
+    title: z.string().min(1), dek: z.string().min(1), ...common,
+    book: z.string().trim().min(1).optional(),
+    author: z.string().trim().min(1).optional(),
+    project: z.enum(['In progress', 'Released', 'On hold']).optional(),
+  }).refine(e => Boolean(e.book) === Boolean(e.author), 'A book review needs both book and author.')
+    .refine(e => !(e.project && e.book), 'Choose either a project or a book review for this post.'),
 });
 
 // A note without a date takes it from its filename (see getEntries).

@@ -47,7 +47,6 @@
     "id": "emp-tv",
     "kind": "Project",
     "topic": "Space",
-    "film": "Horizon",
     "title": "EMP TV",
     "subtitle": "Four channels, one black hole. Turn the dial."
   },
@@ -61,6 +60,14 @@
     "film": "Last-Light",
     "title": "Last Light",
     "subtitle": "A paper world grows from a single drop of rain. Forty-five seconds later, a tiny flame is all that’s left."
+  },
+  {
+    "id": "event-horizon",
+    "kind": "Project",
+    "topic": "Film",
+    "film": "Horizon",
+    "title": "Event Horizon",
+    "subtitle": "A study of light around a black hole."
   },
   {
     "id": "meteor-dash",

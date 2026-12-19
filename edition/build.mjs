@@ -48,6 +48,10 @@ for(const item of rss.querySelectorAll('item')){
       entry.body=prose.innerHTML
     }
   }else{
+    for(const field of ['book','author','project']){
+      const value=article.getAttribute('data-'+field)
+      if(value)entry[field]=value
+    }
     entry.title=article.querySelector('h1').text.trim()
     entry.subtitle=article.querySelector('.standfirst').text.trim()
     entry.minutes=parseInt(article.querySelector('.side span').text,10)
@@ -73,7 +77,8 @@ for(const card of lineup){
 assert.equal(new Set(entries.map(e=>e.id)).size,entries.length,'Duplicate post or project slug')
 const routes=read('edition/routes.js')
 const archive='const entries = '+JSON.stringify(entries)+';\n'+routes
-const {locations,hrefFor,pageAt,topics,descriptions}=runInNewContext(archive+'\n;({locations,hrefFor,pageAt,topics,descriptions})')
+const {locations,hrefFor,pageAt,topics,descriptions,groups,groupOf,inSection,collectionLabels,labelFor,detailFor}=
+  runInNewContext(archive+'\n;({locations,hrefFor,pageAt,topics,descriptions,groups,groupOf,inSection,collectionLabels,labelFor,detailFor})')
 const urls=Array.from(rss.querySelectorAll('item guid'),n=>n.text)
 assert.deepEqual(dated.map(e=>origin+hrefFor(e.id)),urls,'RSS permalinks must resolve')
 cpSync('edition/static',out,{recursive:true})
@@ -84,26 +89,43 @@ assert.equal(createHash('sha256').update(film).digest('hex'),'919c30cfbd01482f13
 write('films/Last-Light.mp4',film)
 write('archive.js',archive)
 const version=createHash('sha256').update(archive).digest('hex').slice(0,12)
-// If the last history post is unpublished, keep the Colosseum useful.
+const link=(id,title)=>'<a href="'+hrefFor(id)+'">'+esc(title)+'</a>'
+const sectionLink=id=>link(id,collectionLabels[id])
+const navigation=Object.entries(groups).map(([id,children])=>
+  '<div class="nav-group">'+sectionLink(id)+'<div class="subnav">'+children.map(sectionLink).join('')+'</div></div>'
+).join('')
 const shell=read('edition/shell.html')
+  .replace('<!-- Collections -->',navigation)
+  // If the last history post is unpublished, keep the Colosseum useful.
   .replace('href="/topics/history/" aria-label="Colosseum, explore history" data-label="History"',
     match=>topics.includes('History')?match:'href="/topics/" aria-label="Colosseum, browse topics" data-label="All topics"')
   .replace(/archive\.js\?v=\w+/,'archive.js?v='+version)
-const links='<div class="links"><a href="/">Home</a><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
-const link=(id,title)=>'<a href="'+hrefFor(id)+'">'+esc(title)+'</a>'
+const links='<div class="links"><a href="/">Home</a><a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
 const paragraph=s=>s?'<p>'+esc(s)+'</p>':''
-const card=e=>'<article id="'+e.id+'"><div class="meta"><b>'+e.kind+'</b><span>'+esc(e.topic)+'</span>'+(e.date||'')+'</div>'+
+const card=e=>'<article id="'+e.id+'"><div class="meta"><b>'+labelFor(e)+'</b><span>'+esc(e.topic)+'</span>'+(e.date||'')+'</div>'+paragraph(detailFor(e))+
   (e.kind==='Note'&&e.body?link(e.id,e.date)+'<div class="prose">'+e.body+'</div>':
   '<h2>'+link(e.id,e.title)+'</h2>'+paragraph(e.subtitle)+paragraph(e.extra))+'</article>'
+const collectionDescriptions={
+  read:'Browse articles, short thoughts and book reviews by Mudit Sahni.',
+  essays:'Longer pieces about history, science, technology, films and life.',
+  notes:'Short thoughts, observations and passing questions.',
+  'book-reviews':'Books I’ve read and what stayed with me.',
+  experience:'Play the games, watch the films and explore what I’m building.',
+  'arcade-list':'Choose a game from the Eat My Puke arcade.',
+  videos:'Short films and experiments in animation.',
+  projects:'Things I’m making, from work in progress to finished experiments.'
+}
 function layout(id){
   const e=posts.get(id)
-  if(e)return [e.title,'<p class="eyebrow">'+esc(e.topic)+' / '+e.date+'</p>'+paragraph(e.subtitle)+'<div class="prose">'+e.body+'</div>',e.subtitle]
+  if(e)return [e.title,'<p class="eyebrow">'+labelFor(e)+' / '+esc(e.topic)+' / '+e.date+'</p>'+paragraph(detailFor(e))+paragraph(e.subtitle)+'<div class="prose">'+e.body+'</div>',e.subtitle]
   if(id==='about')return ['About',html('about/').querySelector('main').innerHTML]
   if(id==='topics')return ['Topics','<div class="topiclinks">'+topics.map(t=>link('topic-'+t.toLowerCase(),t)).join('')+'</div>']
   const topic=topics.find(t=>id==='topic-'+t.toLowerCase())
-  const list=id==='home'?entries:topic?entries.filter(e=>e.topic===topic):id==='projects'?entries.filter(e=>e.kind==='Project'):dated.filter(e=>e.kind.toLowerCase()+'s'===id)
-  const title=topic||(id==='home'?'Eat My Puke':id[0].toUpperCase()+id.slice(1))
-  return [title,list.map(card).join('\n'),descriptions[topic]]
+  const list=id==='home'?entries:entries.filter(e=>topic?e.topic===topic:inSection(e,id))
+  const title=topic||collectionLabels[id]||'Eat My Puke'
+  const group=groupOf(id)
+  const subnav=group?'<div class="links">'+groups[group].map(sectionLink).join('')+'</div>':''
+  return [title,subnav+list.map(card).join('\n'),descriptions[topic]||collectionDescriptions[id]]
 }
 const paths=[]
 for(const [id,path] of locations){
@@ -136,9 +158,16 @@ for(const file of readdirSync(out,{recursive:true}).filter(f=>f.endsWith('.html'
 }
 if(out==='dist-test'){
   assert.equal(dated.length,14)
+  const review=read(out+'/book-reviews/index.html')
+  assert(review.includes('Middlemarch by George Eliot'))
+  assert(review.includes('href="/essays/middlemarch/"'))
+  assert(!read(out+'/essays/index.html').includes('href="/essays/middlemarch/"'))
+  assert(read(out+'/projects/index.html').includes('In progress'))
+  assert(read(out+'/experience/index.html').includes('href="/essays/printing-press-ai/"'))
+  assert(!read(out+'/read/index.html').includes('href="/essays/printing-press-ai/"'))
   assert(!archive.includes('An unfinished draft'))
   assert(posts.get('why-empires').body.includes('silver wash'))
   assert(posts.get('why-empires').body.includes('A red square'))
   assert.equal(posts.get('2026-11-12-0915').date,'12 Nov 2026')
 }
-console.log('Space Age edition · '+paths.length+' pages · '+dated.length+' published posts · '+(entries.length-dated.length)+' projects')
+console.log('Space Age edition · '+paths.length+' pages · '+dated.length+' published posts · '+(entries.length-dated.length)+' games, videos and interactive projects')

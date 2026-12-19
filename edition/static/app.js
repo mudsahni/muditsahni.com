@@ -38,15 +38,24 @@ function menu(open){
  if(open)$('#nav a').focus({preventScroll:true});
  else if($('#nav').contains(document.activeElement))$('#menuToggle').focus({preventScroll:true})
 }
+// A desktop pointer can remain over the old dropdown after in-page navigation.
+for(const group of $$('#nav .nav-group')){
+ group.addEventListener('click',event=>{
+  if(event.target.closest('a'))group.classList.add('selected')
+ });
+ group.addEventListener('pointerleave',()=>group.classList.remove('selected'));
+ group.addEventListener('focusin',()=>group.classList.remove('selected'))
+}
 $('#menuToggle').onclick=()=>menu(!$('#nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('#top')))menu(false)});
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const findEntry=id=>entries.find(e=>e.id===id);
-const kindOf=e=>e.kind.toLowerCase()+'s';
 
 let filter='all',view=get('View')==='list'?'list':'grid',limit=9;
 function media(e,detail=false){
- const label=e.id==='emp-tv'?'<span class="video">'+icon('tvicon')+' Tune in</span>':e.film?'<span class="video">'+icon('play')+' 0:45</span>':e.topic==='Arcade'?'<span class="gameicon">'+icon('game')+' Play</span>':'';
+ const label=e.id==='emp-tv'?'<span class="video">'+icon('tvicon')+' Tune in</span>':e.film?'<span class="video">'+icon('play')+(e.id==='last-light'?' 0:45':' Watch')+'</span>':e.topic==='Arcade'?'<span class="gameicon">'+icon('game')+' Play</span>':'';
+ if(e.id==='emp-tv')return '<div class="thumb tv-print"><div class="print"></div>'+label+'</div>';
+ if(e.book&&!detail)return '<div class="thumb review-print"><div class="print sheet" style="--x:99.3%;--y:98.5%"></div><i aria-hidden="true"></i></div>';
  if(e.id==='double-shot')return '<div class="thumb"><div class="print shotPrint"></div>'+label+'</div>';
  if(e.id==='grass-kickers')return '<div class="thumb"><div class="print kickPrint"></div>'+label+'</div>';
  if(e.id==='wurst-words')return '<div class="thumb"><div class="print wurstPrint"></div>'+label+'</div>';
@@ -58,10 +67,14 @@ function media(e,detail=false){
    return '<div class="thumb"><div class="print sheet" style="--x:'+x+'%;--y:'+y+'%"></div>'+label+'</div>'
  }
  if(detail)return '';
+ if(e.kind==='Essay'){
+  const plates={History:0,World:7,Ideas:5,Technology:4,Cinema:3,Books:8,Science:6,Nonsense:2};
+  return media({...e,art:plates[e.topic]??1},true)
+ }
  return '<div class="thumb noteart" aria-hidden="true"><span>“</span></div>'
 }
 function meta(e){
- return '<div class="meta"><b>'+e.kind+'</b><span>'+e.topic+'</span>'+(e.date?'<time>'+e.date+'</time>':'')+'</div>'
+ return '<div class="meta"><b>'+labelFor(e)+'</b><span>'+esc(e.project||e.topic)+'</span>'+(e.date?'<time>'+e.date+'</time>':'')+'</div>'
 }
 // Interleave projects with writing without disturbing chronological filters.
 const archiveOrder=[];
@@ -70,20 +83,44 @@ for(let i=0;i<Math.max(writing.length,projects.length);i++){
  if(writing[i])archiveOrder.push(writing[i]);
  if(projects[i])archiveOrder.push(projects[i])
 }
+function shelves(){
+ const parent=groupOf(filter),shelf=$('#shelves');
+ $('#archive-label').textContent=collectionLabels[filter]||'The archive';
+ shelf.hidden=!parent;
+ shelf.innerHTML=parent?groups[parent].map(id=>{
+  const count=entries.filter(e=>inSection(e,id)).length;
+  return '<a href="'+hrefFor(id)+'"'+(id===filter?' aria-current="page"':'')+'>'+collectionLabels[id]+' <small>'+count+'</small></a>'
+ }).join(''):'';
+ $$('.filters button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===(parent||filter))));
+ for(const el of $$('#nav a')){
+  const id=pageAt(el);
+  if(id===(filter==='all'?'home':filter))el.setAttribute('aria-current','page');
+  else el.removeAttribute('aria-current');
+  el.classList.toggle('within',id===parent||(filter.startsWith('topic-')&&id==='topics'))
+ }
+}
+function archiveCard(e,feature){
+ const book=e.book?'<span class="book-credit"><cite>'+esc(e.book)+'</cite> by '+esc(e.author)+'</span>':'';
+ const action=e.book?'Read review':e.project?'View project':'';
+ return '<a class="entry'+(e.quote?' shortnote':'')+'" href="'+hrefFor(e.id)+'">'+media(e)+meta(e)+book+
+   '<h3>'+esc(e.title)+'</h3>'+(e.subtitle?'<p>'+esc(e.subtitle)+'</p>':'')+
+   (feature&&action?'<span class="redlink">'+action+' '+icon('ar')+'</span>':'')+'</a>'
+}
 function render(){
  const topic=topics.find(t=>filter==='topic-'+t.toLowerCase());
- const data=filter==='all'?($('#fresh').hidden?archiveOrder:reading.rest(archiveOrder)):entries.filter(e=>topic?e.topic===topic:filter===kindOf(e));
+ const data=filter==='all'?($('#fresh').hidden?archiveOrder:reading.rest(archiveOrder)):entries.filter(e=>topic?e.topic===topic:inSection(e,filter));
  if(filter!=='all')data.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
- $$('.filters button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===filter)));
+ shelves();
  $$('.views button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===view)));
  $('#topicbar').hidden=!topic;
  $('#topicbar').innerHTML=topic?'<span><strong>'+topic+'</strong> · '+data.length+(data.length===1?' entry':' entries')+'</span><span><a href="/topics/">Change topic</a><a href="/#archive">Clear</a></span>':'';
  const block=$('#entries');
- block.className='cards '+view;
- block.innerHTML=data.slice(0,limit).map(e=>'<a class="entry'+(e.quote?' shortnote':'')+'" href="'+hrefFor(e.id)+'">'+media(e)+meta(e)+'<h3>'+esc(e.title)+'</h3>'+(e.subtitle?'<p>'+esc(e.subtitle)+'</p>':'')+'</a>').join('');
+ const feature=data.length===1&&view==='grid'&&['book-reviews','projects'].includes(filter);
+ block.className='cards '+view+(feature?' feature':'');
+ block.innerHTML=data.length?data.slice(0,limit).map(e=>archiveCard(e,feature)).join(''):
+   '<p class="empty">Nothing published here yet. <a href="/#archive">Browse the archive</a></p>';
  $('#more').hidden=limit>=data.length;
  $('#more').textContent='Show all '+data.length+' entries';
- $$('#nav a').forEach(el=>{if(pageAt(el)===(filter==='all'?'home':filter))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
 }
 $('#more').onclick=()=>{const from=limit;limit=entries.length;render();remember({limit});$$('.entry')[from]?.focus({preventScroll:true})};
 $$('.views button').forEach(btn=>btn.onclick=()=>{
@@ -104,21 +141,22 @@ function reader(e){
  const essay=e.kind==='Essay',note=e.kind==='Note';
  const byline='<div class="eyebrow">'+topicLink(e.topic)+(e.date?'<span>'+e.date+'</span>':'')+(essay?'<span>'+(reading.isShort(e)?'30-sec read':(e.minutes||1)+' min read')+'</span>':'')+'</div>';
  const related=reading.next(e);
- const heading='<h2 id="panelTitle">'+esc(e.title)+'</h2>';
+ const credit=detailFor(e);
+ const heading='<h2 id="panelTitle">'+esc(e.title)+'</h2>'+(credit?'<p class="reader-credit">'+esc(credit)+'</p>':'');
  if(note&&e.body)return byline+'<h2 id="panelTitle" class="sr">'+esc(e.title)+'</h2>'+media(e,true)+'<div class="prose">'+e.body+'</div>'+related;
  if(e.film)return byline+heading+'<video playsinline controls preload="metadata" poster="/art/'+e.film+'.webp" src="/films/'+e.film+'.mp4"></video><p class="deck">'+esc(e.subtitle)+'</p>'+related;
  return byline+heading+(e.subtitle?'<p class="deck">'+esc(e.subtitle)+'</p>':'')+media(e,true)+'<div class="prose">'+(note?(e.extra?'<p>'+esc(e.extra)+'</p>':''):e.body)+'</div>'+related
 }
 function results(q){
  const hits=reading.search(q);
- $('#matches').innerHTML=hits.length?hits.map(e=>'<a href="'+hrefFor(e.id)+'"><small>'+esc(e.kind)+' / '+esc(e.topic)+'</small><strong>'+esc(e.title)+'</strong>'+(e.subtitle?'<span>'+esc(e.subtitle)+'</span>':'')+'</a>').join(''):'<p>No matches. Try history, dinosaur or Midnight FM.</p>';
+ $('#matches').innerHTML=hits.length?hits.map(e=>'<a href="'+hrefFor(e.id)+'"><small>'+labelFor(e)+' / '+esc(detailFor(e)||e.topic)+'</small><strong>'+esc(e.title)+'</strong>'+(e.subtitle?'<span>'+esc(e.subtitle)+'</span>':'')+'</a>').join(''):'<p>No matches. Try history, dinosaur or Midnight FM.</p>';
 }
 const specials=['about','topics','search','quick-reads','saved','new-posts'];
 function displayPanel(id,entry,state){
  briefObserver.disconnect();
  const names={'quick-reads':'Quick reads','new-posts':'What’s new'};
  const type=entry?.kind||id;
- $('#context').innerHTML=icon('star')+'<span>Eat My Puke / </span>'+(names[type]||type);
+ $('#context').innerHTML=icon('star')+'<span>Eat My Puke / </span>'+(entry?labelFor(entry):names[type]||type);
  panel.className=type.toLowerCase();
  const keep=$('#keep');
  keep.hidden=!entry;
@@ -136,7 +174,7 @@ function displayPanel(id,entry,state){
  }else delete keep.dataset.keep;
  if(id==='quick-reads')content.innerHTML=reading.stream();
  if(id==='saved'||id==='new-posts')content.innerHTML=reading.list(id);
- if(id==='about')content.innerHTML='<h2 id="panelTitle">About</h2><div class="prose"><p>Graves are full of people that died with a song in their heart which never reached their lips.</p><p>I’m singing mine. Badly.</p></div><section class="interests"><h3>Things I keep coming back to</h3><p>Dinosaurs, ancient India, Greece and Rome. Alexander and Ashoka. Space exploration, black holes, time, atoms and electronics.</p><p><em>Casablanca</em>, Elvis, the Beatles, Electric Light Orchestra and Scorpions.</p></section><div class="links"><a href="/essays/">Essays</a><a href="/notes/">Notes</a><a href="/projects/">Projects</a><a href="/topics/">Topics</a></div>';
+ if(id==='about')content.innerHTML='<h2 id="panelTitle">About</h2><div class="prose"><p>Graves are full of people that died with a song in their heart which never reached their lips.</p><p>I’m singing mine. Badly.</p></div><section class="interests"><h3>Things I keep coming back to</h3><p>Dinosaurs, ancient India, Greece and Rome. Alexander and Ashoka. Space exploration, black holes, time, atoms and electronics.</p><p><em>Casablanca</em>, Elvis, the Beatles, Electric Light Orchestra and Scorpions.</p></section><div class="links"><a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/topics/">Topics</a></div>';
  if(id==='topics')content.innerHTML='<h2 id="panelTitle">Topics</h2><div class="topiclinks">'+topics.map(topic=>'<a href="'+hrefFor('topic-'+topic.toLowerCase())+'"><span>'+topic+(descriptions[topic]?'<span class=description>'+descriptions[topic]+'</span>':'')+'</span><small>'+entries.filter(e=>e.topic===topic).length+'</small></a>').join('')+'</div>';
  if(id==='search'){
   content.innerHTML='<h2 id="panelTitle">Search the archive</h2><label class="searchbox">'+icon('search')+'<input autocomplete="off" aria-label="Search the archive" type="search" placeholder="Search by keyword"></label><div id="matches" aria-live="polite"></div>';
@@ -228,7 +266,7 @@ function activateIssue(){
 }
 function basePage(id,showCover){
  const front=showCover||id==='home'||id==='fresh'||id==='cover';
- const next=['essays','projects','notes'].includes(id)||topics.some(t=>'topic-'+t.toLowerCase()===id)?id:'all';
+ const next=Object.hasOwn(collectionLabels,id)||topics.some(t=>'topic-'+t.toLowerCase()===id)?id:'all';
  const full=front&&showCover;
  root.classList.toggle('compact',!full);
  $('#fresh').hidden=!front;
@@ -270,7 +308,7 @@ window.onStationChange=id=>{
  document.title=reading.channelNames[id]+' · EMP TV'
 };
 $('#retryAsset').onclick=()=>route(currentId,history.state||{});
-const labels={'quick-reads':'30-sec reads','saved':'Saved','new-posts':'New since your last visit','games':'EMP Arcade','search':'Search','about':'About','topics':'Topics','essays':'Essays','notes':'Notes','projects':'Projects'};
+const labels={'quick-reads':'30-sec reads','saved':'Saved','new-posts':'New since your last visit','games':'EMP Arcade','search':'Search','about':'About','topics':'Topics',...collectionLabels};
 function isModal(id){return id==='games'||players.has(id)||!!findEntry(id)||specials.includes(id)}
 function panelOffset(state){
  const box=$('dialog[open]');
@@ -302,9 +340,10 @@ function route(id,state={},restore=false){
  }
  if(restore&&Number.isFinite(state.y))window.scrollTo({top:state.y,behavior:'instant'});
  else if(!modal){
-  const target=id==='cover'||id==='home'?$('#top'):id==='fresh'?$('#fresh'):$('#archive');
+  const collection=Object.hasOwn(collectionLabels,id);
+  const target=id==='cover'||id==='home'||collection?$('#top'):id==='fresh'?$('#fresh'):$('#archive');
   if(target.tabIndex===-1&&target.id!=='top')target.focus({preventScroll:true});
-  if(target.id==='top'&&!restore)$('.logo').focus({preventScroll:true});
+  if(target.id==='top'&&!restore)$(collection?'#archive':'.logo').focus({preventScroll:true});
   target.scrollIntoView({behavior:restore||reduce?'instant':'smooth',block:'start'})
  }
  if(modal){
@@ -355,7 +394,7 @@ function navigate(id,origin){
  if(currentId===id&&modal)return;
  if(history.state?.from===id&&isModal(currentId)&&modal){snapshot();history.back();return}
  const prev=snapshot(origin);
- const full=id==='home'||id==='cover'||(!modal&&prev.full);
+ const full=id==='home'||id==='cover'||(!modal&&prev.full&&!Object.hasOwn(collectionLabels,id));
  const depth=modal&&findEntry(currentId)&&findEntry(id)&&prev.modal?(prev.depth||1)+1:1;
  const state={modal,from:currentId,depth,base:modal?currentBase:id,limit:modal?limit:9,full:modal?prev.full:full,key:jumpKey()};
  if(reading.recent.length)state.digest=reading.recent.map(e=>e.id);
@@ -373,7 +412,7 @@ function navigate(id,origin){
 function dismiss(){
  if(history.state?.modal){snapshot();history.go(-(history.state.depth||1));return}
  const e=findEntry(currentId);
- const id=e&&e.kind!=='Project'?kindOf(e):'home';
+ const id=e?sectionOf(e):'home';
  const state={base:id,full:id==='home',key:jumpKey()};cursor=state.key;
  history.replaceState(state,'',hrefFor(id));route(id,state)
 }
