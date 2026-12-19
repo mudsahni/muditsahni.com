@@ -152,6 +152,18 @@ footer button.seconds:hover{color:inherit}
 .kickPrint{background-image:url(/art/grass-kickers.webp)}
 .wurstPrint{background-image:url(/art/wurst-words.webp)}
 .shotPrint{background-image:url(/art/double-shot.webp)}
+.midnightPrint{background-image:url(/art/midnight-run.webp)}
+#games .gamebar{position:sticky;top:0;z-index:1;background:#17132a}
+@media(min-width:681px),(orientation:landscape){
+ #games .shelf a.midnightPick{width:100%;grid-column:1/-1;display:grid;grid-template-columns:46% 1fr;gap:4px 4%;padding-bottom:6px}
+ #games .midnightPick .cartridge{grid-row:1/3;width:100%;max-height:22svh}
+ #games .shelf .midnightPick b{align-self:end;font-size:clamp(1.6rem,4vw,3rem);margin:0 0 4px}
+ #games .shelf .midnightPick>span:last-child{margin:0 12px 0 0;max-width:28ch;display:block}
+}
+html:has(#midnightRun[open]){scrollbar-gutter:auto}
+#midnightRun{margin:0;inset:0;width:100%;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none;background:#090612;overflow:hidden;animation:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#midnightRun::backdrop{background:#090612;backdrop-filter:none}
+#midnightRun iframe{display:block;width:100%;height:100%;border:0}
 
 .quick-note:not(:has(.thumb)){background-image:repeating-linear-gradient(transparent 0 31px,#3c677215 31px 32px);flex:1;display:flex;flex-direction:column;justify-content:center;padding:36px 0 8px}
 .quick-note:not(:has(.thumb)) .bird{position:absolute;inset:0 0 auto}

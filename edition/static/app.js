@@ -56,6 +56,10 @@ function media(e,detail=false){
  const label=e.id==='emp-tv'?'<span class="video">'+icon('tvicon')+' Tune in</span>':e.film?'<span class="video">'+icon('play')+(e.id==='last-light'?' 0:45':' Watch')+'</span>':e.topic==='Arcade'?'<span class="gameicon">'+icon('game')+' Play</span>':'';
  if(e.id==='emp-tv')return '<div class="thumb tv-print"><div class="print"></div>'+label+'</div>';
  if(e.book&&!detail)return '<div class="thumb review-print"><div class="print sheet" style="--x:99.3%;--y:98.5%"></div><i aria-hidden="true"></i></div>';
+ if(e.id==='midnight-run'){
+  const action=detail?'<span class="gameicon">'+icon('game')+' Play '+esc(e.title)+'</span>':label;
+  return '<div class="thumb"><div class="print midnightPrint"></div>'+action+'</div>'
+ }
  if(e.id==='double-shot')return '<div class="thumb"><div class="print shotPrint"></div>'+label+'</div>';
  if(e.id==='grass-kickers')return '<div class="thumb"><div class="print kickPrint"></div>'+label+'</div>';
  if(e.id==='wurst-words')return '<div class="thumb"><div class="print wurstPrint"></div>'+label+'</div>';
@@ -227,7 +231,33 @@ function loadAsset(name){
  });
  assets.set(name,task);return task
 }
+// Keep the game's renderer, input listeners and audio isolated from the cover.
+// A fresh iframe per visit avoids adding blank pages to the browser's Back stack.
+function midnightCabinet(){
+ const frame=document.createElement('iframe');
+ frame.title='Midnight Run';
+ frame.allowFullscreen=true;
+ function receive(event){
+  if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+  if(event.data==='midnight:exit')dismiss();
+  if(event.data==='midnight:sound:1')empAudio.set(true);
+  if(event.data==='midnight:sound:0')empAudio.set(false)
+ }
+ return {
+  launch(){
+   frame.src='/midnight/index.html?sound='+(empAudio.enabled?'1':'0');
+   window.addEventListener('message',receive);
+   $('#midnightRun').append(frame);
+   frame.focus({preventScroll:true})
+  },
+  destroy(){
+   window.removeEventListener('message',receive);
+   frame.remove()
+  }
+ }
+}
 const players=new Map([
+ ['midnight-run',['midnightRun',[],midnightCabinet]],
  ['double-shot',['doubleShot',['double'],()=>doubleShotGame]],
  ['grass-kickers',['kickers',['kickers-art','kickers'],()=>grassKickers]],
  ['wurst-words',['wurst',['wurst'],()=>wurstWords]],
@@ -419,7 +449,8 @@ function dismiss(){
 for(const dlg of $$('dialog')){
  dlg.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
  dlg.addEventListener('click',e=>{if(e.target===dlg){const box=dlg.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dismiss()}});
- dlg.querySelector('.exit').onclick=dismiss
+ const exit=dlg.querySelector('.exit');
+ if(exit)exit.onclick=dismiss
 }
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;

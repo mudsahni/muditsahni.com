@@ -8,6 +8,7 @@ const reading=(()=>{
  const channelNames={'event-horizon':'Event Horizon','atomic-time':'Atomic Time','midnight-fm':'Midnight FM','last-light-tv':'Last Light'};
  const channels=Object.entries(channelNames).filter(([id])=>id!=='last-light-tv'&&!byId.has(id)).map(([id,title])=>({id,title,kind:'EMP TV',topic:'Channel'}));
  const tags={
+  'midnight-run':'baby chevrolet impala 1967 car drive driving ghost ghosts rain mountain noir pixel iron rod',
   'meteor-dash':'dino dinosaur dinosaurs t rex trex puking puke flight asteroid space',
   'abbey-roadkill':'the beatles fab four rolling stones music',
   'double-shot':'scarface tony montana coffee espresso slow motion',

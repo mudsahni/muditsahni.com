@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0710">
+<title>Midnight Run · Eat My Puke</title>
+<link rel="preload" as="font" type="font/woff" href="../fonts/BarlowCondensed_700Bold.woff" crossorigin>
+<link rel="stylesheet" href="midnight.css">
+<link rel="icon" href="../art/planet.svg">
+</head>
+<body data-screen="title">
+<svg class="library" aria-hidden="true"><defs>
+ <symbol id="backArrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m4 12 16 0m-7-7 7 7-7 7"/></symbol>
+ <symbol id="soundOn" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+ <symbol id="soundOff" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="pauseMark" viewBox="0 0 24 24"><path stroke-width="4" d="M7 4v16M17 4v16"/></symbol>
+ <symbol id="left" viewBox="0 0 24 24"><path stroke-width="3" d="m15 4-8 8 8 8"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path stroke-width="3" d="m9 4 8 8-8 8"/></symbol>
+ <symbol id="strikeMark" viewBox="0 0 32 32"><path d="m4 26 20-21 3 3L6 28zM9 20l3 3M7 23l2 2M3 14l9-3-1-6 4 2 3-6M17 23l5-4 3 3-1-6 6-2" stroke-width="2"/></symbol>
+ <symbol id="ghost" viewBox="0 0 24 24"><path d="M4 20V11a8 8 0 1 1 16 0v9l-4-3-4 3-4-3zm5-10v2m6-2v2"/></symbol>
+ <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="1"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+ <symbol id="pixels" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 2h3v3H6zm9 0h3v3h-3zM3 8h3V5h3v3h6V5h3v3h3v3h2v8h-3v-5h-2v5H6v-5H4v5H1v-8h2zm4 3v3h3v-3zm7 0v3h3v-3zM4 19h4v3H4zm12 0h4v3h-4z" fill-rule="evenodd"/></symbol>
+</defs></svg>
+<main id="game">
+ <canvas id="screen" aria-label="Mountain highway. Steer into the lane next to a ghost and strike when the signal turns gold."></canvas>
+ <div id="poster" aria-hidden="true"><img id="key" src="../art/midnight-run.webp" alt=""></div>
+ <div id="shade"></div>
+ <header>
+  <button id="leave" class="quiet"><svg><use href="#backArrow"/></svg> Arcade</button>
+  <div id="stats" hidden>
+   <div id="xpState"><div class="readout"><b id="xp">100</b> XP</div><div id="tank"><span></span></div></div>
+   <span class="readout distance"><b id="meters">0</b> m</span>
+   <span class="readout kills" aria-label="Ghosts banished"><svg><use href="#ghost"/></svg><b id="hits">0</b></span>
+  </div>
+  <div class="rightMenu">
+   <button id="toggleLook" class="icon" title="Change visual style (V)" hidden><svg><use href="#film"/></svg></button>
+   <button id="sound" class="icon" aria-label="Turn on sound"><svg><use href="#soundOff"/></svg></button>
+   <button id="pause" class="icon" title="Pause (P)" aria-label="Pause" hidden><svg><use href="#pauseMark"/></svg></button>
+  </div>
+ </header>
+ <section id="start" class="start">
+  <div class="intro">
+   <div class="badge"><span class="spark">✦</span> ’67 IMPALA <i></i> BABY</div>
+   <h1 aria-label="Midnight Run"><svg class="word" viewBox="0 0 440 187" role="img" aria-hidden="true">
+    <g transform="translate(34 1) skewX(-10)" fill="#fff2d6">
+     <text x="0" y="83" textLength="403" lengthAdjust="spacingAndGlyphs">MIDNIGHT</text>
+     <text x="0" y="178" textLength="218" lengthAdjust="spacingAndGlyphs" class="accent">RUN</text>
+     <path fill="#ff5422" d="M228 98h170l-1 8H228zm0 16h152l-1 9H228zm0 17h130l-2 11H228zm0 19h106l-1 11H228zm0 18h83l-2 10h-81z"/>
+    </g>
+   </svg></h1>
+   <p class="tag">Keep the ghosts out of the back seat.</p>
+  </div>
+  <div class="menuActions">
+   <div class="styleRow" role="group" aria-label="Visual style">
+    <button id="noir" aria-pressed="true"><svg><use href="#film"/></svg>35mm Noir</button>
+    <button id="pixel" aria-pressed="false"><svg><use href="#pixels"/></svg>8-bit</button>
+   </div>
+   <button id="go" class="primary">Start engine <svg><use href="#arrow"/></svg></button>
+   <div class="under"><button id="how">How to play</button><span id="record" hidden></span></div>
+  </div>
+ </section>
+ <div id="hud" hidden>
+  <div id="speed"><b id="kmh">0</b> km/h</div>
+  <div id="combo"></div>
+  <div id="cue" role="status"></div>
+  <div id="caption"></div>
+  <div id="result" aria-live="polite"></div>
+  <div id="controls">
+   <div class="drivepad"><button id="goLeft" aria-label="Move left"><svg><use href="#left"/></svg></button><button id="goRight" aria-label="Move right"><svg><use href="#right"/></svg></button></div>
+   <button id="attack"><svg><use href="#strikeMark"/></svg>Strike</button>
+  </div>
+  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> Steer <i></i> <kbd>Space</kbd> Strike</div>
+ </div>
+ <div id="veil" hidden>
+  <section id="info" class="sheet" hidden>
+   <div class="badge">Driving guide</div>
+   <h2>How to play</h2>
+   <ol>
+    <li>Baby accelerates on her own. Tap the arrows, swipe or use <b>← →</b> to change lanes.</li>
+    <li>Stay <b>one lane beside</b> the ghost. When <b>Strike</b> lights up, tap it or press <b>Space</b>. The rod swings toward the ghost.</li>
+    <li>A hit restores up to <b>5 XP</b>. A missed ghost gets in the back seat and takes <b>20 XP</b>. Driving into it costs <b>25 XP</b>.</li>
+   </ol>
+   <p>Drive as far as you can before your XP runs out.</p>
+   <button id="understand" class="primary">Got it <svg><use href="#arrow"/></svg></button>
+  </section>
+  <section id="break" class="sheet" hidden>
+   <div id="eyebrow" class="badge">Midnight Run</div>
+   <h2 id="sheetTitle">Paused</h2>
+   <div id="summary"></div>
+   <button class="swap" id="switch"><span>Visual style</span> <b></b> ⇄</button>
+   <button id="again" class="primary"><span>Resume</span><svg><use href="#arrow"/></svg></button>
+   <div class="under"><button id="home">Title screen</button><button id="guide">How to play</button></div>
+  </section>
+ </div>
+</main>
+<script src="drive.js"></script>
+<script src="audio.js"></script>
+<script src="iron.js"></script>
+<script src="road.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

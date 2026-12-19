@@ -148,9 +148,17 @@ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
   paths.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n')
 
 // Check the deployable output, including pages reached by a direct request.
+assert(existsSync(out+'/midnight/index.html'),'Missing Midnight Run')
+assert(existsSync(out+'/art/midnight-run.webp'),'Missing Midnight Run poster')
 for(const file of readdirSync(out,{recursive:true}).filter(f=>f.endsWith('.html'))){
   const page=read(out+'/'+file)
-  assert(file==='404.html'?page.includes('href="/#archive"'):page.includes('/archive.js?v='+version)&&page.includes('class="print-reader"'),file)
+  if(file==='midnight/index.html'){
+    // The arcade opens this standalone document. It has its own styles and scripts.
+    for(const node of parse(page).querySelectorAll('script[src], link[href], img[src]')){
+      const ref=new URL(node.getAttribute('src')||node.getAttribute('href'),origin+'/'+file)
+      if(ref.origin===origin)assert(existsSync(out+decodeURI(ref.pathname)),file+' points to missing '+ref.pathname)
+    }
+  }else assert(file==='404.html'?page.includes('href="/#archive"'):page.includes('/archive.js?v='+version)&&page.includes('class="print-reader"'),file)
   assert(!page.includes('class="masthead"'),file)
   for(const [,ref] of page.matchAll(/(?:src|href)="(\/[^"?#]*)/g)){
     if(!ref.startsWith('//'))assert(existsSync(out+decodeURI(ref)),file+' points to missing '+ref)
