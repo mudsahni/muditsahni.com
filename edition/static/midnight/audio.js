@@ -115,8 +115,16 @@ window.midnightSound=function(){
   loop(gain(filter(road,'lowpass',660),0),'wind');
   loop(gain(filter(road,'bandpass',1780,.85),0),'tire');
   loop(gain(filter(road,'lowpass',7200),0),'rain');
-  const tension=gain(road,0);mix.danger=tension.gain;
+  // A single moving source for the low beat, breath and strike. Stereo
+  // follows the ghost. On mono speakers distance still shapes the timbre.
+  const ghost=pan(road,0);
+  mix.position=ghost.pan;mix.side=0;
+  const tension=gain(ghost,0);mix.danger=tension.gain;
   for(const hz of [109.6,114.1])play(osc(tension,'sine',hz),t);
+  const breath=filter(ghost,'bandpass',380,5);
+  mix.formant=breath.frequency;
+  loop(gain(breath,0),'breath');
+  mix.surge=false;
   // Slow amp tremolo and two discrete filtered tape delays. No feedback
   // loop, so killing the mixer also kills echoes on a fast restart.
   mix.guitar=gain(music,.8);
@@ -183,6 +191,11 @@ window.midnightSound=function(){
    rush(out,t,1650,490,.43,.072,.005);
    tone(out,t,263,198,.14,.042,'triangle',.003)
   }
+  // Open up the rhythm section in Rush without restarting the bar.
+  if(mix.surge){
+   rush(out,t,7300,4500,.089,.049,.003,1.6);
+   if(i%2)pluck(mix.guitar,t,root+(i===7?7:0),.24,.079)
+  }
   // The second pass answers on lower strings, with short tremolo pickups.
   const reply=step%128>=64;
   const m=melody[index][i];
@@ -199,17 +212,27 @@ window.midnightSound=function(){
   if(t-mix.last<.027)return;
   mix.last=t;
   const speed=clamp(state.speed),rain=clamp(state.rain),steer=clamp(Math.abs(state.steer)),danger=clamp(state.danger);
+  mix.surge=!!state.rush;
+  const boost=mix.surge?1:0;
   // Shift with hysteresis so a small speed wobble cannot chatter gears.
   const shifts=[0,.28,.52,.76];
   while(mix.gear<3&&speed>shifts[mix.gear+1])mix.gear++;
   while(mix.gear>0&&speed<shifts[mix.gear]-.045)mix.gear--;
   const rpm=(mix.gear?17:8)+(speed-shifts[mix.gear])*(mix.gear?47:73);
-  mix.rpm.setTargetAtTime(rpm,t,.105);
+  mix.rpm.setTargetAtTime(rpm+boost*3.2,t,.105);
   mix.engine.setTargetAtTime(.11+.062*speed,t,.09);
-  mix.wind.setTargetAtTime(.029+.17*speed,t,.12);
+  mix.wind.setTargetAtTime(.029+.17*speed+boost*.075,t,.12);
   mix.tire.setTargetAtTime(speed*(.013+steer*.038+rain*.022),t,.082);
   mix.rain.setTargetAtTime(.4*rain,t,.19);
-  mix.danger.setTargetAtTime(.041*danger,t,.085);
+  const near=danger*danger;
+  if(danger){
+   mix.side=Math.max(-1,Math.min(1,Number(state.side)||0))*(.15+.71*danger);
+   mix.position?.setTargetAtTime(mix.side,t,.061)
+  }
+  const tension=(state.cruise||mix.surge) ? .012 : .039;
+  mix.danger.setTargetAtTime(tension*danger,t,.085);
+  mix.formant.setTargetAtTime(380+near*925,t,danger ? .086 : .046);
+  mix.breath.setTargetAtTime((state.cruise ? .075 : .128)*near,t,danger ? .067 : .109);
   // Do not burst through missed music events on a slow or backgrounded tab.
   if(mix.next<t)mix.next=t+.01;
   if(mix.next<t+.17){score(mix.next);mix.next+=beat/2}
@@ -239,12 +262,24 @@ window.midnightSound=function(){
    case 'miss':
     rush(out,t,1860,230,.51,.16,.07);
     tone(out,t,340,151,.46,.043,'sine',.032);break;
-   case 'hit':
-    duck(t,.11);
-    tone(out,t,145,37,.48,.26);
-    rush(out,t,4300,410,.39,.42,.004);
-    for(const [i,hz] of [887,1429,2401,3570].entries())tone(out,t+i*.009,hz,hz*.96,.78-i*.12,.085/(1+i),'sine',.002);
-    pluck(mix.guitar,t+.07,74,1.4,.13);break;
+   case 'perfect':
+   case 'hit':{
+    const impact=pan(out,mix.side*.73);
+    if(!mix.surge)duck(t,.11);
+    tone(out,t,145,37,.48,mix.surge ? .19 : .26);
+    rush(impact,t,4300,410,.39,mix.surge ? .29 : .42,.004);
+    for(const [i,hz] of [887,1429,2401,3570].entries())tone(impact,t+i*.009,hz,hz*.96,.78-i*.12,.085/(1+i),'sine',.002);
+    pluck(mix.guitar,t+.07,74,1.4,mix.surge ? .079 : .13);
+    if(name==='perfect'){
+     // The fifth rings out before resolving to the octave.
+     tone(impact,t+.051,pitch(81),pitch(81),.58,.058,'triangle',.004);
+     tone(impact,t+.132,pitch(86),pitch(86),.85,.049,'sine',.003)
+    }
+    break
+   }
+   case 'rush':
+    rush(out,t+.081,240,4150,.77,.185,.27,.93);
+    [50,57,62,69].forEach((m,i)=>pluck(mix.guitar,t+.154+i*beat/8,m,.97,.111));break;
    case 'haunt':
     duck(t,.36);
     rush(out,t,400,2200,1.25,.21,.38,2);
