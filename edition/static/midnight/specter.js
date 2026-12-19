@@ -33,7 +33,7 @@ window.midnightSpecter=(()=>{
   function tint(ctx){
    if(pixel)return
    ctx.globalCompositeOperation='source-atop'
-   ctx.fillStyle='#08030c62'
+   ctx.fillStyle='#08030c33'
    ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)
   }
   const body=layer()
@@ -64,9 +64,9 @@ window.midnightSpecter=(()=>{
   return result
  }
  return function specter(C,{sprite,x,y,groundY=y,h,w,p,time,meters,wind,side,hot,hit,age,haunt,
-  pixel,lean,reduced,hash,spot,glowGold,glowPink,rain,charge}){
+  pixel,lean,reduced,hash,spot,glowGold,glowPink,rain,charge,visibility=1}){
   const near=sat((p-.28)*1.7),lit=hot||charge||hit
-  const fly=hit?sat(age/.46):0,opacity=1-sat((fly-.07)*1.48)
+  const fly=hit?sat(age/.46):0,opacity=visibility*(1-sat((fly-.07)*1.48))
   const contact=haunt?sat(1-age*4.2):opacity
   const clock=reduced?0:time+age*.6,air=reduced?0:meters*.037+clock*1.7
   const gust=reduced?0:.45*wind+.24*sin(air*.67)+side*near*.51
@@ -108,7 +108,7 @@ window.midnightSpecter=(()=>{
    // Backlight the hood through the spray while it is still in the distance.
    spot(glowGold,x-w*.17,y-h*.69,w*1.38,h*.89,(1-near)*contact*.55)
    spot(glowPink,x+w*.27,y-h*.55,w*1.3,h*1.2,(1-near)*contact*.48)
-   const n=lean?15:pixel?23:54
+   const n=h<28?0:lean?15:pixel?23:54
    for(let i=0;i<n;i++){
     const u=(hash(i*97)+air*.51)%1,a=hash(i+389)-.5
     const gold=a<0||lit&&i%3
@@ -226,7 +226,7 @@ window.midnightSpecter=(()=>{
      const spray=i%3===0
      const fx=x+w*(dir*(.11+.50*u)*hash(i+50)+u*gust*.39)
      const fy=(spray&&haunt?groundY:y)-h*(spray?u*(1-u)*(.25+rain*.40):.14+hash(i+70)*.76-.20*u)
-     C.globalAlpha=sin(u*Math.PI)*(lit?.96:.73)*(spray?contact:1)
+     C.globalAlpha=visibility*sin(u*Math.PI)*(lit?.96:.73)*(spray?contact:1)
      C.fillStyle=spray?'#f0bd96':i%2?'#f98626':'#ffc668'
      C.fillRect(round(fx),round(fy),pixel?1:unit*(spray?1:1.7),pixel?1:unit)
     }

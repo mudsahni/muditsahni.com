@@ -9,11 +9,11 @@
  const sound=midnightSound()
  let audio=(new URLSearchParams(location.search).get('sound')??read('sound','0'))==='1'
  let pixel=read('look','noir')==='pixel'
- let best=Math.max(0,Number(read('best','0'))||0)
- let high=Math.max(0,Number(read('high','0'))||0)
+ let best=Math.max(0,Number(read('passDistance','0'))||0)
+ let high=Math.max(0,Number(read('passHigh','0'))||0)
  let run,road,frame=0,last=0,mode='title',notice='',until=0,returnTo,loading=false
- let swipe=null,light=false,slowFrames=0
- const art={},sources=['pan','pan8','car','car8','angle','angle8','haunt','haunt8','trees','cover','cover8','back','back8']
+ let light=false,slowFrames=0
+ const art={},sources=['pan','pan8','car','haunt','trees','cover','cover8']
  const source=id=>id==='cover'?'../art/midnight-run.webp':'img/'+id+'.webp'+(id.startsWith('pan')?'?v=2':'')
  function fetchArt(){
   return Promise.all(sources.map(id=>new Promise((resolve,reject)=>{
@@ -63,27 +63,24 @@
   $('veil').hidden=driving||title
   $('break').hidden=guide;$('info').hidden=!guide
   document.querySelector('header').inert=!(driving||title)
-  $('veil').scrollTop=0;swipe=null
+  $('veil').scrollTop=0;steering.reset()
   if(!driving){cancelAnimationFrame(frame);frame=0}
   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()
  }
  function records(){
   if(!run||run.cruise)return
-  best=Math.max(best,Math.floor(run.meters));keep('best',best)
-  high=Math.max(high,run.score);keep('high',high)
+  best=Math.max(best,Math.floor(run.meters));keep('passDistance',best)
+  high=Math.max(high,run.score);keep('passHigh',high)
  }
  function title(){
-  records()
-  sound.enable(false);run=null;layout('title')
-  $('record').hidden=!best;label('record','Best '+(high?high+' pts':best+' m'))
+  records();sound.enable(false);run=null;layout('title')
+  $('record').hidden=!high;label('record','Best '+high+' pts')
  }
  function leave(){
-  if(framed)sound.destroy()
-  else sound.enable(false)
-  if(framed)send('exit')
-  else location.assign('../#games')
+  if(framed){sound.destroy();send('exit')}
+  else{sound.enable(false);location.assign('../#games')}
  }
- async function start(cruise=false){
+ async function start(cruise=false,stage=1){
   if(loading)return
   loading=true
   const button=mode==='over'?$('again'):cruise?$('cruise'):$('go')
@@ -93,20 +90,32 @@
   sound.enable(audio);sound.pause(false)
   const ok=await ready
   loading=false;button.disabled=false;button.innerHTML=old
-  if(!ok){ready=fetchArt();button.textContent='Retry loading';return}
+  if(!ok){ready=fetchArt();flashLoadError();return}
   if(mode!=='title'&&mode!=='over')return
   if(!road)road=midnightRoad($('screen'),art,reduced)
-  run=new MidnightDrive(effect,Math.random,cruise)
+  run=new MidnightDrive(effect,Math.random,cruise,stage)
+  $('loadError').hidden=true
   $('calm').hidden=!cruise;$('xpState').hidden=cruise
-  notice='';until=0
+  $('remaining').hidden=cruise
+  $('progress').hidden=cruise
+  notice='';until=0;sector=-1
   layout('play');resize();effect('start');update();loop()
  }
+ function flashLoadError(){$('loadError').hidden=false}
  function flash(text,seconds){notice=text;until=run.t+seconds}
- function effect(name){
-  sound.cue(name==='hit'&&run.cut?.perfect?'perfect':name)
-  if(name==='thunder')road.lightning()
-  if(name==='milestone')flash((run.nextMile-500)+' metres',1.35)
-  if(name==='miss')flash(!run.adjacent?'Move one lane over':'Too early',.68)
+ function effect(name,o){
+  switch(name){
+   case 'thunder':road.lightning();break
+   case 'graze':case 'flare':
+    sound.cue('hit')
+    flash((run.chain>=2?'×'+run.chain+'  ':'')+'Banished  +'+o.points,.84)
+    return
+   case 'crash':
+    sound.cue('hurt');flash('Hit  −'+(-o.delta)+' XP',1.05);return
+   case 'charged':flash('Flare ready',1.14);break
+   case 'rush':flash('Flare!',.71);break
+  }
+  sound.cue(name)
  }
  function instructions(){
   returnTo=mode;layout('guide');$('understand').focus({preventScroll:true})
@@ -120,100 +129,82 @@
   const meters=Math.floor(run.meters),newRecord=run.score>high
   if(done)records()
   layout(done?'over':'pause')
-  label('eyebrow',done?(newRecord?'New high score':'Out of XP'):run.cruise?'Midnight Run · Cruise':'Midnight Run')
-  label('sheetTitle',done?'End of the road':'Paused')
-  $('summary').innerHTML='<span>Distance<b>'+meters+' m</b></span><span>Banished<b>'+run.hit+'</b></span><span>Best chain<b>×'+run.longest+'</b></span>'
-  label('tally',run.score+' pts  ·  '+run.perfects+' perfect  ·  '+run.rushes+' '+(run.rushes===1?'rush':'rushes'))
+  const pass=run.cruise?'Cruise':'Pass '+run.stage
+  label('eyebrow',pass+(done&&newRecord?' · New high score':''))
+  label('sheetTitle',done?(run.won?'You made it':'Out of XP'):'Paused')
+  $('summary').innerHTML='<span>Distance<b>'+meters+' m</b></span><span>Banished<b>'+run.hit+'</b></span><span>Lights<b>'+run.lights+'</b></span>'
+  label('tally',run.score+' points  ·  Best chain ×'+run.longest)
   $('personalBest').hidden=run.cruise
   label('personalBest','Best  '+Math.max(best,meters)+' m  ·  '+Math.max(high,run.score)+' pts')
-  $('again').innerHTML='<span>'+(done?'Drive again':'Resume')+'</span><svg><use href="#arrow"/></svg>'
+  $('again').innerHTML='<span>'+(done?(run.won?'Next pass':'Try again'):'Resume')+'</span><svg><use href="#arrow"/></svg>'
   $('again').focus({preventScroll:true})
  }
  function resume(){
-  if(mode==='over')return start()
+  if(mode==='over')return start(false,run.stage+Number(run.won))
   if(mode!=='pause')return
   sound.pause(false);layout('play');last=0;loop()
  }
- function guideCue(){
-  if(run.cut||run.swing?.locked)return ''
-  if(run.rush){
-   const dir=run.enemy.lane-run.lane
-   return dir<0?'← Drive through for 2×':dir>0?'Drive through for 2× →':'On target  ×2'
-  }
-  if(run.ready)return run.sweet?'Strike  ✦':'Strike now'
-  if(run.swing)return ''
-  const e=run.enemy
-  if(e.eta>2.45)return ''
-  if(e.lane===run.lane)return run.lane===0?'← Change lanes →':run.lane<0?'Move right →':'← Move left'
-  if(Math.abs(e.lane-run.lane)===2)return run.lane<0?'Move right →':'← Move left'
-  if(run.count===1&&e.eta>1)return 'Strike when gold'
-  return e.eta<.87?'Get ready':''
- }
- const cells=Array.from($('charge').querySelectorAll('i'))
+ let sector=-1
+ const cells=Array.from($('charge').children)
  function update(){
+  const metres=Math.floor(run.meters)
   label('xp',run.xp)
-  const bar=document.querySelector('#tank span')
+  const bar=$('fuel')
   if(bar.style.width!==run.xp+'%')bar.style.width=run.xp+'%'
   $('xpState').classList.toggle('low',run.xp<=30)
-  label('hits',run.hit);label('meters',Math.floor(run.meters))
-  label('kmh',Math.floor(run.v*3.6))
-  label('combo',run.chain>=2?'×'+run.chain+' chain':'')
-  const cut=run.cut,bad=cut?.type==='haunt'
-  label('score',run.score)
-  label('verb',run.rush?'Rush':'Strike')
-  if($('attack').ariaDisabled!==String(!!run.rush))$('attack').setAttribute('aria-disabled',String(!!run.rush))
-  cells.forEach((cell,i)=>cell.classList.toggle('lit',i<(run.rush||run.charge)))
-  $('hud').classList.toggle('hot',run.ready)
-  $('hud').classList.toggle('sweet',run.sweet)
-  $('hud').classList.toggle('boost',!!run.rush)
-  $('hud').classList.toggle('cutting',!!cut)
-  label('cue',guideCue());label('caption',run.t<until&&!cut&&!run.ready?notice:'')
-  $('result').classList.toggle('bad',bad)
-  const result=!cut||cut.type==='pass'?'':bad?(cut.collision?'Collision':'Back seat')+'  −'+(-cut.delta)+' XP':
-   (cut.startsRush?'Rush!':cut.direct?'Direct  ×2':cut.perfect?'Perfect':cut.auto?'Rush':'Banished')+'  +'+cut.points
-  label('result',result)
+  label('meters',metres);label('score',run.score);label('kmh',Math.round(run.v*3.6))
+  const here=metres%2400
+  const zone=here<800?0:here<1248?1:2
+  if(zone!==sector){
+   label('sector',['Moonrise Ridge','Blackwater Bridge','Hollow Pines'][zone]);sector=zone
+  }
+  if(!run.cruise)$('route').style.transform='scaleX('+run.meters/run.length+')'
+  const charged=run.charge===7,active=run.boost>0
+  $('hud').classList.toggle('charged',charged)
+  $('hud').classList.toggle('burning',active)
+  if($('attack').getAttribute('aria-disabled')!==String(!charged))$('attack').setAttribute('aria-disabled',String(!charged))
+  cells.forEach((bar,i)=>bar.classList.toggle('lit',i<(active?Math.ceil(run.boost*7/4):run.charge)))
+  label('count',active?run.boost.toFixed(1)+' s':charged?'Ready':run.charge+' / 7')
+  let caption=''
+  if(run.t<until)caption=notice
+  else if(run.stage===1&&run.t<1.78)caption='Drag or use ← → to steer'
+  else if(run.stage===1&&run.t<3.7)caption='Follow the gold lights'
+  else if(run.stage===1&&run.t>4.8&&run.t<7.6)caption='Skim past ghosts to strike'
+  else if(!run.cruise&&run.length-run.meters<100)caption='Through the lanterns'
+  $('caption').classList.toggle('hurt',caption.startsWith('Hit'))
+  label('caption',caption)
  }
  function loop(now=0){
   if(mode!=='play')return
-  // Keep input timing on the game clock and reduce fill rate after sustained
-  // frame drops. Never adjust the strike window or the ghost's lane.
   const elapsed=last&&now?now-last:0
   if(!light&&elapsed>0){
    slowFrames=Math.max(0,slowFrames+(elapsed>32?1:-1))
    if(slowFrames>=12){light=true;road.size(pixel,true)}
   }
-  const dt=Math.min(.115,elapsed*.001)
+  const dt=Math.max(0,Math.min(.1,elapsed*.001))
   last=now
-  run.tick(dt)
+  run.tick(dt,steering.axis(dt))
   road.render(run);update()
   if(run.finished){showSheet(true);return}
-  sound.tick({speed:run.v/48,steer:run.steer,rain:run.rain,danger:run.danger,side:Math.max(-1,Math.min(1,run.enemy.lane-run.x)),rush:!!run.rush,cruise:run.cruise})
+  const next=run.objects.find(o=>o.kind==='ghost'&&!o.result)
+  sound.tick({speed:run.v/46,steer:run.steer,rain:run.rain,danger:run.danger,
+   side:next?Math.max(-1,Math.min(1,(next.x-run.x)*.44)):0,rush:run.boost>0,cruise:run.cruise})
   frame=requestAnimationFrame(loop)
  }
- function operate(id){
+ function flare(){
   if(mode!=='play')return
-  if(id==='attack')run.strike()
-  else run.move(id==='goLeft'?-1:1)
+  if(!run.flare()&&!run.boost)flash('Collect '+(7-run.charge)+' more '+(run.charge===6?'light':'lights'),.98)
  }
- for(const id of ['goLeft','goRight','attack']){
-  const b=$(id)
-  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();operate(id);b.setPointerCapture(e.pointerId);b.classList.add('held')}
-  b.onlostpointercapture=()=>b.classList.remove('held')
-  b.onclick=e=>{if(e.detail===0)operate(id)}
- }
- $('game').addEventListener('pointerdown',e=>{
-  if(mode==='play'&&!e.target.closest('button'))swipe=[e.clientX,e.clientY,e.pointerId]
- })
- window.addEventListener('pointerup',e=>{
-  if(!swipe||e.pointerId!==swipe[2])return
-  const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1]
-  if(Math.abs(dx)>Math.max(26,Math.abs(dy)*1.2))operate(dx<0?'goLeft':'goRight')
-  swipe=null
- })
- window.addEventListener('pointercancel',()=>{swipe=null})
+ const steering=midnightSteering($('game'),$('stick'),$('knob'),()=>mode==='play',flare)
+ $('attack').onpointerdown=e=>{if(e.button===0){e.preventDefault();flare()}}
+ $('attack').onclick=e=>{if(!e.detail)flare()}
  $('leave').onclick=leave;$('sound').onclick=soundChange
  $('noir').onclick=()=>choose(false);$('pixel').onclick=()=>choose(true)
  $('toggleLook').onclick=$('switch').onclick=()=>choose(!pixel)
+ // Keep Space available for Flare after a mouse or touch on the HUD.
+ for(const id of ['sound','toggleLook'])$(id).addEventListener('click',e=>{
+  if(e.detail&&mode==='play')e.currentTarget.blur()
+ })
  $('go').onclick=()=>start();$('cruise').onclick=()=>start(true);$('pause').onclick=()=>showSheet(false)
  $('how').onclick=$('guide').onclick=instructions;$('understand').onclick=acknowledge
  $('home').onclick=title;$('again').onclick=resume
@@ -233,8 +224,6 @@
   if(key==='KeyV')choose(!pixel)
   if(key==='KeyM')soundChange()
   if(mode==='play'){
-   const op={KeyA:'goLeft',ArrowLeft:'goLeft',KeyD:'goRight',ArrowRight:'goRight',Space:'attack'}[key]
-   if(op){e.preventDefault();operate(op)}
    if(key==='KeyP')showSheet(false)
   }else if(mode==='pause'&&key==='KeyP')resume()
   else if(mode==='title'&&['Enter','Space'].includes(key)&&!e.target.closest('button')){e.preventDefault();start()}

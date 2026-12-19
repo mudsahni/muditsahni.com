@@ -8,6 +8,7 @@ window.midnightSound=function(){
  const clamp=x=>Math.max(0,Math.min(1,Number(x)||0));
  const pitch=m=>440*2**((m-69)/12);
  const beat=60/82;
+ const flames=[62,69,74];
  // Eight bars. Leave the downbeats open for the engine, bend up into
  // the flattened second, then answer from the bottom string.
  const bass=[38,38,34,33,38,41,31,33];
@@ -102,7 +103,8 @@ window.midnightSound=function(){
   limit.threshold.value=-12;limit.knee.value=6;limit.ratio.value=5;limit.attack.value=.003;limit.release.value=.17;
   limit.connect(master);
   const road=gain(limit,1),music=gain(limit,1);
-  mix={master,limit,road,music,sources:new Set(),next:t+.16,last:-1,gear:0,lastSkid:-1};
+  mix={master,limit,road,music,sources:new Set(),next:t+.16,last:-1,gear:0,lastSkid:-1,
+   lastFlame:-1,flame:0};
   const engineVolume=gain(road,.13);
   mix.rpm=play(osc(engineVolume,engineWave,9),t).frequency;
   mix.engine=engineVolume.gain;
@@ -237,9 +239,16 @@ window.midnightSound=function(){
   if(mix.next<t)mix.next=t+.01;
   if(mix.next<t+.17){score(mix.next);mix.next+=beat/2}
  }
- function duck(t,hold){
+ function chime(out,t,m,level){
+  // Short, slightly inharmonic tine over a soft fundamental. Leave space
+  // between flames, even in a three-note run, without ducking the score.
+  const hz=pitch(m);
+  tone(out,t,hz,hz,.62,level,'sine',.006);
+  tone(out,t,hz*2.014,hz*2,.27,level*.32,'sine',.003)
+ }
+ function duck(t,hold,level=.12){
   for(const p of [mix.music.gain,mix.road.gain]){
-   p.cancelScheduledValues(t);p.setTargetAtTime(.12,t,.008);
+   p.cancelScheduledValues(t);p.setTargetAtTime(level,t,.008);
    if(hold)p.setTargetAtTime(1,t+hold,.15);
    else p.setTargetAtTime(0,t+.08,.11)
   }
@@ -249,7 +258,7 @@ window.midnightSound=function(){
   if(name==='start'){
    silence();step=0;racing=true;resume()
   }
-  if(name==='over')racing=false;
+  if(name==='over'||name==='win')racing=false;
   if(!enabled||!mix||paused)return;
   const t=ctx.currentTime+.004,out=mix.limit;
   switch(name){
@@ -265,7 +274,7 @@ window.midnightSound=function(){
    case 'perfect':
    case 'hit':{
     const impact=pan(out,mix.side*.73);
-    if(!mix.surge)duck(t,.11);
+    if(!mix.surge)duck(t,.079,.48);
     tone(out,t,145,37,.48,mix.surge ? .19 : .26);
     rush(impact,t,4300,410,.39,mix.surge ? .29 : .42,.004);
     for(const [i,hz] of [887,1429,2401,3570].entries())tone(impact,t+i*.009,hz,hz*.96,.78-i*.12,.085/(1+i),'sine',.002);
@@ -276,6 +285,19 @@ window.midnightSound=function(){
      tone(impact,t+.132,pitch(86),pitch(86),.85,.049,'sine',.003)
     }
     break
+   }
+   case 'pickup':{
+    if(t-mix.lastFlame>beat*1.25)mix.flame=0;
+    const i=mix.flame;
+    mix.lastFlame=Math.max(t,mix.lastFlame+.073);
+    chime(out,mix.lastFlame,flames[i],.099-.011*i);
+    mix.flame=(i+1)%flames.length;break
+   }
+   case 'charged':{
+    const at=Math.max(t+.068,mix.lastFlame+.095);
+    chime(out,at,81,.061);
+    pluck(mix.guitar,at+.097,74,1.48,.11);
+    mix.flame=0;break
    }
    case 'rush':
     rush(out,t+.081,240,4150,.77,.185,.27,.93);
@@ -298,11 +320,20 @@ window.midnightSound=function(){
     tone(out,t+.1,68,31,2.4,.134,'sine',.23);break;
    case 'milestone':
     [62,69,74,77].forEach((m,i)=>pluck(mix.guitar,t+i*.093,m,1.63,.126));break;
+   case 'win':
    case 'over':{
     duck(t,0);
     const end=mix;
-    tone(out,t,136,29,1.52,.184,'triangle',.035);
-    [50,57,61,65].forEach((m,i)=>pluck(out,t+i*.074,m,2.18,.115));
+    if(name==='win'){
+     // Bring back the flame motif, then resolve D minor into a major chord.
+     flames.forEach((m,i)=>chime(out,t+i*beat/6,m,.083));
+     const at=t+beat/2;
+     tone(out,at,pitch(38),pitch(38),1.92,.137,'triangle',.027);
+     [50,57,62,66,69,74].forEach((m,i)=>pluck(out,at+i*.029,m,1.87,.087))
+    }else{
+     tone(out,t,136,29,1.52,.184,'triangle',.035);
+     [50,57,61,65].forEach((m,i)=>pluck(out,t+i*.074,m,2.18,.115))
+    }
     end.release=setTimeout(()=>{if(mix===end)silence()},2500);break
    }
   }
