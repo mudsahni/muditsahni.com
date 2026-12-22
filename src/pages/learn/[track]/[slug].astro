@@ -6,13 +6,13 @@ export async function getStaticPaths() {
   const tracks = await Promise.all(trackKeys.map(lessonsIn));
   return tracks.flatMap(lessons => lessons.map((lesson, i) => ({
     params: { track: trackOf(lesson), slug: slugOf(lesson) },
-    props: { lesson, previous: lessons[i - 1], next: lessons[i + 1] },
+    props: { lesson, previous: lessons[i - 1], next: lessons[i + 1], all: lessons.map(pathOf) },
   })));
 }
 
-interface Props { lesson: Lesson; previous?: Lesson; next?: Lesson }
+interface Props { lesson: Lesson; previous?: Lesson; next?: Lesson; all: string[] }
 
-const { lesson, previous, next } = Astro.props;
+const { lesson, previous, next, all } = Astro.props;
 const track = trackOf(lesson);
 const info = TRACKS[track];
 const { title, group, level, link, linkNote } = lesson.data;
@@ -22,18 +22,29 @@ const [question, steps] = lesson.rendered!.html.split(split);
 ---
 
 <Learn title={title} description={`${title}: the question, room to think, and a walkthrough in Pólya’s four steps.`}>
-  <p class="crumbs"><a href="/learn/">Learn</a> / <a href={`/learn/${track}/`}>{info.title}</a> / {info.unit} {group}</p>
-  <h1>{title}</h1>
-  <p class="facts">
+  <article class="reader" data-lessons={JSON.stringify(all)}>
+  <div class="panelbar">
+    <span id="context"><svg aria-hidden="true"><use href="#star" /></svg><span>Learn /</span> {info.title}</span>
+    <a class="iconbtn" href={`/learn/${track}/`} aria-label={`Back to all ${info.title.toLowerCase()} problems`} title="All problems"><svg aria-hidden="true"><use href="#close" /></svg></a>
+  </div>
+  <div id="content">
+  <div class="eyebrow">
+    <a href={`/learn/${track}/#${info.unit.toLowerCase()}-${group}`}>{info.unit} {group}</a>
     {level && <span>{level}</span>}
-    {link && <a href={link} rel="noopener">{track === 'coding' ? 'Solve it on LeetCode' : 'Further reading'}</a>}
-    {linkNote && <span>{linkNote}</span>}
-  </p>
+    <span>{info.minutes} minutes</span>
+  </div>
+  <h1 id="panelTitle">{title}</h1>
+  {(link || linkNote) && (
+    <p class="facts">
+      {link && <a href={link} rel="noopener">{track === 'coding' ? 'Solve it on LeetCode' : 'Further reading'}</a>}
+      {linkNote && <span>{linkNote}</span>}
+    </p>
+  )}
   <div class="prose" set:html={question} />
   <section class="bench" id="bench" data-path={pathOf(lesson)} data-minutes={info.minutes} hidden>
     <div class="bench-top">
       <h2>Your turn</h2>
-      <button type="button" id="timer">Start {info.minutes} minutes</button>
+      <button type="button" id="timer" class="more">Start {info.minutes} minutes</button>
     </div>
     <label for="notes" class="sr">Your notes</label>
     <textarea id="notes" rows="5" placeholder={info.placeholder}></textarea>
@@ -45,13 +56,15 @@ const [question, steps] = lesson.rendered!.html.split(split);
   </section>
   <div class="walk-top">
     <h2>The walkthrough</h2>
-    <button type="button" id="all" hidden>Open all</button>
+    <button type="button" id="all" class="more" hidden>Open all</button>
   </div>
   <div class="prose" set:html={split + steps} />
-  <nav class="pager" aria-label="More problems">
-    {previous && <a href={pathOf(previous)}><small>Previous</small>{previous.data.title}</a>}
-    {next && <a class="next" href={pathOf(next)}><small>Next</small>{next.data.title}</a>}
-  </nav>
+  <div class="next" role="navigation" aria-label="More problems">
+    {next && <><span>Next problem</span><a href={pathOf(next)}>{next.data.title}</a></>}
+    {previous && <><span>Previous problem</span><a href={pathOf(previous)}>{previous.data.title}</a></>}
+  </div>
+  </div>
+  </article>
   <script>
     const bench = document.querySelector<HTMLElement>('#bench')!;
     const notes = bench.querySelector('textarea')!;

@@ -144,9 +144,28 @@ for(const [id,path] of locations){
   mkdirSync(out+path,{recursive:true})
   write(path.slice(1)+'index.html',page)
 }
-// Learn pages keep their own Astro layout. They only join the sitemap here.
+// Learn pages are built by Astro, then dressed in the same stylesheets, header and footer.
 const lessons=existsSync(out+'/learn')?readdirSync(out+'/learn',{recursive:true}).filter(f=>f.endsWith('index.html')).sort()
   .map(f=>('/learn/'+f).replaceAll('\\','/').replace(/index\.html$/,'')):[]
+const cut=(pattern,name)=>{const found=shell.match(pattern);assert(found,'The shell has no '+name);return found[0]}
+const parts={
+  styles:['style','fresh','sections'].map(name=>cut(new RegExp('<link rel="stylesheet" href="/'+name+'\\.css[^>]*>'),name+'.css')).join('\n'),
+  header:cut(/<svg [^>]*class="sprite"[\s\S]*?<\/svg>/,'icons')+'\n'+
+    cut(/<header id="top">[\s\S]*?<\/header>/,'header').replace('href="/learn/"','href="/learn/" aria-current="page"'),
+  // The drawn planet and the motion switch belong to the full edition's scripts.
+  footer:cut(/<footer>[\s\S]*?<\/footer>/,'footer').replace(/<canvas[\s\S]*?<\/canvas>/,'').replace(/<button id="motion">.*?<\/button>/,'')
+    .replace(/<button class="seconds"[^>]*>/,'<button class="seconds" aria-label="Seconds? Open another problem" title="Another problem">')
+}
+for(const path of lessons){
+  const file=path.slice(1)+'index.html'
+  let page=read(out+'/'+file)
+  for(const [name,part] of Object.entries(parts)){
+    const slot='<!-- Site '+name+' -->'
+    assert(page.includes(slot),file+' has no place for the site '+name)
+    page=page.replace(slot,()=>part)
+  }
+  write(file,page)
+}
 assert(lessons.includes('/learn/coding/')&&lessons.includes('/learn/system-design/'),'Missing Learn section')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
   [...paths,...lessons].map(p=>'<url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n')

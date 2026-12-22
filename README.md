@@ -24,7 +24,7 @@ To set it up on another machine: clone with `git clone --sparse git@github.com:m
 
 Articles, book reviews and project updates share the same file format and permanent address, `/essays/<slug>/`. To recategorise an article, edit its front matter and keep the filename. Any topic works in any section.
 
-**Learn** (`/learn/`) holds interview problems, worked through with George Pólya’s four steps. See [Lessons](#lessons).
+**Learn** (`/learn/`) holds interview problems, worked through with George Pólya’s four steps. See [Lessons](#lessons). Its header, footer and base styles come from `edition/shell.html` during `npm run build`, so use `npm run preview` to see it dressed.
 
 ## Writing by hand
 

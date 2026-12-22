@@ -1,5 +1,6 @@
 ---
 import Learn from '../../../layouts/Learn.astro';
+import LearnBar from '../../../components/LearnBar.astro';
 import { TRACKS, trackKeys, lessonsIn, pathOf, type Track } from '../../../lib/lessons';
 
 export const getStaticPaths = () => trackKeys.map(track => ({ params: { track } }));
@@ -11,9 +12,14 @@ const groups = [...new Set(lessons.map(l => l.data.group))];
 ---
 
 <Learn title={info.title} description={info.description}>
-  <p class="crumbs"><a href="/learn/">Learn</a></p>
-  <h1>{info.title}</h1>
-  <p class="lead">{info.blurb}</p>
+  <div class="wrap" data-lessons={JSON.stringify(lessons.map(pathOf))}>
+  <LearnBar title={info.title} track={track} />
+  <div id="shelves" role="navigation" aria-label={`${info.unit}s`}>
+    {groups.map(group => (
+      <a href={`#${info.unit.toLowerCase()}-${group}`}>{info.unit} {group}</a>
+    ))}
+  </div>
+  <p class="deck">{info.blurb}</p>
   {track === 'coding' && (
     <p class="fine">The code is Python. It’s short, it reads like the idea it came from, and in an interview you want your attention on the problem and not on semicolons. Trees use nodes with <code>val</code>, <code>left</code> and <code>right</code>. Linked lists use <code>val</code> and <code>next</code>.</p>
   )}
@@ -22,8 +28,8 @@ const groups = [...new Set(lessons.map(l => l.data.group))];
   )}
   <div class="groups">
     {groups.map(group => (
-      <section>
-        <h2>{info.unit} {group}</h2>
+      <section id={`${info.unit.toLowerCase()}-${group}`}>
+        <h2><span>{info.unit} {group}</span></h2>
         <ol>
           {lessons.filter(l => l.data.group === group).map(l => (
             <li>
@@ -34,6 +40,7 @@ const groups = [...new Set(lessons.map(l => l.data.group))];
         </ol>
       </section>
     ))}
+  </div>
   </div>
   <script>
     // One mark for each tick on the lesson page.

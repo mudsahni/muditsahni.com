@@ -5,6 +5,9 @@ export type Lesson = CollectionEntry<'lessons'>;
 export const TRACKS = {
   coding: {
     title: 'Coding',
+    tagline: 'Think first, then type',
+    // The philosopher and the rocket, from the site's sheet of prints.
+    print: '--x:100%;--y:50%',
     unit: 'Day',
     minutes: 15,
     blurb: 'Sixty problems over ten days, shuffled so that nothing on the page tells you which technique to reach for.',
@@ -15,6 +18,8 @@ export const TRACKS = {
   },
   'system-design': {
     title: 'System design',
+    tagline: 'Draw it before you build it',
+    print: '--x:50%;--y:1.5%',
     unit: 'Pair',
     minutes: 45,
     blurb: 'Sixteen systems in eight pairs. Talk each one through out loud before you open anything.',

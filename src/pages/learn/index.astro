@@ -1,23 +1,26 @@
 ---
 import Learn from '../../layouts/Learn.astro';
-import { TRACKS, trackKeys, lessonsIn } from '../../lib/lessons';
+import LearnBar from '../../components/LearnBar.astro';
+import { TRACKS, trackKeys, lessonsIn, pathOf } from '../../lib/lessons';
 
-const tracks = await Promise.all(trackKeys.map(async key => ({ key, ...TRACKS[key], count: (await lessonsIn(key)).length })));
+const tracks = await Promise.all(trackKeys.map(async key => ({ key, ...TRACKS[key], paths: (await lessonsIn(key)).map(pathOf) })));
 ---
 
 <Learn title="Learn" description="Coding and system design interview problems, worked through with George Pólya’s four steps.">
-  <h1>Learn</h1>
-  <p class="lead">Interview problems, taken slowly. You get the question first. The thinking stays folded away until you ask for it.</p>
-  <div class="tracks">
+  <div class="wrap" data-lessons={JSON.stringify(tracks.flatMap(t => t.paths))}>
+  <LearnBar title="Learn" />
+  <p class="deck">Interview problems, taken slowly. You get the question first. The thinking stays folded away until you ask for it.</p>
+  <div class="cards grid tracks">
     {tracks.map(t => (
-      <a href={`/learn/${t.key}/`}>
-        <h2>{t.title}</h2>
+      <a class="entry" href={`/learn/${t.key}/`}>
+        <div class="thumb"><div class="print sheet" style={t.print}></div></div>
+        <div class="meta"><b>{t.title}</b><span>{t.paths.length} {t.paths.length === 1 ? 'problem' : 'problems'}</span><span>{t.minutes} minutes each</span></div>
+        <h3>{t.tagline}</h3>
         <p>{t.blurb}</p>
-        <span class="count" data-track={t.key} data-total={t.count}>{t.count} {t.count === 1 ? 'problem' : 'problems'}</span>
       </a>
     ))}
   </div>
-  <section class="prose">
+  <section class="prose about-polya">
     <h2>Why Pólya?</h2>
     <p>George Pólya was a Hungarian mathematician who got curious about a strange thing: students could follow every line of a proof and still have no idea how anyone had thought of it. In 1945 he wrote <cite>How to Solve It</cite>, a small book about the thinking that happens before the neat answer. It boils down to four steps.</p>
     <ol>
@@ -33,4 +36,5 @@ const tracks = await Promise.all(trackKeys.map(async key => ({ key, ...TRACKS[ke
     <p>Come back a day or two later and write the code from memory. Whatever you can’t reproduce is what you hadn’t understood yet, and now you know exactly which bit it was.</p>
     <p class="fine">Your notes and ticks are saved in this browser and nowhere else.</p>
   </section>
+  </div>
 </Learn>

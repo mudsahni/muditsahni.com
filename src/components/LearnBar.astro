@@ -1,0 +1,18 @@
+---
+import { TRACKS, trackKeys, type Track } from '../lib/lessons';
+
+interface Props { title: string; track?: Track }
+
+const { title, track } = Astro.props;
+const here = (on: boolean) => (on ? 'page' : undefined);
+---
+
+<div class="toolbar">
+  <h1><svg aria-hidden="true"><use href="#star" /></svg>{title}</h1>
+  <div class="tools">
+    <div class="filters" role="navigation" aria-label="Lessons">
+      <a href="/learn/" aria-current={here(!track)}>All</a>
+      {trackKeys.map(key => <a href={`/learn/${key}/`} aria-current={here(key === track)}>{TRACKS[key].title}</a>)}
+    </div>
+  </div>
+</div>

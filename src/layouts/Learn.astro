@@ -10,7 +10,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="compact">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -25,31 +25,61 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script is:inline>
       try { document.documentElement.dataset.edition = localStorage.empEdition || 'day'; } catch {}
     </script>
+    <!-- edition/build.mjs swaps the "Site" comments for the real stylesheets, header and footer. -->
+    <Fragment set:html="<!-- Site styles -->" />
+    <noscript><style is:inline>.utilities,.seconds,.js-only{display:none!important}@media(max-width:760px){#nav{display:grid!important;position:static!important}.bar{height:auto!important}}</style></noscript>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <div class="bar">
-        <a class="wordmark" href="/">Eat My Puke</a>
-        <nav aria-label="Main navigation">
-          <a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/learn/" aria-current="true">Learn</a>
-        </nav>
-        <button id="edition" type="button" hidden></button>
-      </div>
-    </header>
+    <Fragment set:html="<!-- Site header -->" />
     <main id="main"><slot /></main>
-    <footer><a class="wordmark" href="/">Eat My Puke</a><a href="/learn/">Learn</a></footer>
+    <Fragment set:html="<!-- Site footer -->" />
     <script>
-      const button = document.querySelector<HTMLButtonElement>('#edition')!;
+      // The header and footer work as they do on the other pages, without loading the whole archive.
+      const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
       const root = document.documentElement;
-      const show = () => { button.textContent = root.dataset.edition === 'night' ? 'Day' : 'Night'; button.ariaLabel = `Switch to ${button.textContent.toLowerCase()} edition`; };
-      button.onclick = () => {
+      const icon = (name: string) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+
+      const edition = $<HTMLButtonElement>('#edition');
+      const showEdition = () => {
+        if (!edition) return;
+        const night = root.dataset.edition === 'night';
+        edition.innerHTML = icon(night ? 'sun' : 'moon');
+        edition.title = edition.ariaLabel = `Switch to ${night ? 'day' : 'night'} edition`;
+      };
+      edition?.addEventListener('click', () => {
         root.dataset.edition = root.dataset.edition === 'night' ? 'day' : 'night';
         try { localStorage.empEdition = root.dataset.edition; } catch {}
-        show();
+        showEdition();
+      });
+      showEdition();
+
+      const nav = $('#nav');
+      const toggle = $<HTMLButtonElement>('#menuToggle');
+      const menu = (open: boolean) => {
+        if (!nav || !toggle || open === nav.classList.contains('open')) return;
+        nav.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.innerHTML = icon(open ? 'close' : 'menu');
+        if (open) nav.querySelector('a')?.focus({ preventScroll: true });
+        else if (nav.contains(document.activeElement)) toggle.focus({ preventScroll: true });
       };
-      show();
-      button.hidden = false;
+      toggle?.addEventListener('click', () => menu(!nav?.classList.contains('open')));
+      document.addEventListener('click', e => { if (!e.composedPath().includes($('#top')!)) menu(false); });
+
+      // "Seconds?" deals another problem from the same set, or from all of them on the front page.
+      $('.seconds')?.addEventListener('click', () => {
+        const set: string[] = JSON.parse($('[data-lessons]')?.dataset.lessons ?? '[]').filter((path: string) => path !== location.pathname);
+        if (set.length) location.href = set[Math.floor(Math.random() * set.length)];
+      });
+
+      const search = () => { location.href = '/#search'; };
+      $('#openSearch')?.addEventListener('click', search);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') menu(false);
+        const typing = (e.target as HTMLElement).closest('input, textarea');
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !typing) { e.preventDefault(); search(); }
+      });
     </script>
   </body>
 </html>
