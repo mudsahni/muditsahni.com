@@ -1,0 +1,97 @@
+---
+import Learn from '../../../layouts/Learn.astro';
+import { TRACKS, trackKeys, lessonsIn, pathOf, slugOf, trackOf, type Lesson } from '../../../lib/lessons';
+
+export async function getStaticPaths() {
+  const tracks = await Promise.all(trackKeys.map(lessonsIn));
+  return tracks.flatMap(lessons => lessons.map((lesson, i) => ({
+    params: { track: trackOf(lesson), slug: slugOf(lesson) },
+    props: { lesson, previous: lessons[i - 1], next: lessons[i + 1] },
+  })));
+}
+
+interface Props { lesson: Lesson; previous?: Lesson; next?: Lesson }
+
+const { lesson, previous, next } = Astro.props;
+const track = trackOf(lesson);
+const info = TRACKS[track];
+const { title, group, level, link, linkNote } = lesson.data;
+// rehypeLesson always produces the question followed by the steps.
+const split = '<div class="steps">';
+const [question, steps] = lesson.rendered!.html.split(split);
+---
+
+<Learn title={title} description={`${title}: the question, room to think, and a walkthrough in Pólya’s four steps.`}>
+  <p class="crumbs"><a href="/learn/">Learn</a> / <a href={`/learn/${track}/`}>{info.title}</a> / {info.unit} {group}</p>
+  <h1>{title}</h1>
+  <p class="facts">
+    {level && <span>{level}</span>}
+    {link && <a href={link} rel="noopener">{track === 'coding' ? 'Solve it on LeetCode' : 'Further reading'}</a>}
+    {linkNote && <span>{linkNote}</span>}
+  </p>
+  <div class="prose" set:html={question} />
+  <section class="bench" id="bench" data-path={pathOf(lesson)} data-minutes={info.minutes} hidden>
+    <div class="bench-top">
+      <h2>Your turn</h2>
+      <button type="button" id="timer">Start {info.minutes} minutes</button>
+    </div>
+    <label for="notes" class="sr">Your notes</label>
+    <textarea id="notes" rows="5" placeholder={info.placeholder}></textarea>
+    <div class="ticks">
+      <label><input type="checkbox" name="first" /> {info.first}</label>
+      <label><input type="checkbox" name="second" /> {info.second}</label>
+    </div>
+    <p id="lost" class="fine" hidden>This browser is blocking storage, so your notes will go when you leave the page.</p>
+  </section>
+  <div class="walk-top">
+    <h2>The walkthrough</h2>
+    <button type="button" id="all" hidden>Open all</button>
+  </div>
+  <div class="prose" set:html={split + steps} />
+  <nav class="pager" aria-label="More problems">
+    {previous && <a href={pathOf(previous)}><small>Previous</small>{previous.data.title}</a>}
+    {next && <a class="next" href={pathOf(next)}><small>Next</small>{next.data.title}</a>}
+  </nav>
+  <script>
+    const bench = document.querySelector<HTMLElement>('#bench')!;
+    const notes = bench.querySelector('textarea')!;
+    const boxes = [...bench.querySelectorAll<HTMLInputElement>('input')];
+    const key = 'learn:' + bench.dataset.path;
+    const lost = document.querySelector<HTMLElement>('#lost')!;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+      notes.value = saved.notes ?? '';
+      for (const box of boxes) box.checked = Boolean(saved[box.name]);
+    } catch { lost.hidden = false; }
+    const save = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify({ notes: notes.value, ...Object.fromEntries(boxes.map(b => [b.name, b.checked])) }));
+      } catch { lost.hidden = false; }
+    };
+    notes.addEventListener('input', save);
+    for (const box of boxes) box.addEventListener('change', save);
+    bench.hidden = false;
+
+    const timer = document.querySelector<HTMLButtonElement>('#timer')!;
+    const idle = timer.textContent!;
+    let tick: number | undefined;
+    timer.onclick = () => {
+      if (tick) { clearInterval(tick); tick = undefined; timer.textContent = idle; return; }
+      const end = Date.now() + Number(bench.dataset.minutes) * 60_000;
+      const draw = () => {
+        const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        timer.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · Stop` : 'Time. Open step one if you’re stuck.';
+        if (!left) { clearInterval(tick); tick = undefined; }
+      };
+      tick = window.setInterval(draw, 250);
+      draw();
+    };
+
+    const steps = [...document.querySelectorAll<HTMLDetailsElement>('details.step')];
+    const all = document.querySelector<HTMLButtonElement>('#all')!;
+    const label = () => { all.textContent = steps.every(s => s.open) ? 'Close all' : 'Open all'; };
+    all.onclick = () => { const open = !steps.every(s => s.open); for (const s of steps) s.open = open; };
+    for (const s of steps) s.addEventListener('toggle', label);
+    all.hidden = false;
+  </script>
+</Learn>

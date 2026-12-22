@@ -1,0 +1,55 @@
+---
+import '../styles/learn.css';
+import { SITE } from '../config';
+
+interface Props { title: string; description: string }
+
+const { title, description } = Astro.props;
+const pageTitle = `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#070e1b" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/art/planet.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:url" content={canonical} />
+    <!-- The same day/night choice as the rest of the site. -->
+    <script is:inline>
+      try { document.documentElement.dataset.edition = localStorage.empEdition || 'day'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="wordmark" href="/">Eat My Puke</a>
+        <nav aria-label="Main navigation">
+          <a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/learn/" aria-current="true">Learn</a>
+        </nav>
+        <button id="edition" type="button" hidden></button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer><a class="wordmark" href="/">Eat My Puke</a><a href="/learn/">Learn</a></footer>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('#edition')!;
+      const root = document.documentElement;
+      const show = () => { button.textContent = root.dataset.edition === 'night' ? 'Day' : 'Night'; button.ariaLabel = `Switch to ${button.textContent.toLowerCase()} edition`; };
+      button.onclick = () => {
+        root.dataset.edition = root.dataset.edition === 'night' ? 'day' : 'night';
+        try { localStorage.empEdition = root.dataset.edition; } catch {}
+        show();
+      };
+      show();
+      button.hidden = false;
+    </script>
+  </body>
+</html>

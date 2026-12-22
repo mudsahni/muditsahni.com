@@ -98,7 +98,8 @@ function shelves(){
  $$('.filters button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.filter===(parent||filter))));
  for(const el of $$('#nav a')){
   const id=pageAt(el);
-  if(id===(filter==='all'?'home':filter))el.setAttribute('aria-current','page');
+  // Links outside the archive, such as Learn, also fall back to home.
+  if(id===(filter==='all'?'home':filter)&&el.pathname+el.hash===hrefFor(id))el.setAttribute('aria-current','page');
   else el.removeAttribute('aria-current');
   el.classList.toggle('within',id===parent||(filter.startsWith('topic-')&&id==='topics'))
  }

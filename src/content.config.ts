@@ -29,4 +29,17 @@ const notes = defineCollection({
   schema: z.object({ ...common, date: common.date.optional() }),
 });
 
-export const collections = { essays, notes };
+// Interview lessons. The number at the front of a filename sets the order and stays out of the URL.
+const lessons = defineCollection({
+  loader: glob({ pattern: '{coding,system-design}/*.md', base: `${root}/learn` }),
+  schema: z.object({
+    title: z.string().min(1),
+    /** Coding lessons are grouped by day, designs in pairs. */
+    group: z.number().int().positive(),
+    level: z.enum(['Easy', 'Medium', 'Hard']).optional(),
+    link: z.url().optional(),
+    linkNote: z.string().optional(),
+  }),
+});
+
+export const collections = { essays, notes, lessons };

@@ -24,6 +24,8 @@ To set it up on another machine: clone with `git clone --sparse git@github.com:m
 
 Articles, book reviews and project updates share the same file format and permanent address, `/essays/<slug>/`. To recategorise an article, edit its front matter and keep the filename. Any topic works in any section.
 
+**Learn** (`/learn/`) holds interview problems, worked through with George Pólya’s four steps. See [Lessons](#lessons).
+
 ## Writing by hand
 
 Add one Markdown file and push. The site rebuilds and goes live in about two minutes. You can do this from GitHub's web editor too.
@@ -70,6 +72,31 @@ Every pigeon has the face of someone who owes you money.
 **Drafts:** put the file in `src/content/drafts/`, or add `draft: true` to its front matter (those show while running locally, never on the live site).
 
 The archive, topic counts, RSS feed and sitemap update on every push. New posts appear above the curated set of stories and projects. The reader keeps links like `/essays/why-empires/` and `/notes/#2026-11-21-2` working.
+
+## Lessons
+
+Coding lessons live in `src/content/learn/coding/` and system designs in `src/content/learn/system-design/`. The number at the front of the filename sets the order and stays out of the address: `01-two-sum.md` is served at `/learn/coding/two-sum/`.
+
+```markdown
+---
+title: Two Sum
+group: 1
+level: Easy
+link: https://leetcode.com/problems/two-sum/
+---
+
+The question. Always visible, so don’t give away the method here.
+
+## Understand the problem
+## Devise a plan
+## Carry it out
+## Look back
+```
+
+- `group` is the day for coding and the pair for system design. `level`, `link` and `linkNote` are optional.
+- A lesson needs exactly four `##` steps. Each stays closed until the reader opens it. Use `###` for headings inside a step.
+- A ` ```flow ` block draws a diagram. Each line is one chain, such as `Phone -(sends)-> API -> Database`.
+- Readers’ notes and ticks are stored in their own browser.
 
 ## Running locally
 

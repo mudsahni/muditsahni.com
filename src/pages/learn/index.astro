@@ -1,0 +1,36 @@
+---
+import Learn from '../../layouts/Learn.astro';
+import { TRACKS, trackKeys, lessonsIn } from '../../lib/lessons';
+
+const tracks = await Promise.all(trackKeys.map(async key => ({ key, ...TRACKS[key], count: (await lessonsIn(key)).length })));
+---
+
+<Learn title="Learn" description="Coding and system design interview problems, worked through with George Pólya’s four steps.">
+  <h1>Learn</h1>
+  <p class="lead">Interview problems, taken slowly. You get the question first. The thinking stays folded away until you ask for it.</p>
+  <div class="tracks">
+    {tracks.map(t => (
+      <a href={`/learn/${t.key}/`}>
+        <h2>{t.title}</h2>
+        <p>{t.blurb}</p>
+        <span class="count" data-track={t.key} data-total={t.count}>{t.count} {t.count === 1 ? 'problem' : 'problems'}</span>
+      </a>
+    ))}
+  </div>
+  <section class="prose">
+    <h2>Why Pólya?</h2>
+    <p>George Pólya was a Hungarian mathematician who got curious about a strange thing: students could follow every line of a proof and still have no idea how anyone had thought of it. In 1945 he wrote <cite>How to Solve It</cite>, a small book about the thinking that happens before the neat answer. It boils down to four steps.</p>
+    <ol>
+      <li><b>Understand the problem.</b> What do you have? What do you want? What are the rules? Try a small case by hand.</li>
+      <li><b>Devise a plan.</b> Have you met something like it? Can you solve an easier version? Have you used everything you were given?</li>
+      <li><b>Carry it out.</b> Go one step at a time, and be able to say why each step is right.</li>
+      <li><b>Look back.</b> Is it correct? Is there a shorter way? Where else would this idea work?</li>
+    </ol>
+    <p>Most of us skip the first step because we’re nervous and the last because we’re relieved. Those are the two that teach you the most.</p>
+    <h2>How to use these</h2>
+    <p>Read the question and close your eyes for a bit. Give a coding problem fifteen minutes in your head and a design forty-five out loud. Write down where you landed, even if it’s “no idea, something with a list?”, because you’ll want to compare.</p>
+    <p>Stuck? Open step one only. Then go back to thinking. A nudge you needed is worth more than an answer you didn’t.</p>
+    <p>Come back a day or two later and write the code from memory. Whatever you can’t reproduce is what you hadn’t understood yet, and now you know exactly which bit it was.</p>
+    <p class="fine">Your notes and ticks are saved in this browser and nowhere else.</p>
+  </section>
+</Learn>

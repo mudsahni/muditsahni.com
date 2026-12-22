@@ -100,7 +100,7 @@ const shell=read('edition/shell.html')
   .replace('href="/topics/history/" aria-label="Colosseum, explore history" data-label="History"',
     match=>topics.includes('History')?match:'href="/topics/" aria-label="Colosseum, browse topics" data-label="All topics"')
   .replace(/archive\.js\?v=\w+/,'archive.js?v='+version)
-const links='<div class="links"><a href="/">Home</a><a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
+const links='<div class="links"><a href="/">Home</a><a href="/read/">Read</a><a href="/experience/">Experience</a><a href="/learn/">Learn</a><a href="/topics/">Topics</a><a href="/about/">About</a></div>'
 const paragraph=s=>s?'<p>'+esc(s)+'</p>':''
 const card=e=>'<article id="'+e.id+'"><div class="meta"><b>'+labelFor(e)+'</b><span>'+esc(e.topic)+'</span>'+(e.date||'')+'</div>'+paragraph(detailFor(e))+
   (e.kind==='Note'&&e.body?link(e.id,e.date)+'<div class="prose">'+e.body+'</div>':
@@ -144,8 +144,12 @@ for(const [id,path] of locations){
   mkdirSync(out+path,{recursive:true})
   write(path.slice(1)+'index.html',page)
 }
+// Learn pages keep their own Astro layout. They only join the sitemap here.
+const lessons=existsSync(out+'/learn')?readdirSync(out+'/learn',{recursive:true}).filter(f=>f.endsWith('index.html')).sort()
+  .map(f=>('/learn/'+f).replaceAll('\\','/').replace(/index\.html$/,'')):[]
+assert(lessons.includes('/learn/coding/')&&lessons.includes('/learn/system-design/'),'Missing Learn section')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-  paths.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n')
+  [...paths,...lessons].map(p=>'<url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n')
 
 // Check the deployable output, including pages reached by a direct request.
 assert(existsSync(out+'/midnight/index.html'),'Missing Midnight Run')
@@ -158,6 +162,8 @@ for(const file of readdirSync(out,{recursive:true}).filter(f=>f.endsWith('.html'
       const ref=new URL(node.getAttribute('src')||node.getAttribute('href'),origin+'/'+file)
       if(ref.origin===origin)assert(existsSync(out+decodeURI(ref.pathname)),file+' points to missing '+ref.pathname)
     }
+  }else if(file.replaceAll('\\','/').startsWith('learn/')){
+    assert(page.includes('aria-label="Main navigation"'),file)
   }else assert(file==='404.html'?page.includes('href="/#archive"'):page.includes('/archive.js?v='+version)&&page.includes('class="print-reader"'),file)
   assert(!page.includes('class="masthead"'),file)
   for(const [,ref] of page.matchAll(/(?:src|href)="(\/[^"?#]*)/g)){
@@ -178,4 +184,4 @@ if(out==='dist-test'){
   assert(posts.get('why-empires').body.includes('A red square'))
   assert.equal(posts.get('2026-11-12-0915').date,'12 Nov 2026')
 }
-console.log('Space Age edition · '+paths.length+' pages · '+dated.length+' published posts · '+(entries.length-dated.length)+' games, videos and interactive projects')
+console.log('Space Age edition · '+(paths.length+lessons.length)+' pages · '+dated.length+' published posts · '+(entries.length-dated.length)+' games, videos and interactive projects')
