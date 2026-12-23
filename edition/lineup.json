@@ -4,6 +4,16 @@
     "art": 0
   },
   {
+    "id": "umbra",
+    "kind": "Project",
+    "topic": "Science",
+    "project": "Released",
+    "date": "23 Dec 2026",
+    "title": "UMBRA — The Shadow of the Moon",
+    "subtitle": "Move the Moon and watch the crescents of sunlight change on a courtyard floor in Old Delhi. Explore a solar eclipse in 3D or watch the short film.",
+    "standalone": "/projects/umbra/"
+  },
+  {
     "id": "midnight-run",
     "kind": "Project",
     "topic": "Arcade",

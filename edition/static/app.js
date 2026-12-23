@@ -55,6 +55,7 @@ let filter='all',view=get('View')==='list'?'list':'grid',limit=9;
 function media(e,detail=false){
  const label=e.id==='emp-tv'?'<span class="video">'+icon('tvicon')+' Tune in</span>':e.film?'<span class="video">'+icon('play')+(e.id==='last-light'?' 0:45':' Watch')+'</span>':e.topic==='Arcade'?'<span class="gameicon">'+icon('game')+' Play</span>':'';
  if(e.id==='emp-tv')return '<div class="thumb tv-print"><div class="print"></div>'+label+'</div>';
+ if(e.id==='umbra')return '<div class="thumb"><div class="print" style="background-image:url(/projects/umbra/screen/10.webp)"></div><span class="video">'+icon('ar')+' Explore in 3D</span></div>';
  if(e.book&&!detail)return '<div class="thumb review-print"><div class="print sheet" style="--x:99.3%;--y:98.5%"></div><i aria-hidden="true"></i></div>';
  if(e.id==='midnight-run'){
   const action=detail?'<span class="gameicon">'+icon('game')+' Play '+esc(e.title)+'</span>':label;
@@ -353,6 +354,7 @@ function route(id,state={},restore=false){
  currentId=id;
  const token=++change;
  const e=findEntry(id),topic=topics.find(t=>'topic-'+t.toLowerCase()===id);
+ if(e?.standalone){location.replace(e.standalone);return}
  const title=topic||e?.title||labels[id]||reading.channelNames[id];
  document.title=title?title+' · Eat My Puke':'Eat My Puke';
  if(tvRoutes.includes(id)&&$('#tv').open){television.tune(id);return}
@@ -471,6 +473,7 @@ document.addEventListener('click',e=>{
  if(el.hash&&el.getAttribute('href')?.startsWith('#')&&el.closest('.prose')&&document.getElementById(el.hash.slice(1))){e.preventDefault();focusFoot(el.hash.slice(1));return}
  if(el.dataset.foot){e.preventDefault();focusFoot(el.dataset.foot);return}
  const id=el.dataset.post||pageAt(el);
+ if(findEntry(id)?.standalone)return;
  if(!el.dataset.post&&(el.origin!==location.origin||el.pathname+el.hash!==hrefFor(id)))return;
  e.preventDefault();navigate(id,el)
 });

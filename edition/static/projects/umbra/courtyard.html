@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090b0e">
+<meta name="description" content="One solar eclipse, from the floor of a haveli in Delhi to the far side of the Moon. An interactive film and experiment in light.">
+<title>UMBRA — The Shadow of the Moon</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<!-- hosted -->
+<link rel="modulepreload" href="./js/three.core.min.js">
+<link rel="modulepreload" href="./js/three.module.min.js">
+<link rel="modulepreload" href="./js/astronomy.js">
+<link rel="modulepreload" href="./js/common.js">
+<link rel="modulepreload" href="./js/world.js">
+<script type="module" async>import {prefetch} from './js/arrival.js';prefetch();</script>
+<!-- /hosted -->
+</head>
+<body class="loading">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
+<defs>
+ <symbol id="eclipse" viewBox="0 0 40 40">
+  <circle cx="20" cy="20" r="15" fill="#0a0d12" fill-opacity=".57" stroke-width=".86"/>
+  <path d="M26 6.24A15 15 0 1 0 32.7 28A14.45 14.45 0 1 1 26 6.24Z" fill="currentColor" stroke="none"/>
+  <path d="M8 23l.94 3.7L13 28l-4.06 1.2L8 33l-.92-3.8L3 28l4.08-1.3Z" stroke="none" fill="currentColor"/>
+ </symbol>
+ <symbol id="journey" viewBox="0 0 24 24"><path d="M8 5.6l10.5 6.5L8 18.4z"/><circle cx="12" cy="12" r="10.2"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="2.6"/></symbol>
+ <symbol id="start" viewBox="0 0 24 24"><path d="M7.4 5.6l10.1 6.4-10.1 6.4z" fill="currentColor" stroke-width=".8"/></symbol>
+ <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4.3L13 4v16l-5.7-5H3zM17 10l5 5m-5 0l5-5"/></symbol>
+ <symbol id="loud" viewBox="0 0 24 24"><path d="M3 9h4.3L12.5 4v16l-5.2-5H3zM16 8a6.4 6.4 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="reduce" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M10.7 11h1.6v5m-1.6 0h3M12 7.45h.02" stroke-width="1.6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.22 4.22l2.1 2.1m11.36 11.36 2.1 2.1M4.22 19.78l2.1-2.1M17.68 6.32l2.1-2.1"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.95 15.6a9.56 9.56 0 1 1-12.59-12.6A9.61 9.61 0 0 0 20.95 15.6z"/><path d="M17.6 3.4v6m-3-3h6"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+ <symbol id="return" viewBox="0 0 24 24"><path d="M3 10h12a6.5 6.5 0 0 1 0 13h-2M9 4l-6 6 6 6" transform="translate(0 -1)"/></symbol>
+ <symbol id="sendSky" viewBox="0 0 24 24"><path d="M12 15V2m0 0L8 6m4-4 4 4M6.5 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .8 7M3 4v6h6"/></symbol>
+ <symbol id="still" viewBox="0 0 24 24"><path d="M3 6.5h4.4L9 4h6l1.7 2.5H21V20H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.9"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+ <symbol id="flight" viewBox="0 0 24 24"><path d="M4 17 17 4M8 4h9v9M4 21h16"/></symbol>
+ <symbol id="walking" viewBox="0 0 24 24"><circle cx="14" cy="3" r="1.7"/><path d="M18.8 12H16l-3.6-5.2-2.4 6.7 4.5 2.5 1.6 6M5 12l2.1-3.9 5.4-1.6M10 13l-1.6 5.5L4 22"/></symbol>
+</defs></svg>
+<main>
+ <canvas id="world" tabindex="0" aria-label="Interactive eclipse. Drag to look, use the wheel or pinch to fly. Press I for a guide."></canvas>
+ <div id="curtain">
+  <div id="cover">
+   <svg class="emblem"><use href="#eclipse"/></svg>
+   <h1>UMBRA</h1><p class="kicker">The shadow of the Moon</p>
+   <div class="progress"><i></i></div>
+   <noscript><p>This experience needs JavaScript and WebGL 2.</p>
+    <!-- hosted --><a class="under" href="./screen/umbra.mp4">Watch the film instead</a><!-- /hosted -->
+   </noscript>
+   <p role="status" id="loadStatus"></p>
+   <button id="retry" hidden>Try again</button>
+   <!-- hosted --><a href="./#film" class="under alternative">Watch the film instead</a><!-- /hosted -->
+  </div>
+ </div>
+ <!-- hosted -->
+ <script>
+ {
+  const showChoice=message=>{
+    const status=document.getElementById('loadStatus');
+    if(!document.body.classList.contains('loading')||status.textContent)return;
+    const retry=document.getElementById('retry');
+    status.textContent=message;
+    retry.hidden=false;retry.onclick=()=>location.reload();
+  };
+  addEventListener('error',e=>{
+    if(e.target?.getAttribute?.('src')==='./js/app.js')showChoice('The 3D viewer could not be loaded.');
+  },true);
+  setTimeout(()=>showChoice('The courtyard is still loading. You can keep waiting or try again.'),15000);
+  const id=new URLSearchParams(location.search).get('frame');
+  if(id&&/^\d{1,4}$/.test(id)&&Number(id)<2016){
+   const curtain=document.getElementById('curtain');
+   curtain.querySelector('.alternative').href='./#film='+id;
+   try{
+    const stored=sessionStorage.getItem('umbra:frame');
+    sessionStorage.removeItem('umbra:frame');
+    const capture=JSON.parse(stored);
+    if(capture?.frame===id&&Math.abs(Date.now()-capture.at)<45000&&capture.image.startsWith('data:image/jpeg;base64,')){
+     const photo=new Image();
+     photo.alt='';photo.id='stillFrame';photo.src=capture.image;
+     curtain.prepend(photo);
+     photo.onload=()=>curtain.classList.add('held');
+    }
+   }catch{}
+  }
+ }
+ </script>
+ <!-- /hosted -->
+ <div id="hud" aria-label="Exploration controls">
+  <header>
+   <button class="brand" data-tip="Return to the courtyard" aria-label="UMBRA · Return to the courtyard" id="brand"><svg><use href="#eclipse"/></svg><span>UMBRA</span></button>
+   <nav aria-label="Playback and display">
+    <button id="tour" aria-label="Play guided journey" data-tip="Play the real-time camera tour"><svg><use href="#journey"/></svg><span>Guided journey</span></button>
+    <i class="divider"></i>
+    <button id="sound" aria-label="Enable sound" aria-pressed="false" data-tip="Sound · M"><svg><use href="#quiet"/></svg></button>
+    <button id="full" aria-label="Full screen" data-tip="Full screen · F"><svg><use href="#expand"/></svg></button>
+    <button id="notes" aria-label="Field guide" aria-expanded="false" aria-controls="guide" data-tip="Field guide · I"><svg><use href="#help"/></svg></button>
+   </nav>
+  </header>
+  <aside id="altitude" aria-label="Change scale"><div id="tracks"></div></aside>
+  <div id="footer">
+   <button id="place" aria-haspopup="true" aria-expanded="false" aria-controls="index" aria-label="Travel to a viewpoint">
+    <span id="location" class="kicker">Old Delhi, India</span>
+    <span class="placeTitle"><span id="placename">The courtyard</span><svg><use href="#up"/></svg></span>
+   </button>
+   <div id="clock">
+    <button id="play" aria-label="Play time" data-tip="Play or pause time · Space"><svg><use href="#start"/></svg></button>
+    <div id="timeTrack">
+     <div id="reading"><time id="time">14:17:24</time><button id="peak" title="Go to maximum eclipse" aria-label="Go to maximum eclipse"><span id="phase">Partial eclipse</span> <span id="percent"></span></button></div>
+     <div id="timeLine">
+      <div class="ticks"><div class="pass"></div><i></i></div>
+      <div id="contacts"></div>
+      <div id="thumb"><svg viewBox="0 0 40 40"><defs><mask id="occult"><rect width="40" height="40" fill="#fff"/><circle id="occluder" cy="20" cx="20" r="14" fill="#000"/></mask></defs><circle cx="20" cy="20" r="14" fill="currentColor" stroke="none" mask="url(#occult)"/><circle cx="20" cy="20" r="14" stroke-width=".7"/></svg></div>
+      <input id="timebar" type="range" aria-label="Eclipse time in Delhi" min="0" max="1000000" step="1" value="212000">
+     </div>
+    </div>
+   </div>
+   <div id="actions">
+    <button id="viewSun" aria-pressed="false" data-tip="Telescope · V"><svg><use href="#sun"/></svg><span>View Sun</span></button>
+    <button id="tune" aria-expanded="false" aria-controls="moonPanel" data-tip="Change the orbit · L"><svg><use href="#moon"/></svg><span>Move Moon</span></button>
+   </div>
+  </div>
+  <section id="experiment" aria-label="Compare the local maximum in Delhi" hidden>
+   <div class="choice" role="group" aria-label="Shift across the orbit">
+    <button id="centred" aria-pressed="false">Centred</button>
+    <button id="sliver" aria-pressed="false">+150 km</button>
+    <button id="closed" aria-pressed="false" hidden>+109 km</button>
+    <button id="openValley" aria-pressed="false" hidden>+110 km</button>
+    <button id="closeExperiment" aria-label="Close comparison"><svg><use href="#close"/></svg></button>
+   </div>
+   <p id="directLight" role="status"></p>
+  </section>
+  <button id="stone" aria-label="Follow this patch of sunlight back to the courtyard" aria-hidden="true" tabindex="-1">
+    <canvas aria-hidden="true"></canvas>
+    <span>Under the peepal <svg><use href="#return"/></svg></span>
+  </button>
+  <div id="pin" hidden></div>
+  <div id="beacon" hidden aria-hidden="true"></div>
+  <div id="starNote" hidden role="status"><strong></strong><span></span></div>
+  <button id="sight" hidden title="Dismiss this observation">
+    <svg viewBox="0 0 56 56" aria-hidden="true">
+     <defs>
+      <radialGradient id="limbGlow">
+       <stop offset="60%" stop-color="#fff0dd" stop-opacity=".96"/>
+       <stop offset="77%" stop-color="#ffeccc" stop-opacity=".26"/>
+       <stop offset="100%" stop-color="#ffdbc1" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="siteMask"><rect width="56" height="56" fill="white" stroke="none"/><circle id="siteMoon" cx="28" cy="28" r="17" fill="black" stroke="none"/></mask>
+     </defs>
+     <circle id="siteGlow" cx="28" cy="28" r="27" stroke="none" fill="url(#limbGlow)"/>
+     <circle cx="28" cy="28" r="17.4" fill="#0b0a0d" stroke="none"/>
+     <circle id="siteSun" cx="28" cy="28" r="17" fill="currentColor" stroke="none" mask="url(#siteMask)"/>
+     <circle cx="28" cy="28" r="17" stroke-width=".6" stroke-opacity=".42"/>
+    </svg>
+    <span><span id="where"></span><span id="seen"></span></span>
+    <svg class="xsmall"><use href="#close"/></svg>
+  </button>
+  <div id="hint"><span></span></div>
+  <button id="stick" aria-label="Drag here to walk" hidden><i><svg><use href="#walking"/></svg></i></button>
+ </div>
+ <aside id="index" class="sheet" hidden aria-label="Viewpoints">
+  <button class="exit" aria-label="Close viewpoints"><svg><use href="#close"/></svg></button>
+  <p class="kicker">Travel to</p><div id="views"></div>
+  <button id="staircase" class="fine"><svg><use href="#walking"/></svg>Climb the stairs</button>
+ </aside>
+ <aside id="moonPanel" class="sheet panel" aria-labelledby="lunarTitle" hidden>
+  <button class="exit" aria-label="Close orbit controls"><svg><use href="#close"/></svg></button>
+  <p class="kicker">Experiment</p>
+  <h2 id="lunarTitle">Move the Moon</h2>
+  <figure id="outcome">
+   <svg viewBox="0 0 96 96" aria-label="Solar disc as seen from Delhi">
+    <defs><mask id="sunMask"><rect width="96" height="96" fill="white" stroke="none"/><circle id="occulting" cy="48" cx="48" r="29" fill="black" stroke="none"/></mask></defs>
+    <circle cx="48" cy="48" r="29" fill="currentColor" stroke="none" mask="url(#sunMask)"/>
+    <circle r="29" cx="48" cy="48" stroke-width=".6"/>
+    <circle id="lunarRim" r="29" cx="48" cy="48" stroke-width=".65" stroke-opacity=".61"/>
+   </svg>
+   <figcaption><strong id="present"></strong><span id="coverage"></span>
+    <button id="maximum" class="under">Find maximum</button></figcaption>
+  </figure>
+  <div id="presets" role="group" aria-label="Eclipses at local maximum">
+   <button data-model="total">Total</button><button data-model="partial">Partial</button><button data-model="annular">Annular</button><button data-model="clear">None</button>
+  </div>
+  <div id="dials">
+   <label>Earth–Moon distance<output for="distance"></output><input type="range" min="352000" max="412000" step="10" id="distance" value="360600"></label>
+   <label>Across the orbit<output for="dy"></output><input type="range" min="-5400" max="5400" step="1" id="dy" value="0"></label>
+   <label>Along the orbit<output for="dx"></output><input type="range" min="-5400" max="5400" step="1" id="dx" value="0"></label>
+   <label>Inclination change<output for="tilt"></output><input type="range" min="-6" max="6" step=".01" id="tilt" value="0"></label>
+  </div>
+  <div class="switches">
+   <button id="rays" role="switch" aria-checked="false"><span>Light rays</span><i></i></button>
+   <button id="actual" role="switch" aria-checked="false"><span>True distance</span><i></i></button>
+  </div>
+  <p class="micro" id="geometry"></p>
+  <div id="quick"><button id="system"><svg><use href="#flight"/></svg>Earth &amp; Moon</button><button id="tree"><svg><use href="#return"/></svg>To the tree</button></div>
+  <div id="orbitActions">
+   <button id="restore" class="fine"><svg><use href="#reset"/></svg>Restore original orbit</button>
+   <!-- hosted --><button id="send" class="fine" title="Share this time and lunar orbit"><svg><use href="#sendSky"/></svg><span id="sent" aria-live="polite">Share eclipse</span></button><!-- /hosted -->
+  </div>
+  <!-- hosted --><input id="skyAddress" type="text" readonly hidden aria-label="Copy the link to this eclipse"><!-- /hosted -->
+  <div id="compare" role="group" aria-label="Compare two orbits over Delhi">
+   <button id="shiftOrbit" class="under">A 150 km shift</button>
+   <button id="lastValley" class="under">The last kilometre</button>
+  </div>
+ </aside>
+ <aside id="guide" class="sheet panel" aria-labelledby="guideTitle" hidden>
+  <button class="exit" aria-label="Close guide"><svg><use href="#close"/></svg></button>
+  <p class="kicker">Umbra <span> / </span> Field guide</p>
+  <h2 id="guideTitle">The shadow of<br>the Moon</h2>
+  <p>A small gap between leaves makes a camera. Each bright crescent on the stone is an upside-down picture of the Sun.</p>
+  <button data-level="-1" class="under">Inspect the stone</button>
+  <button id="traceLight" class="under">Trace the light</button>
+  <details><summary>One leaf, two images</summary>
+   <p>Tap the stone in close-up or press R. The camera follows the light back to a hole about 2.2 mm across, 3.4 m above the ground. Change the time. Press B to compare the Sun and its image on the paving. Tap again to return.</p>
+   <p>The camera uses a virtual solar filter. In a real eclipse, keep the Sun behind you and watch its projection. Never look at the Sun through a pinhole.</p>
+   <a class="under" href="https://science.nasa.gov/eclipses/safety/" target="_blank" rel="noopener">NASA viewing safety</a>
+  </details>
+  <details open><summary>Finding your way</summary>
+   <p>Drag to look around. Scroll or pinch to fly. Use the scale at the edge of the screen or select a place name to travel directly.</p>
+   <p>Walk with W A S D or drag the walking control on touch screens. The stairs are in the eastern gallery. Double-tap the ground to see a crescent, or the sky to look at the Sun.</p>
+   <p>In space, drag to orbit. Hold Shift while scrolling to change your distance. On a phone, use two fingers to travel between scales.</p>
+   <p>Drag the time dial or press Space to advance. Select the phase above the dial to jump to local maximum. Select the tiny markers below it to visit each contact.</p>
+  </details>
+  <details><summary>Moving the Moon</summary>
+   <p>Select <em>Move Moon</em>, choose <em>Total</em>, turn on <em>Light rays</em> and open <em>Earth &amp; Moon</em>. Drag the Moon a little way across the rays. Then follow the patch of light back to the tree.</p>
+   <p>Would Delhi still see totality if you moved the Moon just 150 km across its orbit? Compare the original alignment and the offset at their respective maxima. Watch the sky and the stone together.</p>
+   <button class="under" id="compareLight">Try a 150 km shift</button>
+   <p>What can a kilometre change? A close-up of the lunar horizon shows the last valleys through which light can pass. Move between two alignments and watch the edge. The faintest rays are measured in parts per million (ppm) of direct sunlight.</p>
+   <button class="under" id="compareValley">Try the last kilometre</button>
+   <p>To make a ring of light, move the Moon farther from Earth until it appears smaller than the Sun.</p>
+   <p>While you drag the Moon, a second camera shows the stone under the tree. Tap its image to fly down. Press B to keep it in view.</p>
+   <button data-level="10" class="under">See the light rays</button>
+   <button class="under" id="holdStone" aria-pressed="false">Keep the stone in view</button>
+  </details>
+  <details><summary>Daytime stars</summary>
+   <p>At totality, look for the bright point above and to the left of the Sun. Tap it to find out how long its light has been travelling. Try the two fainter stars to the right.</p>
+   <button class="under" id="seeSky">View maximum through the leaves</button>
+   <p>This summer sky uses the HYG star catalogue. The planets are placed for a July afternoon when the Sun reaches the same declination as our imagined eclipse. Change the time to watch the light swallow them again.</p>
+   <p>For real eclipses, follow <a class="under" href="https://science.nasa.gov/eclipses/safety/" target="_blank" rel="noopener">NASA’s eye safety guidance</a>.</p>
+  </details>
+  <details><summary>Reading the shadow</summary>
+   <p>Inside the <em>umbra</em> the Moon hides the whole Sun. Beyond the tip is the <em>antumbra</em>, where a ring of sunlight surrounds the Moon. Between the inner and outer rays lies the <em>penumbra</em>. Only part of the Sun disappears there.</p>
+   <p id="measurements"></p>
+   <p>Near totality the last points of sunlight are Baily’s beads. Their positions come from a profile of the Moon measured by NASA’s Lunar Reconnaissance Orbiter. The model uses a fixed view of that terrain from Delhi. It describes an imagined encounter.</p>
+   <p>Each point on Earth sees its own eclipse. In Earth orbit, tap the globe to see the Sun from that location. Move time and watch the disc change. The main clock and dial still describe Delhi.</p>
+   <button id="observer" class="under">Find Delhi on Earth</button>
+   <p>Follow the centre of the shadow to see where the alignment is closest.</p>
+   <button id="follow" class="under">Follow the shadow</button> <button id="night" class="under">Behind Earth</button>
+  </details>
+  <details><summary>On the far side</summary>
+   <p>From a low orbit over the northern ridges of Mare Orientale, watch the dark mark cross Earth. The mountains use laser and stereo measurements from the LRO and Kaguya missions.</p>
+   <button id="earthrise" class="under">Earthrise over Orientale</button>
+   <p>Turn toward the light from beyond Earth. The Sun, Moon and an arc of atmosphere fit inside one frame.</p>
+   <button id="sunward" class="under">Face the Sun</button>
+  </details>
+  <details><summary>A constructed sky</summary>
+   <p>This is an imagined summer eclipse over Old Delhi. The angles, timing, shadow and sunlight come from one rotating Earth and a circular lunar orbit. They do not predict an event on a calendar.</p>
+   <p>The wide system view shortens the distance along the light beam so you can see both bodies. Choose <em>True distance</em> to remove that compression. The wide sky magnifies the solar discs together for visibility.</p>
+   <p>Contains modified Copernicus Sentinel data 2024. Earth and lunar imagery from NASA GIBS, NASA Earth Observatory, LRO and JAXA. Materials from Poly Haven and ambientCG.</p>
+   <p>The haveli and its neighbours are imagined. Beyond them, streets and parks follow data © <a class="under" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under the Open Database License. <a class="under" href="./licenses/old-delhi.geojson" download="old-delhi.geojson">Street data</a></p>
+   <p>Stars adapted from HYG 4.1 by David Nash, Astronexus, under <a class="under" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+   <p>Solar imagery courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.</p>
+   <a class="under" id="credits" href="./licenses/credits.txt" target="_blank" rel="noopener">Image, data &amp; music credits</a>
+  </details>
+  <details><summary>Keyboard &amp; display</summary>
+   <dl><dt>W A S D</dt><dd>Walk</dd><dt>← →</dt><dd>Move time</dd><dt>↑ ↓</dt><dd>Change scale</dd><dt>Space</dt><dd>Play or pause</dd><dt>R</dt><dd>Trace the light</dd><dt>Y</dt><dd>Sky through the leaves</dd><dt>B</dt><dd>Keep the stone in view</dd><dt>G</dt><dd>The last kilometre</dd><dt>N</dt><dd>Compare a 150 km shift</dd><dt>V / L</dt><dd>View Sun / Move Moon</dd><dt>H / F</dt><dd>Hide controls / Full screen</dd><dt>I / M</dt><dd>Guide / Sound</dd><dt>P</dt><dd>Save a photograph</dd><dt>Esc</dt><dd>Return</dd></dl>
+   <button id="photograph" class="under">Save a photograph</button>
+   <button id="exhibit" class="under">Loop the guided journey</button>
+  </details>
+  <!-- hosted --><p class="screenLinks"><a class="under" href="./">Title page</a> &nbsp; <a id="resumeFilm" class="under" href="./#film" target="_blank" rel="noopener">Watch the film ↗</a></p><!-- /hosted -->
+  <button id="restart" class="fine"><svg><use href="#reset"/></svg>Begin again</button>
+ </aside>
+ <div id="cinema" hidden>
+  <button id="filmPhoto" aria-label="Save this frame" hidden><svg><use href="#still"/></svg>Save frame</button>
+  <button id="leave" aria-label="Leave guided journey"><svg><use href="#close"/></svg>Exit journey</button>
+  <div><button id="filmPlay" aria-label="Pause journey"><svg><use href="#pause"/></svg></button>
+   <time id="runtime">0:00</time><input id="reel" type="range" aria-label="Guided journey time" min="0" max="84" value="0" step=".01"><time>1:24</time>
+   <button id="filmSound" aria-label="Mute journey"><svg><use href="#loud"/></svg></button>
+  </div>
+ </div>
+ <div id="message" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="./js/app.js"></script>
+</body></html>

@@ -25,7 +25,7 @@ for(const id of ['search','quick-reads','saved','fresh','cover','new-posts',...t
 // The existing #games shortcut still opens the arcade overlay.
 for(const section of sections)locations.set(section,section==='arcade-list'?'/games/':'/'+section+'/')
 for(const topic of topics)locations.set('topic-'+topic.toLowerCase(),'/topics/'+topic.toLowerCase()+'/')
-for(const e of entries)locations.set(e.id,e.kind==='Essay'?'/essays/'+e.id+'/':e.kind==='Note'?'/notes/#'+e.id:'/#'+e.id)
+for(const e of entries)locations.set(e.id,e.standalone||(e.kind==='Essay'?'/essays/'+e.id+'/':e.kind==='Note'?'/notes/#'+e.id:'/#'+e.id))
 function hrefFor(id){return locations.get(id)||'/#'+id}
 function pageAt(url){
  const hash=url.hash.slice(1)

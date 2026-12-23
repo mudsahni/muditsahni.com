@@ -28,6 +28,7 @@ test('review and project metadata determine placement independently of the writi
     libraries: 'essays',
     '2026-09-05': 'notes',
     prototype: 'projects',
+    umbra: 'projects',
     'double-shot': 'arcade-list',
     'event-horizon': 'videos',
     'last-light': 'videos',
@@ -61,6 +62,7 @@ test('collection pages round-trip with and without a trailing slash or index.htm
 
 test('the arcade modal, individual experiences and existing writing retain their original links', () => {
   const links = {
+    umbra: '/projects/umbra/',
     games: '/#games',
     'double-shot': '/#double-shot',
     'event-horizon': '/#event-horizon',

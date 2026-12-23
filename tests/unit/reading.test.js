@@ -84,6 +84,7 @@ test('search finds book titles and authors, and lists each film only once',()=>{
     expect(reading.search(query).map(e=>e.id)).toEqual(['review'])
   }
   expect(reading.search('event horizon').map(e=>e.id)).toEqual(['event-horizon'])
-  expect(reading.search('project').map(e=>e.id)).toEqual(['emp-tv'])
+  expect(reading.search('project').map(e=>e.id)).toEqual(['umbra','emp-tv'])
+  expect(reading.search('solar eclipse').map(e=>e.id)).toEqual(['umbra'])
   expect(reading.next(review)).toContain('/book-reviews/')
 })

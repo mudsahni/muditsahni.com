@@ -128,11 +128,16 @@ function layout(id){
   return [title,subnav+list.map(card).join('\n'),descriptions[topic]||collectionDescriptions[id]]
 }
 const paths=[]
+const standalone=entries.filter(e=>e.standalone).map(e=>e.standalone)
 for(const [id,path] of locations){
   assert.equal(pageAt(new URL(path,origin)),id)
   if(path.includes('#'))continue
   assert(/^\/(?:[a-z0-9_-]+\/)*$/i.test(path))
   paths.push(path)
+  if(standalone.includes(path)){
+    assert(existsSync(out+path+'index.html'),'Missing standalone project '+path)
+    continue
+  }
   const [title,body,description]=layout(id)
   const name=esc(title)+(id==='home'?'':' · Eat My Puke')
   const canonical=origin+path
@@ -175,8 +180,8 @@ assert(existsSync(out+'/midnight/index.html'),'Missing Midnight Run')
 assert(existsSync(out+'/art/midnight-run.webp'),'Missing Midnight Run poster')
 for(const file of readdirSync(out,{recursive:true}).filter(f=>f.endsWith('.html'))){
   const page=read(out+'/'+file)
-  if(file==='midnight/index.html'){
-    // The arcade opens this standalone document. It has its own styles and scripts.
+  if(file==='midnight/index.html'||standalone.some(path=>('/'+file.replaceAll('\\','/')).startsWith(path))){
+    // Standalone experiences load their own styles and scripts relative to the document.
     for(const node of parse(page).querySelectorAll('script[src], link[href], img[src]')){
       const ref=new URL(node.getAttribute('src')||node.getAttribute('href'),origin+'/'+file)
       if(ref.origin===origin)assert(existsSync(out+decodeURI(ref.pathname)),file+' points to missing '+ref.pathname)
@@ -196,6 +201,8 @@ if(out==='dist-test'){
   assert(review.includes('href="/essays/middlemarch/"'))
   assert(!read(out+'/essays/index.html').includes('href="/essays/middlemarch/"'))
   assert(read(out+'/projects/index.html').includes('In progress'))
+  assert(read(out+'/projects/index.html').includes('href="/projects/umbra/"'))
+  assert(read(out+'/projects/umbra/index.html').includes('href="./courtyard.html"'))
   assert(read(out+'/experience/index.html').includes('href="/essays/printing-press-ai/"'))
   assert(!read(out+'/read/index.html').includes('href="/essays/printing-press-ai/"'))
   assert(!archive.includes('An unfinished draft'))

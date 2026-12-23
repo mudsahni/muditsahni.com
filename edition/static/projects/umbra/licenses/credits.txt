@@ -1,0 +1,107 @@
+UMBRA  /  The Shadow of the Moon
+Image, data, type and software credits
+
+An invented summer eclipse in Old Delhi. The film and stills were rendered
+by the same WebGL world as the interactive installation. The score, ambient
+sound synthesis, architectural and botanical models, simulation and shaders
+were composed or written for this project.
+
+Contains modified Copernicus Sentinel data 2024.
+Sentinel-2B L2A, 18 May 2024. Cloud-optimized GeoTIFFs via Element 84.
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+https://documentation.v1.dataspace.copernicus.eu/FAQ.html
+
+Delhi streets, railways and parks © OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+Geofabrik Northern Zone, India, extract dated 1 January 2026.
+https://download.geofabrik.de/asia/india/northern-zone/
+The excerpt, roofs, terraces and street segments are available under the
+Open Database License (ODbL) v1.0. Building placements and heights are
+fabricated and the inner courtyard lanes are invented.
+https://opendatacommons.org/licenses/odbl/1-0/
+https://eatmypuke.com/projects/umbra/licenses/old-delhi.geojson
+https://eatmypuke.com/projects/umbra/assets/roofs.bin
+https://eatmypuke.com/projects/umbra/assets/streets.bin
+https://eatmypuke.com/projects/umbra/assets/terraces.bin
+Each street segment has five little-endian 32-bit floats in metres. These
+are the start x and z, end x and z, and a width estimated from the class.
+The roof binary has ten little-endian 32-bit floats per instance
+giving the local x and z, width, depth, plan rotation in radians
+from +X towards -Z, height, RGB values on 0-255, and type (0 for the main
+building, 1 for an upper room or 2 for a tree). Distances are metres.
+The terrace file contains six signed little-endian 16-bit integers per item
+followed by four unsigned bytes. The integers give a zero-based parent roof
+index, house-frame x and z offsets and width, depth and height in units of
+1/2048 metre. Items inherit the roof's rotation and base elevation. The
+bytes give RGB and type (4 water tank, 12 room, 13 light well, 14 repair,
+15 shade). Locations and contents are invented for UMBRA.
+This derivative database is unsuitable for navigation.
+
+Stars adapted from HYG 4.1 by David Nash / Astronexus and contributors.
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+Catalogue and derived data offered under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Selected V ≤ 6.30, rotated, quantized, added light-travel distances.
+Five planetary directions computed with approximate JPL elements.
+https://ssd.jpl.nasa.gov/planets/approx_pos.html
+Phase curves from Mallama & Hilton (2018).
+https://doi.org/10.1016/j.ascom.2018.08.002
+https://eatmypuke.com/projects/umbra/assets/stars.bin
+The first line of stars.bin is a UTF-8 JSON header. Each six-byte
+row holds a little-endian RA offset from the Sun in 1/65536 turns,
+a declination in 1/65535 half-turns from the south pole (both unsigned),
+then signed bytes for V × 16 and B-V × 48. Named stars have distances
+in light years. Negative distances indicate planets in astronomical units.
+
+Regional monsoon structure adapted from VIIRS on NOAA-20 and MODIS on
+Terra, 12 July 2024. We acknowledge imagery from NASA’s Global Imagery
+Browse Services (GIBS), part of NASA’s Earth Science Data and Information
+System (ESDIS). The clear opening over Delhi is an artistic choice.
+https://nasa-gibs.github.io/gibs-api-docs/
+
+Earth imagery from NASA Earth Observatory. Blue Marble and Blue Marble
+Next Generation, Reto Stöckli and Robert Simmon. Black Marble, Earth at
+Night 2016 using VIIRS observations. GEBCO relief via Jesse Allen, NASA
+Earth Observatory, and the British Oceanographic Data Centre. These
+modified maps are for visualization only and are unsuitable for navigation.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use
+
+Sunspots and prominence structure adapted from 10 May 2024 HMI and AIA 304.
+Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.
+https://sdo.gsfc.nasa.gov/gallery/copyright/
+
+Moon color and elevation from NASA's Scientific Visualization Studio,
+Ernie Wright, LRO, LROC and LOLA teams. Low lunar pass derived from
+SLDEM2015, NASA/GSFC/MIT and JAXA/SELENE, Barker et al., 2016.
+Stereo terrain and orthoimages from the USGS Astrogeology Science Center,
+Kaguya Terrain Camera DTMs v2 (CC0). JAXA/SELENE, NASA/GSFC/MIT LOLA.
+https://stac.astrogeology.usgs.gov/docs/data/moon/kaguyatc_dtms/
+https://darts.isas.jaxa.jp/missions/kaguya/faq.html
+WAC empirical mosaic from the NASA Planetary Data System, Mark Robinson
+and the LROC team, NASA/GSFC/Arizona State University. LROC data archive
+credit NASA/GSFC/Intuitive Machines. Photometry by Boyd et al., 2012.
+https://science.nasa.gov/svs/cgi-moon-kit/
+https://doi.org/10.1016/j.icarus.2015.07.039
+https://data.lroc.im-ldi.com/lroc/view_rdr/WAC_EMP
+https://www.lroc.im-ldi.com/about/terms
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+No endorsement by any space agency, institution or data producer is implied.
+
+Material scans from Poly Haven, CC0. Thanks to Amal Kumar, Rob Tuytel,
+Charlotte Baglioni, Dimitrios Savva, Rico Cilliers and colormass.
+https://polyhaven.com/license
+Paper003 by ambientCG, CC0.
+https://ambientcg.com/a/Paper003
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Three.js r180, MIT. See three.txt.
+Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+Copyright 2019 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Both fonts are provided under the SIL Open Font License 1.1.
+See cormorant.txt and manrope.txt.
+
+The editable source includes ASSETS.md, tools/sources.json and
+tools/sources.sha256 with named products, exact input URLs and file hashes.

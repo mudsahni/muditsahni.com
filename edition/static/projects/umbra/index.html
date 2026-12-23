@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<title>UMBRA — The Shadow of the Moon</title>
+<meta name="description" content="Follow a solar eclipse from a courtyard in Old Delhi to the far side of the Moon. Explore in 3D or watch the short film.">
+<link rel="canonical" href="https://eatmypuke.com/projects/umbra/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UMBRA">
+<meta property="og:title" content="UMBRA — The Shadow of the Moon">
+<meta property="og:description" content="A solar eclipse, from a courtyard in Old Delhi to the far side of the Moon. An interactive world and a short film.">
+<meta property="og:url" content="https://eatmypuke.com/projects/umbra/">
+<meta property="og:image" content="https://eatmypuke.com/projects/umbra/screen/umbra.jpg">
+<meta property="og:image:alt" content="The last light of a solar eclipse above the dark disc of the Moon.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UMBRA — The Shadow of the Moon">
+<meta name="twitter:description" content="An eclipse from the stones of Old Delhi to the Moon. Explore in 3D or watch the film.">
+<meta name="twitter:image" content="https://eatmypuke.com/projects/umbra/screen/umbra.jpg">
+<link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+<script>
+{ const q=new URLSearchParams(location.search);
+  if(['exhibit','lite','explore'].some(k=>q.has(k)))location.replace('./courtyard.html'+location.search);
+}
+</script>
+<link rel="preload" as="image" href="./screen/sun0.webp" fetchpriority="high">
+<link rel="preload" as="font" href="./assets/cormorant.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./screen/front.css">
+<noscript><style>main nav,#sun,#photosOpen,.actions .enter{display:none}footer noscript{max-width:30ch;color:#ded9d1;font-size:13px}</style></noscript>
+<script defer src="./screen/projection.js"></script>
+<script defer src="./screen/front.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs"><defs>
+ <symbol id="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" stroke-width=".86"/><path d="M26 6.24A15 15 0 1 0 32.7 28A14.45 14.45 0 1 1 26 6.24Z" fill="currentColor" stroke="none"/><path d="M8 23l.94 3.7L13 28l-4.06 1.2L8 33l-.92-3.8L3 28l4.08-1.3Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m0 0L8 6m4-4 4 4M6.5 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M7.2 4.4a.65.65 0 0 1 .99-.54l12 7.59a.65.65 0 0 1 0 1.1l-12 7.59a.65.65 0 0 1-.99-.54Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<main id="cover">
+  <header>
+    <div class="signature"><svg aria-hidden="true"><use href="#mark"/></svg><span>Old Delhi, India</span></div>
+    <nav aria-label="About and sharing">
+      <button id="aboutOpen">About</button>
+      <button id="share" aria-label="Share UMBRA"><svg aria-hidden="true"><use href="#send"/></svg><span>Share</span></button>
+    </nav>
+  </header>
+  <div class="sky" id="sky">
+    <img src="./screen/sun0.webp" alt="" width="2192" height="2192" fetchpriority="high">
+    <button type="button" id="sun" aria-label="Reveal the corona at totality" aria-pressed="false"></button>
+  </div>
+  <div class="title">
+    <h1>UMBRA</h1>
+    <p class="sub">The shadow of the Moon</p>
+    <p class="lead">Follow a solar eclipse from a courtyard in Old Delhi to the far side of the Moon.</p>
+    <div class="actions">
+      <a class="enter" href="./courtyard.html">Explore in 3D <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="play" href="./screen/umbra.mp4" id="watch"><i><svg aria-hidden="true"><use href="#play"/></svg></i><span>Watch the film</span><time datetime="PT1M24S">1:24</time></a>
+    </div>
+  </div>
+  <footer>
+    <noscript>Enable JavaScript to explore in 3D.</noscript>
+    <button id="photosOpen" aria-label="View 17 photographs from UMBRA">
+      <span id="strip"><img alt="" src="./screen/thumb07.webp"><img alt="" src="./screen/thumb06.webp"><img alt="" src="./screen/thumb18.webp"></span>
+      <span>Photographs</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+    </button>
+    <span class="stamp" aria-hidden="true">28°39′ N &nbsp; 77°14′ E</span>
+  </footer>
+  <div role="status" id="status"></div>
+</main>
+<dialog id="info" aria-labelledby="story">
+  <div class="sheet">
+    <button class="close" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <img width="1920" height="1080" alt="Small crescents of sunlight on the paving stones" id="paper">
+    <section>
+     <h2 id="story">A hundred little Suns</h2>
+     <p>Beneath a peepal tree in Old Delhi, each crescent on the sandstone is an image of the Sun. <a class="try" href="./courtyard.html?experiment=leaf">Trace one back to a leaf.</a></p>
+     <p>Drag the clock towards totality. Scroll or pinch to rise above the rooftops. <a class="try" href="./courtyard.html?experiment=stone">Move the Moon 150 km</a> and look at the stone again.</p>
+     <p>At the edge of totality, light finds its way through valleys on the Moon. <a class="try" href="./courtyard.html?experiment=valleys">See how much one kilometre matters.</a></p>
+     <p class="note">This haveli and its eclipse are imagined. One astronomical model governs the shadows in space and the light under the tree. Pause the film and choose <em>Explore this moment</em> to step into the scene. Exploring in 3D requires WebGL 2.</p>
+     <p class="note"><a href="./screen/five-skies.jpg" id="fieldPrint" aria-label="One stone, five skies. Compare five matching pairs of the Sun and the projected image on the stone." target="_blank" rel="noopener">One stone, five skies · A print to keep ↗</a></p>
+     <p class="note"><a id="pocketFilm" href="./screen/umbra.mp4" download="UMBRA-720p.mp4">Save the film for offline viewing · 720p, 16&nbsp;MB&nbsp;↓</a></p>
+     <p class="note">Contains modified Copernicus Sentinel data 2024.<br>Delhi streets © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+     <a href="./licenses/credits.txt" target="_blank" rel="noopener">Data, materials &amp; sound credits <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</dialog>
+<dialog id="photos" aria-label="Photographs">
+  <div class="lightbox">
+    <div class="bar">
+      <span><b>UMBRA &nbsp; / &nbsp;</b> Photographs</span>
+      <div class="glass-tools">
+        <button type="button" id="enlarge" aria-label="Enlarge photograph" aria-pressed="false" title="Enlarge photograph">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6M7 10h6"/><path class="more" d="M10 7v6"/></svg>
+        </button>
+        <button class="close" aria-label="Close photographs"><svg><use href="#close"/></svg></button>
+      </div>
+    </div>
+    <div id="frame"><img id="print" width="1920" height="1080" alt="" draggable="false"></div>
+    <div class="info">
+      <button id="prev" aria-label="Previous photograph"><svg><use href="#arrow"/></svg></button>
+      <div aria-live="polite"><span id="caption"></span><span id="number"></span></div>
+      <button id="next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="cinema" aria-label="UMBRA — The Shadow of the Moon">
+  <div class="theatre">
+    <video id="film" controls playsinline preload="none" aria-label="UMBRA, the 84-second short film with music and environmental sound.">
+     <track kind="captions" label="English · Sound" srclang="en" src="./screen/sound.vtt">
+    </video>
+    <div class="bar"><span id="filmTitle">UMBRA</span>
+     <a id="stepIn" hidden href="./courtyard.html" aria-label="Explore this moment in 3D" title="Open the same instant of the eclipse in 3D"><b>Explore this moment</b><i>Explore in 3D</i><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+     <div id="definition" role="group" aria-label="Film resolution" hidden>
+      <button id="hd" type="button" aria-label="Full HD, 1080p" aria-pressed="true" title="1080p · about 42 MB">HD</button>
+      <button id="uhd" type="button" aria-label="4K, about 106 MB" aria-pressed="false" title="2160p · about 106 MB">4K</button>
+     </div>
+     <button class="close" aria-label="Leave the film"><svg><use href="#close"/></svg></button></div>
+    <p id="qualityNotice" role="status"></p>
+    <div class="finish" hidden>
+      <p class="sub">Return to the courtyard</p>
+      <div class="actions"><a class="enter" href="./courtyard.html">Explore in 3D <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+       <button class="play" id="replay"><i><svg aria-hidden="true"><use href="#play"/></svg></i>Watch again</button></div>
+    </div>
+    <div class="waiting" role="status" hidden><svg aria-hidden="true"><use href="#mark"/></svg><span>Loading film</span></div>
+    <button class="gesture play" hidden><i><svg aria-hidden="true"><use href="#play"/></svg></i>Play film</button>
+    <p class="failure" hidden>Playback interrupted.<br><a href="./screen/umbra.mp4" download="UMBRA.mp4">Download the film · 720p, 16&nbsp;MB&nbsp;↓</a></p>
+  </div>
+</dialog>
+<dialog id="copy" aria-labelledby="copyLabel">
+  <div class="sheet">
+    <button class="close" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <label id="copyLabel" for="link">Share UMBRA</label>
+    <input type="text" readonly id="link">
+  </div>
+</dialog>
+</body>
+</html>
